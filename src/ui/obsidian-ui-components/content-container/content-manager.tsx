@@ -656,6 +656,10 @@ export default class ContentManager {
         const msSinceAnswerShown: number | null =
             this.answerShownAt === null ? null : Date.now() - this.answerShownAt;
 
+        // Predicted before the review changes the schedule
+        const recallProbability: number | null =
+            action.type === "card_reviewed" ? sequencer.currentCardRecallProbability() : null;
+
         const snapshot: ReviewUndoSnapshot = sequencer.createUndoSnapshot();
         switch (action.type) {
             case "card_reviewed":
@@ -688,6 +692,7 @@ export default class ContentManager {
                         isNew,
                         scheduleBefore: serializeSchedule(scheduleBefore),
                         scheduleAfter: serializeSchedule(card.scheduleInfo),
+                        recallProbability,
                         msSinceCardShown,
                         msSinceAnswerShown,
                     }));
