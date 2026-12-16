@@ -10,6 +10,7 @@ import { LocaleManagerInstance } from "src/lang/locale-manager";
 import { NextNoteReviewHandler } from "src/note/next-note-review-handler";
 import { NoteReviewQueue } from "src/note/note-review-queue";
 import { ReminderManager } from "src/scheduling/reminder-manager";
+import { createSRCommentHiderExtension } from "src/ui/editor-extension/sr-comment-hider-extension";
 import { REVIEW_QUEUE_VIEW_TYPE } from "src/ui/obsidian-ui-components/item-views/review-queue-list-view";
 import { UIManager } from "src/ui/ui-manager";
 import { TextDirection } from "src/utils/strings";
@@ -29,9 +30,16 @@ export default class SRPlugin extends Plugin {
             const pluginDataManager = new PluginDataManager(this);
             await pluginDataManager.loadData();
 
+            let hideSchedulingComments =
+                pluginDataManager.pluginData.settings.hideSchedulingCommentsInLivePreview;
+            const commentHider = createSRCommentHiderExtension(() => hideSchedulingComments);
             const settingsManager = new SettingsManager(
                 pluginDataManager.pluginData.settings,
                 async (settings: SRSettings) => {
+                    if (hideSchedulingComments !== settings.hideSchedulingCommentsInLivePreview) {
+                        hideSchedulingComments = settings.hideSchedulingCommentsInLivePreview;
+                        commentHider.refresh();
+                    }
                     await pluginDataManager.writeSettings(settings);
                 },
             );
@@ -40,6 +48,8 @@ export default class SRPlugin extends Plugin {
             const uiManager = new UIManager(this, settingsManager);
             this.uiManager = uiManager;
             this.commandManager = new CommandManager(this, settingsManager, uiManager);
+
+            this.registerEditorExtension(commentHider.extension);
 
             this.app.workspace.onLayoutReady(async () => {
                 this.dataManager.loadData();
