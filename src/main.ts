@@ -30,9 +30,16 @@ export default class SRPlugin extends Plugin {
             const pluginDataManager = new PluginDataManager(this);
             await pluginDataManager.loadData();
 
+            let hideSchedulingComments =
+                pluginDataManager.pluginData.settings.hideSchedulingCommentsInLivePreview;
+            const commentHider = createSRCommentHiderExtension(() => hideSchedulingComments);
             const settingsManager = new SettingsManager(
                 pluginDataManager.pluginData.settings,
                 async (settings: SRSettings) => {
+                    if (hideSchedulingComments !== settings.hideSchedulingCommentsInLivePreview) {
+                        hideSchedulingComments = settings.hideSchedulingCommentsInLivePreview;
+                        commentHider.refresh();
+                    }
                     await pluginDataManager.writeSettings(settings);
                 },
             );
@@ -42,11 +49,7 @@ export default class SRPlugin extends Plugin {
             this.uiManager = uiManager;
             this.commandManager = new CommandManager(this, settingsManager, uiManager);
 
-            this.registerEditorExtension(
-                createSRCommentHiderExtension(
-                    () => settingsManager.settings.hideSchedulingCommentsInLivePreview,
-                ),
-            );
+            this.registerEditorExtension(commentHider.extension);
 
             this.app.workspace.onLayoutReady(async () => {
                 this.dataManager.loadData();

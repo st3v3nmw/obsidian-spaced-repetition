@@ -1,4 +1,4 @@
-import { RangeSetBuilder } from "@codemirror/state";
+import { RangeSetBuilder, StateEffect } from "@codemirror/state";
 import {
     Decoration,
     DecorationSet,
@@ -9,14 +9,18 @@ import {
 } from "@codemirror/view";
 import { editorLivePreviewField } from "obsidian";
 
-const SR_COMMENT_WITH_OPTIONAL_LEADING_SPACE = /\s?<!--SR:.+?-->/g;
+const SR_COMMENT_WITH_OPTIONAL_LEADING_SPACE = /[ \t]?<!--SR:.+?-->/g;
 
 export function createSRCommentHiderExtension(isEnabled: () => boolean) {
+    const refreshEffect = StateEffect.define<void>();
+    const views = new Set<EditorView>();
+
     class SRCommentHiderPlugin implements PluginValue {
         decorations: DecorationSet;
 
-        constructor(view: EditorView) {
+        constructor(private readonly view: EditorView) {
             this.decorations = this.buildDecorations(view);
+            views.add(view);
         }
 
         update(update: ViewUpdate) {
@@ -25,13 +29,18 @@ export function createSRCommentHiderExtension(isEnabled: () => boolean) {
                 update.viewportChanged ||
                 update.selectionSet ||
                 update.state.field(editorLivePreviewField, false) !==
-                    update.startState.field(editorLivePreviewField, false)
+                    update.startState.field(editorLivePreviewField, false) ||
+                update.transactions.some((transaction) =>
+                    transaction.effects.some((effect) => effect.is(refreshEffect)),
+                )
             ) {
                 this.decorations = this.buildDecorations(update.view);
             }
         }
 
-        destroy() {}
+        destroy() {
+            views.delete(this.view);
+        }
 
         buildDecorations(view: EditorView): DecorationSet {
             if (!isEnabled()) {
@@ -77,7 +86,14 @@ export function createSRCommentHiderExtension(isEnabled: () => boolean) {
         }
     }
 
-    return ViewPlugin.fromClass(SRCommentHiderPlugin, {
-        decorations: (value: SRCommentHiderPlugin) => value.decorations,
-    });
+    return {
+        extension: ViewPlugin.fromClass(SRCommentHiderPlugin, {
+            decorations: (value) => value.decorations,
+        }),
+        refresh() {
+            for (const view of views) {
+                view.dispatch({ effects: refreshEffect.of(undefined) });
+            }
+        },
+    };
 }
