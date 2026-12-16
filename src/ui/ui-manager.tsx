@@ -413,6 +413,7 @@ export class UIManager {
         mode: FlashcardReviewMode,
         singleNote?: TFile,
         audioReviewMode: boolean = false,
+        newOnly: boolean = false,
     ): Promise<void> {
         if (this.plugin.dataManager.osrCore === null)
             throw new Error("SR plugin or OSR app core not initialized!!!");
@@ -438,6 +439,7 @@ export class UIManager {
             singleNote ?? null,
             mode,
             audioReviewMode,
+            newOnly,
         );
 
         if (openInNewTab) {

@@ -390,6 +390,20 @@ export class CommandManager {
         });
 
         this.plugin.addCommand({
+            id: "srs-review-new-flashcards",
+            name: "Review new notes",
+            callback: async () => {
+                if (!this.plugin.isInitialized) return;
+                await this.uiManager.openDeckContainer(
+                    FlashcardReviewMode.Review,
+                    undefined,
+                    false,
+                    true,
+                );
+            },
+        });
+
+        this.plugin.addCommand({
             id: "srs-cram-flashcards",
             name: t("CRAM_ALL_CARDS"),
             callback: async () => {

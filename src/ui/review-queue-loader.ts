@@ -25,6 +25,7 @@ export class ReviewQueueLoader {
     private singleNote: TFile | null = null;
     private reviewMode: FlashcardReviewMode;
     private audioReviewMode: boolean;
+    private newOnly: boolean;
 
     constructor(
         plugin: SRPlugin,
@@ -32,11 +33,13 @@ export class ReviewQueueLoader {
         singleNote: TFile | null,
         reviewMode: FlashcardReviewMode,
         audioReviewMode: boolean = false,
+        newOnly: boolean = false,
     ) {
         this.osrCore = osrCore;
         this.singleNote = singleNote;
         this.reviewMode = reviewMode;
         this.audioReviewMode = audioReviewMode;
+        this.newOnly = newOnly;
         this.plugin = plugin;
     }
 
@@ -53,6 +56,13 @@ export class ReviewQueueLoader {
      */
     public getAudioReviewMode(): boolean {
         return this.audioReviewMode;
+    }
+
+    /**
+     * Whether this session should only contain new (never scheduled) cards.
+     */
+    public getNewOnly(): boolean {
+        return this.newOnly;
     }
 
     setReviewMode(reviewMode: FlashcardReviewMode) {
@@ -74,16 +84,26 @@ export class ReviewQueueLoader {
             const singleNoteDeckData = await this.getPreparedDecksForSingleNoteReview(
                 this.singleNote,
                 this.reviewMode,
+                this.newOnly,
             );
 
             deckTree = singleNoteDeckData.deckTree;
             remainingDeckTree = singleNoteDeckData.remainingDeckTree;
         } else {
             deckTree = this.osrCore.reviewableDeckTree;
-            remainingDeckTree =
-                this.reviewMode === FlashcardReviewMode.Cram
-                    ? this.osrCore.reviewableDeckTree
-                    : this.osrCore.remainingDeckTree;
+            if (this.newOnly) {
+                remainingDeckTree = DeckTreeFilter.filterForRemainingRepItems(
+                    this.osrCore.questionPostponementList,
+                    this.osrCore.reviewableDeckTree,
+                    this.reviewMode,
+                    true,
+                );
+            } else {
+                remainingDeckTree =
+                    this.reviewMode === FlashcardReviewMode.Cram
+                        ? this.osrCore.reviewableDeckTree
+                        : this.osrCore.remainingDeckTree;
+            }
         }
 
         const reviewSequencerData = this.getPreparedReviewSequencer(
@@ -120,6 +140,7 @@ export class ReviewQueueLoader {
     public async getPreparedDecksForSingleNoteReview(
         file: TFile,
         mode: FlashcardReviewMode,
+        newOnly: boolean = false,
     ): Promise<{ deckTree: Deck; remainingDeckTree: Deck; mode: FlashcardReviewMode }> {
         const note: Note | null = await this.plugin.dataManager.loadNote(file);
 
@@ -131,6 +152,7 @@ export class ReviewQueueLoader {
             this.plugin.dataManager.osrCore.questionPostponementList,
             deckTree,
             mode,
+            newOnly,
         );
 
         return { deckTree, remainingDeckTree, mode };

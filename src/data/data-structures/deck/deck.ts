@@ -499,10 +499,12 @@ export class DeckTreeFilter {
         questionPostponementList: IQuestionPostponementList,
         deckTree: Deck,
         reviewMode: FlashcardReviewMode,
+        newOnly: boolean = false,
     ): Deck {
         return deckTree.copyWithRepItemFilter(
             (repItem: RepetitionItem) =>
                 (reviewMode === FlashcardReviewMode.Cram || repItem.isNew || repItem.isDue) &&
+                (!newOnly || repItem.isNew) &&
                 !questionPostponementList.includes(repItem.question),
         );
     }
