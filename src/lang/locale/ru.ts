@@ -44,6 +44,7 @@ const ru: IBaseLocale = {
     REVIEW_NOTE_DIFFICULTY_CMD: "Изучать заметку как ${difficulty}",
     CRAM_ALL_CARDS: "Зубрить все карточки в этой колоде",
     REVIEW_ALL_CARDS: "Изучать все карточки во всех заметках",
+    REVIEW_NEW_CARDS: "Изучать новые карточки",
     REVIEW_CARDS_IN_NOTE: "Изучать карточки в этой заметке",
     CRAM_CARDS_IN_NOTE: "Зубрить карточки в этой заметке",
     VIEW_STATS: "Посмотреть статистику",

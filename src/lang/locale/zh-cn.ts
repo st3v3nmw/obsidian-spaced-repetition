@@ -34,6 +34,7 @@ const zhCN: IBaseLocale = {
     REVIEW_DIFFICULTY_FILE_MENU: "复习：${difficulty}",
     REVIEW_NOTE_DIFFICULTY_CMD: "标记为“${difficulty}”",
     REVIEW_ALL_CARDS: "复习所有笔记中的卡片",
+    REVIEW_NEW_CARDS: "复习新卡片",
     CRAM_ALL_CARDS: "选择要集中复习的卡组",
     REVIEW_CARDS_IN_NOTE: "复习此笔记中的卡片",
     CRAM_CARDS_IN_NOTE: "集中复习此笔记中的卡片",

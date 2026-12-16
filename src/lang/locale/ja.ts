@@ -34,6 +34,7 @@ const ja: IBaseLocale = {
     REVIEW_DIFFICULTY_FILE_MENU: "レビュー: ${difficulty}",
     REVIEW_NOTE_DIFFICULTY_CMD: "ノートを${difficulty}としてレビューする",
     REVIEW_ALL_CARDS: "すべてのノートからフラッシュカードをレビューする",
+    REVIEW_NEW_CARDS: "新しいフラッシュカードをレビューする",
     CRAM_ALL_CARDS: "Select a deck to cram",
     REVIEW_CARDS_IN_NOTE: "このノートのフラッシュカードをレビューする",
     CRAM_CARDS_IN_NOTE: "このノートのフラッシュカードを詰め込み学習する",

@@ -36,6 +36,7 @@ const pl: IBaseLocale = {
     REVIEW_NOTE_DIFFICULTY_CMD: "Przeglądaj notatkę jako ${difficulty}",
     CRAM_ALL_CARDS: "Wybierz talię do intensywnego uczenia",
     REVIEW_ALL_CARDS: "Przeglądaj fiszki ze wszystkich notatek",
+    REVIEW_NEW_CARDS: "Przeglądaj nowe fiszki",
     REVIEW_CARDS_IN_NOTE: "Przeglądaj fiszki w tej notatce",
     CRAM_CARDS_IN_NOTE: "Intensywne uczenie fiszek w tej notatce",
     VIEW_STATS: "Wyświetl statystyki",

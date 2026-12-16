@@ -37,6 +37,7 @@ const de: IBaseLocale = {
     REVIEW_DIFFICULTY_FILE_MENU: "Notizen wiederholen als: ${difficulty}",
     REVIEW_NOTE_DIFFICULTY_CMD: "Notizen wiederholen als: ${difficulty}",
     REVIEW_ALL_CARDS: "Alle Lernkarten wiederholen",
+    REVIEW_NEW_CARDS: "Neue Lernkarten wiederholen",
     CRAM_ALL_CARDS: "Wähle ein Stapel zum pauken",
     REVIEW_CARDS_IN_NOTE: "Lernkarten in dieser Notiz wiederholen",
     CRAM_CARDS_IN_NOTE: "Lernkarten in dieser Notiz pauken.",
