@@ -391,7 +391,7 @@ export class CommandManager {
 
         this.plugin.addCommand({
             id: "srs-review-new-flashcards",
-            name: "Review new notes",
+            name: t("REVIEW_NEW_CARDS"),
             callback: async () => {
                 if (!this.plugin.isInitialized) return;
                 await this.uiManager.openDeckContainer(

@@ -36,6 +36,7 @@ const ptBR: IBaseLocale = {
     REVIEW_DIFFICULTY_FILE_MENU: "Revisão: ${difficulty}",
     REVIEW_NOTE_DIFFICULTY_CMD: "Revisar nota como ${difficulty}",
     REVIEW_ALL_CARDS: "Revisar flashcards de todas as notas",
+    REVIEW_NEW_CARDS: "Revisar novos flashcards",
     CRAM_ALL_CARDS: "Selecione um baralho para revisar",
     REVIEW_CARDS_IN_NOTE: "Revisar flashcards nessa nota",
     CRAM_CARDS_IN_NOTE: "Revisar todas as flashcards nessa nota",
