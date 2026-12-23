@@ -63,6 +63,16 @@ const zhCN: IBaseLocale = {
     GROUP_FLASHCARD_SEPARATORS: "闪存卡分隔符",
     GROUP_DATA_STORAGE: "存储计划数据",
     GROUP_DATA_STORAGE_DESC: "选择存储计划数据位置",
+    PLUGIN_DATA_STORE_INFO:
+        "复习计划数据保存在库内的 Markdown 文件中，位置由“计划数据”中的文件夹设置决定。每篇笔记的属性中都会添加唯一标识 sr-id，因此无论在 Obsidian 内还是在外部重命名或移动笔记，都能保留其复习计划。卡片的复习计划按卡片文本的哈希值识别；修改卡片正面会重置其复习计划。",
+    MIGRATE_TO_PLUGIN_DATA: "将复习计划迁移到插件数据中？",
+    CONFIRM_MIGRATE_TO_PLUGIN_DATA:
+        "所有 <!--SR:...--> 注释和 sr-* 笔记属性都将移至库内的 Markdown 计划文件，每篇笔记的属性中还会添加 sr-id 作为固定标识。大型库可能需要一些时间。请等迁移完成后再编辑笔记。",
+    MIGRATING_TO_PLUGIN_DATA: "正在将复习计划迁移到插件数据中…",
+    MIGRATE_TO_NOTES: "将复习计划迁回笔记？",
+    CONFIRM_MIGRATE_TO_NOTES:
+        "所有复习计划数据都将以 <!--SR:...--> 注释和 sr-* 笔记属性的形式写回笔记。大型库可能需要一些时间。请等迁移完成后再编辑笔记。",
+    MIGRATING_TO_NOTES: "正在将复习计划迁回笔记…",
     GROUP_FLASHCARDS_NOTES: "闪卡和笔记",
     GROUP_CONTRIBUTING: "Contributing",
     CHECK_WIKI: '了解更多, 请点击<a href="${wikiUrl}">wiki</a>.',
