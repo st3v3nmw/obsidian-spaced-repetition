@@ -34,6 +34,7 @@ const cz: IBaseLocale = {
     REVIEW_DIFFICULTY_FILE_MENU: "Revize: ${difficulty}",
     REVIEW_NOTE_DIFFICULTY_CMD: "Označit poznámku jako ${difficulty}",
     REVIEW_ALL_CARDS: "Revidovat kartičky ve všech poznámkách",
+    REVIEW_NEW_CARDS: "Revidovat nové kartičky",
     CRAM_ALL_CARDS: "Select a deck to cram",
     REVIEW_CARDS_IN_NOTE: "Revidovat kartičky v této poznámce.",
     CRAM_CARDS_IN_NOTE: "Cram kartičky v této poznámce.",

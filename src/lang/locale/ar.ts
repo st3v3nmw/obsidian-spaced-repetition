@@ -34,6 +34,7 @@ const ar: IBaseLocale = {
     REVIEW_NOTE_DIFFICULTY_CMD: "${difficulty} مراجعة الملاحظة كـ",
     CRAM_ALL_CARDS: "حدد رُزمَة للحشر",
     REVIEW_ALL_CARDS: "مراجعة البطاقات من جميع الملاحظات",
+    REVIEW_NEW_CARDS: "مراجعة البطاقات الجديدة",
     REVIEW_CARDS_IN_NOTE: "مراجعة البطاقات  من هذه الملاحظة",
     CRAM_CARDS_IN_NOTE: "أحشر جميع بطاقات هذه الملاحظة",
     VIEW_STATS: "عرض الإحصائيات",
