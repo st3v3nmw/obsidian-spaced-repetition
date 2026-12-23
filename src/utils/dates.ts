@@ -74,7 +74,7 @@ export function formatDate(
 
     if (!_date) return "";
 
-    let result: string = format;
+    let result: string = typeof arg2 === "string" ? arg2 : format;
 
     result = result.replaceAll(/YYYY/g, _date.getFullYear().toString().padStart(4, "0"));
     result = result.replaceAll(/MM/g, (_date.getMonth() + 1).toString().padStart(2, "0"));
