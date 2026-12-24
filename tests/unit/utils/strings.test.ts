@@ -761,6 +761,33 @@ function checkFindResult(text: string, searchStr: string, expectedResult: number
     expect(result).toEqual(expectedResult);
 }
 
+describe("findLineBelow", () => {
+    test("Exact match", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1\nBelow\nMore", "Q1::A1")).toEqual("Below");
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1  \r\nBelow", "Q1::A1")).toEqual("Below");
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1\n\nBelow", "Q1::A1")).toEqual("");
+    });
+
+    test("Match that ignores the whitespace around lines", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1  \n?\nA1\nBelow", "Q1\n?\nA1")).toEqual(
+            "Below",
+        );
+        expect(MultiLineTextFinder.findLineBelow("Q1  \n?\nA1", "Q1\n?\nA1")).toBeNull();
+    });
+
+    test("No line below", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1", "Q1::A1")).toBeNull();
+    });
+
+    test("Match is only a part of the line", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1 and more\nBelow", "Q1::A1")).toBeNull();
+    });
+
+    test("No match found", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1\nBelow", "Q2::A2")).toBeNull();
+    });
+});
+
 describe("includedSperator", () => {
     const sep = ["::", ":::", "?", "??"];
 

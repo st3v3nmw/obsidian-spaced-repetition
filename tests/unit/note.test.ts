@@ -1,9 +1,11 @@
+import { Question } from "src/data/data-structures/card/questions/question";
 import { Deck } from "src/data/data-structures/deck/deck";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
-import { DEFAULT_SETTINGS } from "src/data/settings";
+import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
 import { Note } from "src/note/note";
 import { NoteFileLoader } from "src/note/note-file-loader";
 import { NoteParser } from "src/note/note-parser";
+import { RepItemScheduleInfoOsr } from "src/scheduling/algorithms/osr/rep-item-schedule-info-osr";
 import { TextDirection } from "src/utils/strings";
 
 import { UnitTestSRFile } from "./helpers/unit-test-file";
@@ -78,6 +80,136 @@ Q3:::A3
 <!--SR:!2023-09-02,4,270!2023-09-02,5,270-->
 `;
         expect(updatedText).toEqual(expectedText);
+    });
+});
+
+describe("Scheduling comments in callouts", () => {
+    const calloutSettings: SRSettings = {
+        ...DEFAULT_SETTINGS,
+        useCalloutsForSchedulingComments: true,
+    };
+    const callout: string = "> [!sr|card-metadata]\n> <!--SR:!2023-09-02,4,270-->";
+
+    // The spaces within the callout differ between the first and later reviews, which isn't of interest here
+    function normalizeCallouts(noteText: string): string {
+        return noteText.replace(/(> \[!sr\|card-metadata\]) *\n> +</g, "$1\n> <");
+    }
+
+    // Loads the note from its text (as is done after every change), and writes back a schedule for every card
+    async function reviewAllCards(
+        noteText: string,
+        settings: SRSettings = calloutSettings,
+        interval: number = 4,
+    ): Promise<string> {
+        const file: UnitTestSRFile = new UnitTestSRFile(noteText);
+        const loader: NoteFileLoader = new NoteFileLoader(settings);
+        const note: Note = await loader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+        for (const question of note.questionList) {
+            question.cards.forEach((card) => {
+                card.scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr(
+                    "2023-09-02",
+                    interval,
+                    270,
+                );
+            });
+            question.hasChanged = true;
+        }
+        await note.writeNoteFile(settings);
+        return normalizeCallouts(file.content);
+    }
+
+    test.each([
+        ["text", "Q1::A1", "Text below"],
+        ["a quote", "Q1::A1", "> Quote below"],
+        ["a nested list item", "- Q1::A1", "    - Nested item"],
+    ])("Adds a blank line between the callout and %s", async (_, card, textBelow) => {
+        const result: string = await reviewAllCards(`#flashcards\n\n${card}\n${textBelow}\n`);
+        expect(result).toEqual(`#flashcards\n\n${card}\n${callout}\n\n${textBelow}\n`);
+    });
+
+    test("Adds a blank line between consecutive cards", async () => {
+        expect(await reviewAllCards("#flashcards\n\nQ1::A1\nQ2::A2")).toEqual(
+            `#flashcards\n\nQ1::A1\n${callout}\n\nQ2::A2\n${callout}`,
+        );
+    });
+
+    test("Adds a blank line before the end marker of a multiline card", async () => {
+        const settings: SRSettings = { ...calloutSettings, multilineCardEndMarker: "+++" };
+        const expected: string = `#flashcards\n\nQ1\n?\nA1\n\nA2\n${callout}\n\n+++\nText below`;
+
+        const result: string = await reviewAllCards(
+            "#flashcards\n\nQ1\n?\nA1\n\nA2\n+++\nText below",
+            settings,
+        );
+        expect(result).toEqual(expected);
+        expect(await reviewAllCards(result, settings)).toEqual(expected);
+    });
+
+    test("Adds the blank line to a note with Windows line endings", async () => {
+        const result: string = await reviewAllCards("#flashcards\r\n\r\nQ1::A1\r\nText below\r\n");
+        const expected: string = `#flashcards\n\nQ1::A1\n${callout}\n\nText below\n`;
+        expect(result.replaceAll("\r\n", "\n")).toEqual(expected);
+        expect((await reviewAllCards(result)).replaceAll("\r\n", "\n")).toEqual(expected);
+    });
+
+    test("Repairs a note written without the blank line", async () => {
+        const result: string = await reviewAllCards(
+            `#flashcards\n\nQ1::A1\n${callout}\nText below`,
+        );
+        expect(result).toEqual(`#flashcards\n\nQ1::A1\n${callout}\n\nText below`);
+    });
+
+    test("Reviewing a card again adds no further blank lines", async () => {
+        let result: string = "#flashcards\n\nQ1::A1\nText below\nQ2\n?\nA2\n\nText below";
+        for (let interval = 1; interval <= 4; interval++) {
+            result = await reviewAllCards(result, calloutSettings, interval);
+        }
+        expect(result).toEqual(
+            `#flashcards\n\nQ1::A1\n${callout}\n\nText below\nQ2\n?\nA2\n${callout}\n\nText below`,
+        );
+    });
+
+    test("The same question can be written again without reloading the note", async () => {
+        const file: UnitTestSRFile = new UnitTestSRFile("#flashcards\n\nQ1::A1\nText below");
+        const loader: NoteFileLoader = new NoteFileLoader(calloutSettings);
+        const note: Note = await loader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+        const question: Question = note.questionList[0];
+
+        for (const interval of [1, 4]) {
+            question.cards[0].scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr(
+                "2023-09-02",
+                interval,
+                270,
+            );
+            await question.writeQuestion(calloutSettings);
+        }
+        expect(normalizeCallouts(file.content)).toEqual(
+            `#flashcards\n\nQ1::A1\n${callout}\n\nText below`,
+        );
+
+        // The question is still identified in the same way once the note is loaded again
+        const reloaded: Note = await loader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+        expect(reloaded.questionList[0].questionText).toEqual(question.questionText);
+        expect(reloaded.questionList[0].lineNo).toEqual(question.lineNo);
+    });
+
+    test.each([
+        ["the card is at the end of the note", "Q1::A1", ""],
+        ["the card is on the last line", "Q1::A1", "\n"],
+        ["there already is a blank line", "Q1::A1", "\n\nText below"],
+        ["there already is a line with only whitespace", "Q1::A1", "\n  \nText below"],
+        ["the card is inside a quote", "> Q1::A1", "\n> More of the quote"],
+    ])("Adds no blank line when %s", async (_, card, textBelow) => {
+        const result: string = await reviewAllCards(`#flashcards\n\n${card}${textBelow}`);
+        expect(result).toEqual(`#flashcards\n\n${card}\n${callout}${textBelow}`);
+    });
+
+    test("Adds no blank line when callouts are not used", async () => {
+        const result: string = await reviewAllCards(
+            "#flashcards\n\nQ1::A1\nText below",
+            DEFAULT_SETTINGS,
+        );
+        expect(result).toEqual("#flashcards\n\nQ1::A1\n<!--SR:!2023-09-02,4,270-->\nText below");
     });
 });
 

@@ -278,6 +278,25 @@ export class Question {
         return result;
     }
 
+    /**
+     * Obsidian's editor treats text directly below a quote as part of that quote, so text directly below
+     * the metadata callout would be hidden together with the schedule.
+     *
+     * Cards that are themselves inside a quote are left alone, as a blank line would split the user's quote.
+     */
+    private needsBlankLineAfterCallout(noteText: string, replacementText: string): boolean {
+        const originalText: string = this.questionText.original;
+        if (
+            !replacementText.includes(SR_METADATA_CALLOUT) ||
+            originalText.trimStart().startsWith(">")
+        ) {
+            return false;
+        }
+
+        const lineBelow = MultiLineTextFinder.findLineBelow(noteText, originalText);
+        return lineBelow !== null && lineBelow.trim().length > 0;
+    }
+
     updateQuestionWithinNoteText(noteText: string, settings: SRSettings): string {
         const originalText: string = this.questionText.original;
 
@@ -287,7 +306,14 @@ export class Question {
         //      3. the schedule HTML comment (if present)
         const replacementText = this.formatForNote(settings);
 
-        let newText = MultiLineTextFinder.findAndReplace(noteText, originalText, replacementText);
+        // The blank line isn't part of the question, so it must not end up in this.questionText
+        const blankLine = this.needsBlankLineAfterCallout(noteText, replacementText) ? "\n" : "";
+
+        let newText = MultiLineTextFinder.findAndReplace(
+            noteText,
+            originalText,
+            replacementText + blankLine,
+        );
         if (newText) {
             // Don't support changing the textDirection setting
             this.questionText = QuestionText.create(
