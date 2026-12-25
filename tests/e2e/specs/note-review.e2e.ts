@@ -1,15 +1,16 @@
+// @e2e smoke
 import { $, browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
-import { capture } from "../../capture";
-import { NOTES } from "../../fixtures";
+import { capture } from "../capture";
+import { NOTES } from "../fixtures";
 import {
     isoDate,
     noteStatusBarText,
     PLUGIN_ID,
     restartObsidian,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 type QueueEntry = { section: string; note: string; indicator: string };
 

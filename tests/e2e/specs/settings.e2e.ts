@@ -1,3 +1,4 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 
 import {
@@ -6,7 +7,7 @@ import {
     readDataJson,
     restartObsidian,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 async function toggle(label: string): Promise<void> {
     await browser.execute((text) => {

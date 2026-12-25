@@ -1,13 +1,14 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 
-import { capture } from "../../capture";
-import { ALL_DECKS, CARD_TYPES, DECKS, IGNORED_DECKS } from "../../fixtures";
+import { capture } from "../capture";
+import { ALL_DECKS, CARD_TYPES, DECKS, IGNORED_DECKS } from "../fixtures";
 import {
     cardStatusBarText,
     readDeckTree,
     startFlashcardReview,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 describe("Flashcard discovery", function () {
     let tree: Awaited<ReturnType<typeof readDeckTree>>;

@@ -1,9 +1,10 @@
+// @e2e smoke
 import { $, browser, expect } from "@wdio/globals";
 import * as fs from "fs";
 import * as path from "path";
 import { obsidianPage } from "wdio-obsidian-service";
 
-import { ALL_DECKS, DECKS, FILES, NOTES } from "../../fixtures";
+import { ALL_DECKS, DECKS, FILES, NOTES } from "../fixtures";
 import {
     closeReview,
     type DeckCounts,
@@ -11,7 +12,7 @@ import {
     readDeckTree,
     startFlashcardReview,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 const ASIA = "Flashcards/Geography/Asia.md";
 const header = "#flashcards/geography/asia\n\n";

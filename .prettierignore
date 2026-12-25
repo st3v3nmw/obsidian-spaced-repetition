@@ -6,4 +6,4 @@ pnpm-lock.yaml
 docs/
 !docs/changelog.md
 tests/unit/vaults/
-tests/e2e/vault/
+tests/e2e/vaults/

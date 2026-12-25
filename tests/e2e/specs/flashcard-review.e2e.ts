@@ -1,8 +1,9 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
-import { capture } from "../../capture";
-import { DECKS, FILES } from "../../fixtures";
+import { capture } from "../capture";
+import { DECKS, FILES } from "../fixtures";
 import {
     clickCardMenuItem,
     closeReview,
@@ -17,7 +18,7 @@ import {
     showAnswer,
     startFlashcardReview,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 function comment(note: string, cardText: string): { due: string; interval: number; ease: number } {
     const escaped = cardText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -97,7 +98,8 @@ describe("Flashcard review", function () {
         await startFlashcardReview();
         await openDeck("genetics");
         // The card text starts with the breadcrumb; the question is its last line.
-        const question = (await currentCardText()).trim().split("\n").pop();
+        const question = (await currentCardText()).trim().split("\n").pop() ?? "";
+        expect(question).not.toBe("");
         await clickCardMenuItem("Suspend card");
 
         await browser.waitUntil(

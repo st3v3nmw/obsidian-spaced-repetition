@@ -1,6 +1,7 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 
-import { closeReview, PLUGIN_ID, startFlashcardReview, waitForPluginReady } from "../../helpers";
+import { closeReview, PLUGIN_ID, startFlashcardReview, waitForPluginReady } from "../helpers";
 
 // The plugin reads moment's locale when it loads, so switch it and reload the plugin.
 async function useLocale(locale: string): Promise<void> {
