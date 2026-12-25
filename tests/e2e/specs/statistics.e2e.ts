@@ -1,8 +1,9 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 
-import { capture } from "../../capture";
-import { NOTES, STATISTICS } from "../../fixtures";
-import { openSettingsTab, waitForPluginReady } from "../../helpers";
+import { capture } from "../capture";
+import { NOTES, STATISTICS } from "../fixtures";
+import { openSettingsTab, waitForPluginReady } from "../helpers";
 
 describe("Statistics", function () {
     let text: string;

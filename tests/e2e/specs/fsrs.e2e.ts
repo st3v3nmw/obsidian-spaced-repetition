@@ -1,14 +1,15 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
-import { ALL_DECKS, FILES } from "../../fixtures";
+import { ALL_DECKS, FILES } from "../fixtures";
 import {
     openDeck,
     readDeckTree,
     restartObsidian,
     reviewCards,
     startFlashcardReview,
-} from "../../helpers";
+} from "../helpers";
 
 describe("FSRS scheduling", function () {
     before(async function () {

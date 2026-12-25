@@ -281,3 +281,45 @@ export async function openSettingsTab(): Promise<void> {
         await new Promise((resolve) => setTimeout(resolve, 300));
     }, PLUGIN_ID);
 }
+
+// Writes a note and waits for Obsidian to index it, so the next scan sees its tags.
+export async function writeNote(notePath: string, content: string): Promise<void> {
+    await browser.execute((path) => {
+        const app = (window as any).app;
+        (window as any).__e2eIndexed = new Promise<void>((resolve) => {
+            const ref = app.metadataCache.on("changed", (file: { path: string }) => {
+                if (file.path !== path) return;
+                app.metadataCache.offref(ref);
+                resolve();
+            });
+        });
+    }, notePath);
+    await obsidianPage.write(notePath, content);
+    await browser.execute(() => (window as any).__e2eIndexed);
+}
+
+export async function moveNote(from: string, to: string): Promise<void> {
+    await browser.execute(
+        async (source, target) => {
+            const app = (window as any).app;
+            const folder = target.slice(0, target.lastIndexOf("/"));
+            if (folder && !app.vault.getAbstractFileByPath(folder)) {
+                await app.vault.createFolder(folder);
+            }
+            await app.vault.rename(app.vault.getAbstractFileByPath(source), target);
+        },
+        from,
+        to,
+    );
+}
+
+// Reopens the review, which scans the vault, and returns the deck tree it shows.
+// A vault with a single deck skips the tree and opens that deck, so keep two decks around.
+export async function reviewTree(): Promise<Record<string, DeckCounts>> {
+    await closeReview();
+    await startFlashcardReview();
+    await browser.waitUntil(async () => "All Decks" in (await readDeckTree()), {
+        timeoutMsg: "the deck tree never showed",
+    });
+    return readDeckTree();
+}

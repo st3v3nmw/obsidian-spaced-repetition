@@ -1,13 +1,14 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 
-import { ALL_DECKS } from "../../fixtures";
+import { ALL_DECKS } from "../fixtures";
 import {
     cardStatusBarText,
     isMobileRun,
     noteStatusBarText,
     PLUGIN_ID,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 async function pluginCommands(): Promise<string[]> {
     return browser.execute(

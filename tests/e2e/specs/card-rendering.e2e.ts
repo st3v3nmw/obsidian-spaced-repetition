@@ -1,7 +1,8 @@
+// @e2e smoke
 import { expect } from "@wdio/globals";
 
-import { capture } from "../../capture";
-import { CARD_TYPES } from "../../fixtures";
+import { capture } from "../capture";
+import { CARD_TYPES } from "../fixtures";
 import {
     currentCardText,
     openDeck,
@@ -10,7 +11,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
-} from "../../helpers";
+} from "../helpers";
 
 // Raw markup that must not reach the reviewer.
 const LEAKED_SYNTAX = ["==", "::", ";;", "\\cloze", "^[", "[^"];
