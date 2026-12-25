@@ -4,7 +4,10 @@ on:
     pull_request:
         branches-ignore: [gh-pages]
     push:
-        branches-ignore: [gh-pages]
+        branches: [main, next-major-version]
+
+permissions:
+    contents: read
 
 jobs:
     lint_and_test_code:
@@ -28,15 +31,23 @@ jobs:
             - name: Lint
               run: pnpm lint || (echo && echo "Run 'pnpm format' to fix." && exit 1)
 
+            - name: Typecheck
+              run: pnpm exec tsc -noEmit -skipLibCheck
+
+            - name: Build
+              run: node esbuild.config.mjs production
+
             - name: Test
               run: pnpm test
 
             - name: Upload coverage to Codecov
+              if: ${{ !cancelled() }}
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}
 
             - name: Upload results for analytics
+              if: ${{ !cancelled() }}
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}

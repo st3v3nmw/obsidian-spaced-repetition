@@ -20,16 +20,37 @@ jobs:
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+            - name: Verify tag matches manifest version
+              run: |
+                  manifest_version=$(node -p "require('./manifest.json').version")
+                  if [ "$manifest_version" != "$GITHUB_REF_NAME" ]; then
+                      echo "Tag $GITHUB_REF_NAME does not match manifest.json version $manifest_version" >&2
+                      exit 1
+                  fi
+
+            - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+              with:
+                  run_install: false
+
             - name: Use Node.js
               uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 #v7.0.0
               with:
                   node-version: "24"
+                  cache: "pnpm"
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Lint
+              run: pnpm lint
+
+            - name: Test
+              run: pnpm test
 
             - name: Build files
-              id: build
               run: |
-                  npm install -g pnpm
-                  pnpm build
+                  pnpm exec tsc -noEmit -skipLibCheck
+                  node esbuild.config.mjs production
 
             - name: Verify Files Exist
               id: verify-files
@@ -50,7 +71,7 @@ jobs:
                   cp build/main.js manifest.json styles.css ${{ env.PLUGIN_NAME }}
                   zip -r ${{ env.PLUGIN_NAME }}.zip ${{ env.PLUGIN_NAME }}
                   ls
-                  echo "::set-output name=tag_name::$(git tag --sort version:refname | tail -n 1)"
+                  echo "tag_name=$(git tag --sort version:refname | tail -n 1)" >> "$GITHUB_OUTPUT"
 
             - name: Extract release notes
               id: extract-release-notes
@@ -59,14 +80,14 @@ jobs:
                   changelog_file: docs/docs/changelog.md
 
             - name: Rename zip asset
-              run: mv ./${{ env.PLUGIN_NAME }}.zip ./${{ env.PLUGIN_NAME }}-${{ steps.build.outputs.tag_name }}.zip
+              run: mv ./${{ env.PLUGIN_NAME }}.zip ./${{ env.PLUGIN_NAME }}-${{ steps.package.outputs.tag_name }}.zip
 
             - name: Create Release and Upload Assets
               uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
               with:
                   tag: ${{ github.ref }}
-                  name: ${{ github.ref }}
-                  artifacts: "${{ env.PLUGIN_NAME }}-${{ steps.build.outputs.tag_name }}.zip,build/main.js,manifest.json,styles.css"
+                  name: ${{ github.ref_name }}
+                  artifacts: "${{ env.PLUGIN_NAME }}-${{ steps.package.outputs.tag_name }}.zip,build/main.js,manifest.json,styles.css"
                   body: ${{ steps.extract-release-notes.outputs.release_notes }}
                   draft: false
                   prerelease: false
