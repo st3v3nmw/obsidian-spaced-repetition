@@ -164,6 +164,16 @@ Make the code testable, by using [Jest](https://jestjs.io/) for unit tests.
 - You can use interfaces to decouple ui code/obsidian api code from the rest of the code. This way it gets easier to implement mock code for testing.
 - Put css in a css file next to the ui component file, and import it in the ui component file to. This way it gets easier to find the relevant css for a specific ui component.
 
+### End-to-end tests
+
+Anything that needs a real Obsidian (rendered review UI, vault events, files written to disk) is covered by end-to-end tests, run with [WebdriverIO](https://webdriver.io) and [wdio-obsidian-service](https://github.com/jesse-r-s-hines/wdio-obsidian-service). They download and launch Obsidian, so they are slower than the unit tests and are not part of `pnpm test`.
+
+- `pnpm test:e2e` builds the plugin and runs the smoke suite: one happy path per feature, in about 20 seconds.
+- `pnpm test:e2e:full` runs the smoke suite plus the broader specs.
+- `OBSIDIAN_VERSION=earliest pnpm test:e2e` runs against the `minAppVersion` in `manifest.json`. `latest` is the default and a version number works too.
+
+Specs live in `tests/e2e/specs/smoke` and `tests/e2e/specs/full`, one file per feature area. They all use one fixture vault, `tests/e2e/vault`, a small study vault with cards and notes in every scheduling state. Dates in it are written as `{{today-3}}` or `{{today+5}}` and filled in when the suite starts, so "overdue" and "due later" stay true on any day. What the vault should contain is listed in `tests/e2e/fixtures.ts`. Each spec file starts Obsidian on a fresh copy of the vault. Parsing and scheduling logic stays in the Jest tests; an e2e spec only checks that the result reaches the UI or the note. The suite can also be run from GitHub Actions through the `End-to-end tests` workflow.
+
 <br/>
 <br/>
 <br/>

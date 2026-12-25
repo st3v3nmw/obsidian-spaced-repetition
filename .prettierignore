@@ -4,4 +4,5 @@ node_modules
 styles.css
 pnpm-lock.yaml
 docs/vaults/
-tests/vaults/
+tests/unit/vaults/
+tests/e2e/vault/

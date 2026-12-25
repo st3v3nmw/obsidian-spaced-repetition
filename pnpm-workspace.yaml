@@ -2,6 +2,9 @@ packages:
     - "."
 
 allowBuilds:
+    classic-level: false
+    edgedriver: false
+    geckodriver: false
     "@parcel/watcher": true
     esbuild: true
     pre-commit: true

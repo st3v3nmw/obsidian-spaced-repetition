@@ -157,8 +157,8 @@ describe("Notes", () => {
             const settings: SRSettings = { ...DEFAULT_SETTINGS };
             const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-            // See: tests/vaults/readme.md
-            // See: tests/vaults/notes4/readme.md
+            // See: tests/unit/vaults/readme.md
+            // See: tests/unit/vaults/notes4/readme.md
             await osrCore.loadTestVault("notes4");
 
             // Initial histogram
@@ -187,8 +187,8 @@ describe("Notes", () => {
             const settings: SRSettings = { ...DEFAULT_SETTINGS };
             const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-            // See: tests/vaults/readme.md
-            // See: tests/vaults/notes4/readme.md
+            // See: tests/unit/vaults/readme.md
+            // See: tests/unit/vaults/notes4/readme.md
             await osrCore.loadTestVault("notes4");
 
             // Review note A
@@ -293,8 +293,8 @@ describe("Note Due Date Histogram", () => {
         const settings: SRSettings = { ...DEFAULT_SETTINGS };
         const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-        // See: tests/vaults/readme.md
-        // See: tests/vaults/notes4/readme.md
+        // See: tests/unit/vaults/readme.md
+        // See: tests/unit/vaults/notes4/readme.md
         await osrCore.loadTestVault("notes4");
 
         // Initial histogram
@@ -319,8 +319,8 @@ describe("Note Due Date Histogram", () => {
         const settings: SRSettings = { ...DEFAULT_SETTINGS };
         const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-        // See: tests/vaults/readme.md
-        // See: tests/vaults/notes4/readme.md
+        // See: tests/unit/vaults/readme.md
+        // See: tests/unit/vaults/notes4/readme.md
         await osrCore.loadTestVault("notes4");
 
         // Review all the notes
