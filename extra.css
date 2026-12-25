@@ -12,8 +12,8 @@
 
 hr {
     border: none !important;
-    height: 4px;
-    background-color: #333;
+    height: 1px;
+    background-color: var(--md-default-fg-color--lightest);
 }
 
 .thin {
