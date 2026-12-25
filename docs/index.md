@@ -39,7 +39,7 @@ _The documentation is a bit out of date. So take everything with a grain of salt
 
 ## Quick Demo
 
-![user-interface-overview](https://github.com/user-attachments/assets/977bab30-cc5e-4b5c-849e-3881d82b3f8e)
+![user-interface-overview](assets/user-interface-overview.jpg)
 
 !!! note ""
 

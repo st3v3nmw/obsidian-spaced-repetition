@@ -20,10 +20,10 @@ For example, it could be changed to `+++`.
 
     Without it, Obsidian displays it just as text and not correctly formatted.
 
-    ![table-with-no-preceding-blank-line](https://github.com/user-attachments/assets/daed1309-3b38-4d14-bb42-b302efda96df)
+    ![table-with-no-preceding-blank-line](../assets/table-with-no-preceding-blank-line.jpg)
 
     And with a blank line after the `?` and before the table, it is displays correctly.
-    ![table-with-preceding-blank-line](https://github.com/user-attachments/assets/beef90b7-324e-4876-b10b-055a4d23d41f)
+    ![table-with-preceding-blank-line](../assets/table-with-preceding-blank-line.jpg)
 
 However, by default a blank line signifies the end of the multiline card.
 
@@ -31,11 +31,11 @@ To include the blank line, the
 `Characters denoting the end of clozes and multiline flashcards` [setting](../user-options.md#flashcard-separators)
 needs to be changed. Then that character sequence added as a line after the end of the flashcard text. For example:
 
-![table-with-preceding-blank-line+++](https://github.com/user-attachments/assets/954fd7fc-6d5f-4315-b40e-2192664c3962)
+![table-with-preceding-blank-line+++](../assets/table-with-preceding-blank-line+++.jpg)
 
 Now the card is displayed correctly during a review.
 
-![table-with-preceding-blank-line-review](https://github.com/user-attachments/assets/3bff8d25-f91f-4bc0-b922-7471d6b60869)
+![table-with-preceding-blank-line-review](../assets/table-with-preceding-blank-line-review.jpg)
 
 ## Including Blank Lines in a Cloze Flashcard
 
@@ -43,16 +43,16 @@ With `Convert ==highlights== to clozes` enabled in [settings](../user-options.md
 and the `Characters denoting the end of clozes and multiline flashcards` set to `+++`,
 we can have blank lines in a cloze flashcard. E.g.
 
-![cloze-with-blank-lines](https://github.com/user-attachments/assets/f9d6f123-3378-41cb-9c93-2b061856c81d)
+![cloze-with-blank-lines](../assets/cloze-with-blank-lines.jpg)
 
 As there are 3 clozes defined, three separate cards will be generated for review.
 One card, for example is:
 
-![cloze-with-blank-lines-front1](https://github.com/user-attachments/assets/6b939d46-b93a-4a67-96d4-6985ccafb76e)
+![cloze-with-blank-lines-front1](../assets/cloze-with-blank-lines-front1.jpg)
 
 And after `Show Answer` is clicked, the following is displayed:
 
-![cloze-with-blank-lines-answer](https://github.com/user-attachments/assets/225abd90-20a4-4e29-abb3-36beb61388d7)
+![cloze-with-blank-lines-answer](../assets/cloze-with-blank-lines-answer.jpg)
 
 ## Limitation
 

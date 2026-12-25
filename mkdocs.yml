@@ -6,8 +6,8 @@ site_description: >-
 
 repo_name: st3v3nmw/obsidian-spaced-repetition
 repo_url: https://github.com/st3v3nmw/obsidian-spaced-repetition/
-edit_uri: ""
-docs_dir: docs/docs
+edit_uri: edit/main/docs/
+docs_dir: docs
 
 theme:
     name: material
@@ -34,7 +34,6 @@ theme:
         - navigation.top
         - navigation.sections
         - navigation.path
-        - navigation.indexes
         - toc.follow
 
 nav:
@@ -64,14 +63,6 @@ nav:
 
 plugins:
     - search
-    - i18n:
-          docs_structure: folder
-          languages:
-              - locale: en
-                name: English
-                default: true
-              - locale: zh
-                name: 简体中文
 
 markdown_extensions:
     - toc:
@@ -79,7 +70,6 @@ markdown_extensions:
     - pymdownx.highlight:
           anchor_linenums: true
     - pymdownx.inlinehilite
-    - pymdownx.snippets
     - admonition
     - pymdownx.details
     - pymdownx.superfences

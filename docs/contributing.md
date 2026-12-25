@@ -184,38 +184,26 @@ Specs live in `tests/e2e/specs/smoke` and `tests/e2e/specs/full`, one file per f
 
 ## Documentation
 
-The documentation consists of Markdown files which [MkDocs](https://www.mkdocs.org/) converts to static web pages.
-Specifically, this project uses [MkDocs Material](https://squidfunk.github.io/mkdocs-material/getting-started/).
+The documentation consists of Markdown files in `docs/` which [MkDocs](https://www.mkdocs.org/) converts to static web pages using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/getting-started/). Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.
 
-These files reside in `docs/docs/` in the respective language's folder. For instance, English docs are located in `docs/docs/en/`.
+The docs are served at [https://stephenmwangi.com/obsidian-spaced-repetition/](https://stephenmwangi.com/obsidian-spaced-repetition/) and automatically deployed when changes to `docs/` merge into `main`.
 
-The docs are served on [https://stephenmwangi.com/obsidian-spaced-repetition/](https://stephenmwangi.com/obsidian-spaced-repetition/).
-
-For small changes, you can simply open an pull request for merging (against the `main` branch).
-The changes will be live once a new [release](https://github.com/st3v3nmw/obsidian-spaced-repetition/releases) is made.
-
-For larger diffs, it's important that you check how your docs look like as explained below.
+For larger edits, preview the site locally before opening a pull request.
 
 ### Viewing Docs Locally
 
 #### Initial Setup
 
-1. Create a virtual environment: `python3 -m venv venv`
-2. Activate it: `. venv/bin/activate` or `venv\Scripts\activate` if you are on Windows
+1. Create a virtual environment: `python3 -m venv .venv`
+2. Activate it: `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows)
 3. Install the required dependencies: `pip install -r requirements.txt`
 
-#### Viewing
+#### Viewing and Validating
 
-1. Activate the virtual environment: `. venv/bin/activate` or `venv\Scripts\activate` if you are on Windows
-2. Serve the docs: `mkdocs serve`
-3. View your documentation locally on [http://127.0.0.1:8000/obsidian-spaced-repetition/](http://127.0.0.1:8000/obsidian-spaced-repetition/), any changes you make will reflect on the browser instantly.
-
-### Translating Documentation
-
-1. Create a folder for your language in `docs/docs/` if it doesn't exist. Use the language codes provided [here](https://squidfunk.github.io/mkdocs-material/setup/changing-the-language/#site-language).
-2. Add the code from (1) to the MkDocs configuration (`mkdocs.yml` - `plugins.i18n.languages`).
-3. Copy the files from the English (`en`) folder into the new folder.
-4. Translate then open a pull request.
+1. Activate the virtual environment: `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows)
+2. Serve the docs locally: `mkdocs serve`
+3. Open [http://127.0.0.1:8000/obsidian-spaced-repetition/](http://127.0.0.1:8000/obsidian-spaced-repetition/) to preview live changes.
+4. Run `mkdocs build --strict` to catch broken links or formatting issues before opening a PR.
 
 <br/>
 <br/>

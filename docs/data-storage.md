@@ -25,7 +25,7 @@ Alternatively, it can be stored on the same line by enabling the
 Scheduling information for the note is kept at the beginning of the file, in YAML format within the frontmatter section.
 For example:
 
-![note-frontmatter](https://github.com/user-attachments/assets/b9744f50-c897-46ad-ab34-1bbc55796b57)
+![note-frontmatter](assets/note-frontmatter.jpg)
 
 !!! note "Raw text format"
 
