@@ -14,7 +14,7 @@ Two types of flashcards are supported:
     [Question & Answer](q-and-a-cards.md) flashcards are ones where the flashcard text contains both the question text and answer text.
 
     <hr class="thin">
-    ![flashcard-qanda-example](https://github.com/user-attachments/assets/65639d80-b249-4b16-ae40-c2af011c6aab)
+    ![flashcard-qanda-example](../assets/flashcard-qanda-example.jpg)
 
 !!! note "Cloze"
 
@@ -22,7 +22,7 @@ Two types of flashcards are supported:
     when the front of the card is shown. <br/>
     The hidden text is known as a `cloze deletion`.
     <hr class="thin">
-    ![flashcard-cloze-example](https://github.com/user-attachments/assets/9fb12f2e-9b81-45d9-9097-7f1e3d97ae5a)
+    ![flashcard-cloze-example](../assets/flashcard-cloze-example.jpg)
 
 </div>
 

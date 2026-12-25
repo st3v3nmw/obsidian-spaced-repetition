@@ -17,7 +17,7 @@ The note will appear under `New` in the `Note Review Queue` in the right pane.
 
 ## Note Review Queue
 
-![note-review-queue](https://github.com/user-attachments/assets/c0e1d09c-610f-4775-b532-ab78369b117a)
+![note-review-queue](assets/note-review-queue.jpg)
 
 !!! note ""
 
@@ -56,15 +56,15 @@ The Note Review Queue can also be shown by using the `Open Notes Review Queue in
 
 Open a file, read & review it. Once done, choose either the `Review: Easy`, `Review: Good`, or the `Review: Hard` option on the file menu (the three dots). Select `Easy`, `Good`, or `Hard` depend on how well you comprehend the material being reviewed.
 
-![file-three-dots-menu](https://github.com/user-attachments/assets/5f37ab88-30f9-477d-b39c-eb86ba15abdb)
+![file-three-dots-menu](assets/file-three-dots-menu.jpg)
 
 Alternatively, you can right click on the file within the note review queue, and access the same options:
 
-![note-review-queue-context-menu](https://github.com/user-attachments/assets/d4affa19-5126-45f8-bf3c-0079d2a8a597)
+![note-review-queue-context-menu](assets/note-review-queue-context-menu.jpg)
 
 The note will then be scheduled appropriately by the [learning algorithm](algorithms.md), and the markdown file updated:
 
-![note-frontmatter](https://github.com/user-attachments/assets/b9744f50-c897-46ad-ab34-1bbc55796b57)
+![note-frontmatter](assets/note-frontmatter.jpg)
 
 ### Keyboard Shortcuts
 

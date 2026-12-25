@@ -22,7 +22,7 @@ A key part of spaced repetition learning is being shown the front of cards to te
 
 Although you may want to review or cram all cards across all decks, you often may wish to do so on only a subset of decks.
 
-![flashcard-decks-1](https://github.com/user-attachments/assets/a207b0f6-b064-443c-9c55-540681b10891)
+![flashcard-decks-1](../assets/flashcard-decks-1.jpg)
 
 !!! note "All subdecks included"
 
@@ -31,7 +31,7 @@ Although you may want to review or cram all cards across all decks, you often ma
 
 ### Operation
 
-![review-operation](https://github.com/user-attachments/assets/d8f438dc-f1f0-43c4-a752-a5eeb64346e4)
+![review-operation](../assets/review-operation.jpg)
 
 !!! note "" # | Name | Description - | - | -
 1 | Edit | Edit the flashcard text
@@ -65,7 +65,7 @@ Canada::Ottawa
 ```
 
 !!! tip "Context displayed"
-![reviewing-context](https://github.com/user-attachments/assets/2ccfc23a-a106-4133-91ec-8bd0efd0e372)
+![reviewing-context](../assets/reviewing-context.jpg)
 
 !!! note
 Context is only shown if enabled in [UI Preferences](../user-options.md#ui-preferences)

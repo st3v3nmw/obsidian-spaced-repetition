@@ -1,6 +1,6 @@
 # Organizing into Decks
 
-![flashcard-decks-1](https://github.com/user-attachments/assets/a207b0f6-b064-443c-9c55-540681b10891)
+![flashcard-decks-1](../assets/flashcard-decks-1.jpg)
 
 ## Using Obsidian Tags
 
