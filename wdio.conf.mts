@@ -67,5 +67,7 @@ export const config: WebdriverIO.Config = {
         ui: "bdd",
         timeout: 60000,
     },
+    // Obsidian starts and scans slower on CI runners than on a laptop.
+    waitforTimeout: 15000,
     logLevel: "warn",
 };

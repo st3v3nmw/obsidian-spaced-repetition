@@ -37,6 +37,7 @@ describe("Card rendering", function () {
         }
 
         for (const front of fronts) {
+            expect(front).not.toBe("");
             for (const syntax of LEAKED_SYNTAX) {
                 expect(front).not.toContain(syntax);
             }

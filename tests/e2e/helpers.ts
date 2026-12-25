@@ -221,11 +221,16 @@ export async function showAnswerAndRate(rating: Rating): Promise<void> {
 }
 
 // Rates the next `count` cards and returns each front.
-// Rating swaps the card asynchronously, so wait until the previous card is gone.
+// Rating swaps the card asynchronously, so wait until the previous card is gone and the next shows.
+// Between the two no card is visible, which reads as an empty text.
 export async function waitForNextCard(previous: string): Promise<void> {
-    await browser.waitUntil(async () => (await currentCardText()) !== previous, {
-        timeoutMsg: "the next card never showed",
-    });
+    await browser.waitUntil(
+        async () => {
+            const text = await currentCardText();
+            return text !== "" && text !== previous;
+        },
+        { timeoutMsg: "the next card never showed" },
+    );
 }
 
 export async function reviewCards(count: number, rating: Rating): Promise<string[]> {
