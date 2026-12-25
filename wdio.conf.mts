@@ -1,12 +1,13 @@
+import { browser } from "@wdio/globals";
 import * as path from "path";
 
 import { renderVault } from "./tests/e2e/render-vault.mts";
 
 // SUITE=smoke runs the fast specs, SUITE=full runs everything.
-const suite = process.env.SUITE ?? "smoke";
+const suite = process.env.SUITE || "smoke";
 renderVault("tests/e2e/vault", "build/e2e-vault");
 
-const appVersion = process.env.OBSIDIAN_VERSION ?? "latest";
+const appVersion = process.env.OBSIDIAN_VERSION || "latest";
 
 export const config: WebdriverIO.Config = {
     runner: "local",
@@ -21,7 +22,7 @@ export const config: WebdriverIO.Config = {
             browserVersion: appVersion,
             "wdio:obsidianOptions": {
                 installerVersion: "latest",
-                plugins: ["build/e2e-plugin"],
+                plugins: [process.env.E2E_PLUGIN_DIR || "build/e2e-plugin"],
                 vault: "build/e2e-vault",
             },
         },
@@ -30,6 +31,11 @@ export const config: WebdriverIO.Config = {
     services: ["obsidian"],
     reporters: ["obsidian"],
     cacheDir: path.resolve(".obsidian-cache"),
+
+    // Same window size in every run, so screenshots from two builds line up.
+    before: async () => {
+        await browser.setWindowSize(1280, 900);
+    },
 
     mochaOpts: {
         ui: "bdd",

@@ -1,11 +1,15 @@
 import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
+import { capture } from "../../capture";
 import { FILES } from "../../fixtures";
 import {
+    currentCardText,
     isoDate,
     openDeck,
+    rate,
     reviewCards,
+    showAnswer,
     startFlashcardReview,
     waitForPluginReady,
 } from "../../helpers";
@@ -28,7 +32,12 @@ describe("Flashcard review", function () {
     it("reschedules due cards and schedules new ones when they are rated Good", async function () {
         await openDeck("africa");
         // 3 due and 1 new; the later card is not shown.
-        const fronts = await reviewCards(4, "good");
+        await capture("review/question", { selector: ".sr-view" });
+        const first = await currentCardText();
+        await showAnswer();
+        await capture("review/answer", { selector: ".sr-view" });
+        await rate("good");
+        const fronts = [first, ...(await reviewCards(3, "good"))];
         expect(fronts.join(" ")).not.toContain("Algeria");
 
         await browser.waitUntil(

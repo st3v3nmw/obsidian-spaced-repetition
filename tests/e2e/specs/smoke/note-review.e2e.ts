@@ -1,6 +1,7 @@
 import { $, browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
+import { capture } from "../../capture";
 import { NOTES } from "../../fixtures";
 import {
     isoDate,
@@ -44,6 +45,11 @@ describe("Note review", function () {
         await browser.waitUntil(async () => (await readQueue()).length > 0, {
             timeoutMsg: "the note review queue stayed empty",
         });
+        await capture("notes/queue", {
+            selector: ".sr-note-review-page",
+            state: { queue: await readQueue() },
+        });
+        await capture("notes/status-bar", { selector: ".status-bar" });
     });
 
     it("sorts tagged notes into new, overdue, due today and due later", async function () {

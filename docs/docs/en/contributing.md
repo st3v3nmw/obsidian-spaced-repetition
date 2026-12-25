@@ -174,6 +174,10 @@ Anything that needs a real Obsidian (rendered review UI, vault events, files wri
 
 Specs live in `tests/e2e/specs/smoke` and `tests/e2e/specs/full`, one file per feature area. They all use one fixture vault, `tests/e2e/vault`, a small study vault with cards and notes in every scheduling state. Dates in it are written as `{{today-3}}` or `{{today+5}}` and filled in when the suite starts, so "overdue" and "due later" stay true on any day. What the vault should contain is listed in `tests/e2e/fixtures.ts`. Each spec file starts Obsidian on a fresh copy of the vault. Parsing and scheduling logic stays in the Jest tests; an e2e spec only checks that the result reaches the UI or the note. The suite can also be run from GitHub Actions through the `End-to-end tests` workflow.
 
+#### Comparing a branch with `main`
+
+`pnpm e2e:compare` builds the plugin from the merge base with `origin/main` (`--base <ref>` picks another ref) and from your working tree, then runs the smoke suite against both builds. It writes `build/e2e-compare/report/index.html`, which lists only the captures that changed, with the state differences and before, after and pixel-diff screenshots. It takes a couple of minutes and is useful for UI changes. Captures are the `capture("name", { selector, state })` calls in the specs; they do nothing unless `E2E_CAPTURE_DIR` is set. Specs and the vault come from your branch for both builds, so a spec that fails on the base only means that capture shows as new.
+
 <br/>
 <br/>
 <br/>
