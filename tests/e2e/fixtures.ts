@@ -1,6 +1,6 @@
 import type { DeckCounts } from "./helpers";
 
-// Expected counts for tests/e2e/vaults/smoke. "later" is scheduled but not due; suspended cards are not counted.
+// Expected counts for tests/e2e/vaults/study. "later" is scheduled but not due; suspended cards are not counted.
 
 export const DECKS: Record<string, DeckCounts> = {
     africa: { due: 3, new: 1, later: 1, total: 5 },
@@ -49,6 +49,7 @@ export const FILES = {
     cells: "Flashcards/Biology/Cell Biology.md",
     genetics: "Flashcards/Biology/Genetics.md",
     verbs: "Flashcards/Languages/French/Verbs.md",
+    vocabulary: "Flashcards/Languages/French/Vocabulary.md",
 };
 
 // From the 13 scheduled cards (5 due, 8 later).

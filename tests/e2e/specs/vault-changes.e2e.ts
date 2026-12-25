@@ -1,4 +1,3 @@
-// @e2e smoke
 import { $, browser, expect } from "@wdio/globals";
 import * as fs from "fs";
 import * as path from "path";

@@ -5,7 +5,7 @@ import * as path from "path";
 import { buildReport } from "./report.mts";
 
 // pnpm e2e:compare [--base <ref>] [--report-only]
-// Builds the plugin from the merge base and from the working tree, runs the branch's smoke suite
+// Builds the plugin from the merge base and from the working tree, runs the branch's specs
 // against both builds, and writes build/e2e-compare/report/index.html with what changed.
 const args = process.argv.slice(2);
 const baseRef = args.includes("--base") ? args[args.indexOf("--base") + 1] : "origin/main";

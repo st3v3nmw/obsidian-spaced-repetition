@@ -1,4 +1,3 @@
-// @e2e smoke
 import { expect } from "@wdio/globals";
 
 import { capture } from "../capture";

@@ -4,30 +4,25 @@ import * as path from "path";
 
 import { renderVault } from "./tests/e2e/render-vault.mts";
 
-// SUITE=smoke runs the fast specs, SUITE=full runs everything. E2E_SPEC=name runs only the files
-// whose path contains it.
-const full = process.env.SUITE === "full";
+// E2E_SPEC=name runs only the spec files whose path contains it.
 
 // The mobile run is skipped for captures, which compare desktop screenshots, and with E2E_MOBILE=0.
 const mobile = process.env.E2E_MOBILE !== "0" && !process.env.E2E_CAPTURE_DIR;
 
 const appVersion = process.env.OBSIDIAN_VERSION || "latest";
 
-// A spec says how it runs in header lines: "// @e2e smoke" puts it in the smoke run (the full run
-// has every spec) and "// @e2e vault=empty" picks its fixture vault, "smoke" by default.
+// A spec picks its fixture vault in a header line, "// @e2e vault=empty". The default is "study".
 interface SpecInfo {
     file: string;
-    smoke: boolean;
     vault: string;
 }
 
 function readSpec(file: string): SpecInfo {
-    const info: SpecInfo = { file: `./${file}`, smoke: false, vault: "smoke" };
+    const info: SpecInfo = { file: `./${file}`, vault: "study" };
     for (const line of fs.readFileSync(file, "utf8").split("\n")) {
         const tag = line.match(/^\/\/ @e2e (.+)$/)?.[1].trim();
         if (!tag) break;
-        if (tag === "smoke") info.smoke = true;
-        else if (tag.startsWith("vault=")) info.vault = tag.slice("vault=".length);
+        if (tag.startsWith("vault=")) info.vault = tag.slice("vault=".length);
         else throw new Error(`${file}: unknown tag "@e2e ${tag}"`);
     }
     if (!fs.existsSync(`tests/e2e/vaults/${info.vault}`)) {
@@ -40,7 +35,6 @@ const specs = fs
     .readdirSync("tests/e2e/specs")
     .filter((file) => file.endsWith(".e2e.ts"))
     .map((file) => readSpec(`tests/e2e/specs/${file}`))
-    .filter((spec) => full || spec.smoke)
     .filter((spec) => spec.file.includes(process.env.E2E_SPEC ?? ""));
 
 // Specs that share a vault run together.

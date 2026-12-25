@@ -11,8 +11,6 @@ env:
 jobs:
     e2e:
         uses: ./.github/workflows/e2e.yml
-        with:
-            suite: full
 
     release:
         needs: e2e
