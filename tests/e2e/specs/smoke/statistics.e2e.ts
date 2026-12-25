@@ -1,5 +1,6 @@
 import { browser, expect } from "@wdio/globals";
 
+import { capture } from "../../capture";
 import { NOTES, STATISTICS } from "../../fixtures";
 import { openSettingsTab, waitForPluginReady } from "../../helpers";
 
@@ -26,6 +27,7 @@ describe("Statistics", function () {
                 )).includes(NOTES.dueLater.path.replace(/\.md$/, "")),
             { timeoutMsg: "statistics page did not render" },
         );
+        await capture("statistics/page", { state: { text } });
     });
 
     it("reports totals for the cards in the vault", function () {

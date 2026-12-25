@@ -14,6 +14,20 @@ export async function waitForPluginReady(): Promise<void> {
             ),
         { timeout: 30000, timeoutMsg: "plugin did not finish initializing" },
     );
+    if (process.env.E2E_CAPTURE_DIR) await seedRandom();
+}
+
+// Card order is random, so capture runs fix the seed to make two builds show the same cards.
+export async function seedRandom(): Promise<void> {
+    await browser.execute(() => {
+        let state = 0x2f6e2b1;
+        Math.random = () => {
+            state = (state + 0x6d2b79f5) | 0;
+            let t = Math.imul(state ^ (state >>> 15), 1 | state);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    });
 }
 
 // Restarts Obsidian on the same vault copy. Overrides merge into the full live settings, because a
@@ -45,6 +59,8 @@ export async function readDataJson(): Promise<any> {
 }
 
 export async function startFlashcardReview(): Promise<void> {
+    // The sync this triggers shuffles the queues; Obsidian also calls Math.random, so reseed right before.
+    if (process.env.E2E_CAPTURE_DIR) await seedRandom();
     await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-review-flashcards`);
     await browser.waitUntil(
         async () => browser.execute(() => !!document.querySelector(".sr-view")),
@@ -129,9 +145,17 @@ export async function currentCardText(): Promise<string> {
 
 export type Rating = "again" | "hard" | "good" | "easy";
 
-export async function showAnswerAndRate(rating: Rating): Promise<void> {
+export async function showAnswer(): Promise<void> {
     await clickVisible(".sr-show-answer-button");
+}
+
+export async function rate(rating: Rating): Promise<void> {
     await clickVisible(`.sr-${rating}-button`);
+}
+
+export async function showAnswerAndRate(rating: Rating): Promise<void> {
+    await showAnswer();
+    await rate(rating);
 }
 
 // Rates the next `count` cards and returns each front.

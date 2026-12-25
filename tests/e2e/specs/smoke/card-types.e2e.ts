@@ -1,10 +1,13 @@
 import { browser, expect } from "@wdio/globals";
 
+import { capture } from "../../capture";
 import { CARD_TYPES } from "../../fixtures";
 import {
+    currentCardText,
     openDeck,
+    rate,
     readDeckTree,
-    reviewCards,
+    showAnswer,
     startFlashcardReview,
     waitForPluginReady,
 } from "../../helpers";
@@ -31,7 +34,14 @@ describe("Card types", function () {
     it("renders every card without leaking card syntax", async function () {
         const total = Object.values(CARD_TYPES).reduce((a, b) => a + b, 0);
         await openDeck("card-types");
-        fronts.push(...(await reviewCards(total, "good")));
+        for (let i = 1; i <= total; i++) {
+            const name = `card-types/${String(i).padStart(2, "0")}`;
+            fronts.push(await currentCardText());
+            await capture(`${name}-question`, { selector: ".sr-view" });
+            await showAnswer();
+            await capture(`${name}-answer`, { selector: ".sr-view" });
+            await rate("good");
+        }
 
         for (const front of fronts) {
             for (const syntax of LEAKED_SYNTAX) {
