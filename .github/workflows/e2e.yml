@@ -1,6 +1,10 @@
 name: End-to-end tests
 
 on:
+    push:
+        branches: [main]
+    schedule:
+        - cron: "0 1 * * 0" # Sundays, 01:00 UTC
     workflow_dispatch:
         inputs:
             suite:
@@ -46,6 +50,6 @@ jobs:
 
             - name: Run e2e tests
               env:
-                  SUITE: ${{ inputs.suite }}
+                  SUITE: ${{ inputs.suite || (github.event_name == 'schedule' && 'full') || 'smoke' }}
                   OBSIDIAN_VERSION: ${{ inputs.obsidian_version }}
               run: xvfb-run --auto-servernum pnpm test:e2e
