@@ -4,12 +4,10 @@ import { obsidianPage } from "wdio-obsidian-service";
 import { capture } from "../../capture";
 import { NOTES } from "../../fixtures";
 import {
-    closeReview,
     isoDate,
     noteStatusBarText,
     PLUGIN_ID,
     restartObsidian,
-    startFlashcardReview,
     waitForPluginReady,
 } from "../../helpers";
 
@@ -50,14 +48,9 @@ const EXPECTED_NOTES = 5;
 describe("Note review", function () {
     before(async function () {
         await waitForPluginReady();
-        // The queue fills only after a sync, which starting a review triggers.
-        await startFlashcardReview();
-        await closeReview();
         await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-open-review-queue-view`);
         await $(".sr-note-review-page").waitForExist();
-        await browser.waitUntil(async () => (await readQueue()).length >= EXPECTED_NOTES, {
-            timeoutMsg: "the note review queue never listed every note",
-        });
+        expect(await readQueue()).toHaveLength(EXPECTED_NOTES);
         await capture("notes/queue", {
             selector: ".sr-note-review-page",
             state: { queue: await readQueue() },
@@ -161,13 +154,9 @@ describe("Note review", function () {
 
     it("keeps the schedules and the queue after Obsidian restarts", async function () {
         await restartObsidian();
-        await startFlashcardReview();
-        await closeReview();
         await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-open-review-queue-view`);
         await $(".sr-note-review-page").waitForExist();
-        await browser.waitUntil(async () => (await readQueue()).length >= EXPECTED_NOTES, {
-            timeoutMsg: "the queue never listed every note after the restart",
-        });
+        expect(await readQueue()).toHaveLength(EXPECTED_NOTES);
 
         const queue = await readQueue();
         const find = (title: string) => queue.find((entry) => entry.note === title);

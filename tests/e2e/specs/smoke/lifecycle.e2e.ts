@@ -1,6 +1,13 @@
 import { browser, expect } from "@wdio/globals";
 
-import { cardStatusBarText, PLUGIN_ID, waitForPluginReady } from "../../helpers";
+import { ALL_DECKS } from "../../fixtures";
+import {
+    cardStatusBarText,
+    isMobileRun,
+    noteStatusBarText,
+    PLUGIN_ID,
+    waitForPluginReady,
+} from "../../helpers";
 
 async function pluginCommands(): Promise<string[]> {
     return browser.execute(
@@ -45,11 +52,12 @@ describe("Lifecycle", function () {
         expect(ids).toContain(`${PLUGIN_ID}:srs-open-review-queue-view`);
     });
 
-    it("shows the review status bar items", async function () {
-        await browser.waitUntil(async () => (await cardStatusBarText()) !== "", {
-            timeoutMsg: "the card status bar item never showed",
-        });
+    // Nothing opens a review here, so the counts come from the scan at startup alone.
+    it("counts the whole vault as soon as it has started", async function () {
         expect(await statusBarItems()).toEqual(ALL_ITEMS);
+        if (isMobileRun()) return;
+        expect(await cardStatusBarText()).toBe(`${ALL_DECKS.due + ALL_DECKS.new} card(s) due`);
+        expect(await noteStatusBarText()).toBe("2 note(s) due");
     });
 
     it("removes everything when disabled and restores it once when enabled again", async function () {

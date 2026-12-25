@@ -1,12 +1,10 @@
 import { browser, expect } from "@wdio/globals";
 
 import {
-    closeReview,
     isMobileRun,
     openSettingsTab,
     readDataJson,
     restartObsidian,
-    startFlashcardReview,
     waitForPluginReady,
 } from "../../helpers";
 
@@ -30,16 +28,9 @@ const itemShown = async (type: "card-review" | "note-review") =>
         return !!item && item.offsetParent !== null;
     }, type);
 
-// The items stay hidden until the first sync, which starting a review triggers.
-async function syncOnce(): Promise<void> {
-    await startFlashcardReview();
-    await closeReview();
-}
-
 describe("Settings", function () {
     before(async function () {
         await waitForPluginReady();
-        await syncOnce();
         await openSettingsTab();
     });
 
@@ -93,7 +84,6 @@ describe("Settings", function () {
         await restartObsidian();
         expect((await readDataJson()).settings.showCardStatusBarItem).toBe(false);
         if (isMobileRun()) return;
-        await syncOnce();
         expect(await itemShown("card-review")).toBe(false);
         expect(await itemShown("note-review")).toBe(true);
     });
