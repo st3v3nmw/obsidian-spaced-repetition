@@ -152,15 +152,7 @@ export async function openDeck(name: string): Promise<void> {
         { timeout: 15000, timeoutMsg: `deck "${name}" not found in the deck tree` },
     );
     // On mobile the review is a tab, so an older one can still be in the page.
-    await browser.waitUntil(
-        async () =>
-            browser.execute(() =>
-                [...document.querySelectorAll<HTMLElement>(".sr-card-container .sr-content")].some(
-                    (e) => e.offsetParent !== null,
-                ),
-            ),
-        { timeoutMsg: "the card did not show" },
-    );
+    await waitForNextCard();
 }
 
 // Buttons exist twice while views swap, so click the visible one.
@@ -221,13 +213,18 @@ export async function showAnswerAndRate(rating: Rating): Promise<void> {
 }
 
 // Rates the next `count` cards and returns each front.
-// Rating swaps the card asynchronously, so wait until the previous card is gone and the next shows.
-// Between the two no card is visible, which reads as an empty text.
-export async function waitForNextCard(previous: string): Promise<void> {
+// Rating swaps the card asynchronously, and the old card stays up, answer side showing, until the
+// next one is drawn. So wait for a front, which is the only side with a Show Answer button.
+export async function waitForNextCard(previous = ""): Promise<void> {
     await browser.waitUntil(
         async () => {
+            const front = await browser.execute(() =>
+                [...document.querySelectorAll<HTMLElement>(".sr-show-answer-button")].some(
+                    (e) => e.offsetParent !== null,
+                ),
+            );
             const text = await currentCardText();
-            return text !== "" && text !== previous;
+            return front && text !== "" && text !== previous;
         },
         { timeoutMsg: "the next card never showed" },
     );
