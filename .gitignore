@@ -31,7 +31,7 @@ data.json
 
 # testing
 coverage
-tests/vaults/*/.obsidian
+tests/unit/vaults/*/.obsidian
 junit.xml
 
 # mkdocs
@@ -48,3 +48,6 @@ env.sh
 # AI Tooling
 .claude/
 .sourcerer/
+
+# E2E Testing
+.obsidian-cache
