@@ -168,7 +168,7 @@ Make the code testable, by using [Jest](https://jestjs.io/) for unit tests.
 
 Anything that needs a real Obsidian (rendered review UI, vault events, files written to disk) is covered by end-to-end tests, run with [WebdriverIO](https://webdriver.io) and [wdio-obsidian-service](https://github.com/jesse-r-s-hines/wdio-obsidian-service). They download and launch Obsidian, so they are slower than the unit tests and are not part of `pnpm test`.
 
-- `pnpm test:e2e` builds the plugin and runs the smoke suite: one happy path per feature, in about 20 seconds.
+- `pnpm test:e2e` builds the plugin and runs the smoke suite: one happy path per feature, in about a minute (10 spec files, each run on desktop and again in mobile emulation; `E2E_MOBILE=0` skips the mobile run).
 - `pnpm test:e2e:full` runs the smoke suite plus the broader specs.
 - `OBSIDIAN_VERSION=earliest pnpm test:e2e` runs against the `minAppVersion` in `manifest.json`. `latest` is the default and a version number works too.
 

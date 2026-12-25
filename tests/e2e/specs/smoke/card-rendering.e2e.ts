@@ -1,4 +1,4 @@
-import { browser, expect } from "@wdio/globals";
+import { expect } from "@wdio/globals";
 
 import { capture } from "../../capture";
 import { CARD_TYPES } from "../../fixtures";
@@ -6,16 +6,16 @@ import {
     currentCardText,
     openDeck,
     rate,
-    readDeckTree,
     showAnswer,
     startFlashcardReview,
+    waitForNextCard,
     waitForPluginReady,
 } from "../../helpers";
 
 // Raw markup that must not reach the reviewer.
 const LEAKED_SYNTAX = ["==", "::", ";;", "\\cloze", "^[", "[^"];
 
-describe("Card types", function () {
+describe("Card rendering", function () {
     const fronts: string[] = [];
 
     before(async function () {
@@ -23,24 +23,17 @@ describe("Card types", function () {
         await startFlashcardReview();
     });
 
-    for (const [deck, count] of Object.entries(CARD_TYPES)) {
-        it(`creates ${count} card(s) from the ${deck} note`, async function () {
-            await browser.waitUntil(async () => (await readDeckTree())[deck]?.new === count, {
-                timeoutMsg: `deck ${deck} did not show ${count} new card(s)`,
-            });
-        });
-    }
-
     it("renders every card without leaking card syntax", async function () {
         const total = Object.values(CARD_TYPES).reduce((a, b) => a + b, 0);
         await openDeck("card-types");
         for (let i = 1; i <= total; i++) {
-            const name = `card-types/${String(i).padStart(2, "0")}`;
+            const name = `card-rendering/${String(i).padStart(2, "0")}`;
             fronts.push(await currentCardText());
             await capture(`${name}-question`, { selector: ".sr-view" });
             await showAnswer();
             await capture(`${name}-answer`, { selector: ".sr-view" });
             await rate("good");
+            if (i < total) await waitForNextCard(fronts[i - 1]);
         }
 
         for (const front of fronts) {

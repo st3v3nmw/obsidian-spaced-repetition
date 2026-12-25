@@ -1,7 +1,7 @@
 import { browser, expect } from "@wdio/globals";
 
 import { capture } from "../../capture";
-import { ALL_DECKS, DECKS, IGNORED_DECKS } from "../../fixtures";
+import { ALL_DECKS, CARD_TYPES, DECKS, IGNORED_DECKS } from "../../fixtures";
 import {
     cardStatusBarText,
     readDeckTree,
@@ -26,6 +26,12 @@ describe("Flashcard discovery", function () {
         expect(tree["All Decks"]).toEqual(ALL_DECKS);
         for (const [deck, counts] of Object.entries(DECKS)) {
             expect(tree[deck]).toEqual(counts);
+        }
+    });
+
+    it("makes cards from every card type note", function () {
+        for (const [deck, count] of Object.entries(CARD_TYPES)) {
+            expect(tree[deck]?.new).toBe(count);
         }
     });
 

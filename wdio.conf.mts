@@ -7,6 +7,9 @@ import { renderVault } from "./tests/e2e/render-vault.mts";
 const suite = process.env.SUITE || "smoke";
 renderVault("tests/e2e/vault", "build/e2e-vault");
 
+// The mobile run is skipped for captures, which compare desktop screenshots, and with E2E_MOBILE=0.
+const mobile = process.env.E2E_MOBILE !== "0" && !process.env.E2E_CAPTURE_DIR;
+
 const appVersion = process.env.OBSIDIAN_VERSION || "latest";
 
 export const config: WebdriverIO.Config = {
@@ -26,15 +29,38 @@ export const config: WebdriverIO.Config = {
                 vault: "build/e2e-vault",
             },
         },
+        // The whole suite again in mobile emulation: Platform.isMobile and a phone-sized window.
+        ...(mobile
+            ? [
+                  {
+                      browserName: "obsidian",
+                      browserVersion: appVersion,
+                      "wdio:obsidianOptions": {
+                          installerVersion: "latest",
+                          plugins: [process.env.E2E_PLUGIN_DIR || "build/e2e-plugin"],
+                          vault: "build/e2e-vault",
+                          emulateMobile: true,
+                      },
+                      "goog:chromeOptions": {
+                          mobileEmulation: { deviceMetrics: { width: 390, height: 844 } },
+                      },
+                  },
+              ]
+            : []),
     ],
 
     services: ["obsidian"],
     reporters: ["obsidian"],
     cacheDir: path.resolve(".obsidian-cache"),
 
-    // Same window size in every run, so screenshots from two builds line up.
+    // Captures need the same window size in both runs. Not every platform can resize.
     before: async () => {
-        await browser.setWindowSize(1280, 900);
+        if (!process.env.E2E_CAPTURE_DIR) return;
+        try {
+            await browser.setWindowSize(1280, 900);
+        } catch {
+            console.warn("could not resize the window; captures may differ in size");
+        }
     },
 
     mochaOpts: {

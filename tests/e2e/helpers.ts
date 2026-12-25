@@ -1,10 +1,15 @@
-import { $, browser } from "@wdio/globals";
+import { browser } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
 export const PLUGIN_ID = "obsidian-spaced-repetition";
 export const DATA_JSON = `.obsidian/plugins/${PLUGIN_ID}/data.json`;
 
 // Commands and views exist only after the first vault scan.
+// True for the capability that runs with emulateMobile.
+export function isMobileRun(): boolean {
+    return !!browser.requestedCapabilities["wdio:obsidianOptions"]?.emulateMobile;
+}
+
 export async function waitForPluginReady(): Promise<void> {
     await browser.waitUntil(
         async () =>
@@ -58,10 +63,32 @@ export async function readDataJson(): Promise<any> {
     return JSON.parse(await obsidianPage.read(DATA_JSON));
 }
 
-export async function startFlashcardReview(): Promise<void> {
+// Closes the review, whether it is a modal (desktop) or a tab (mobile).
+export async function closeReview(): Promise<void> {
+    const open = await browser.execute(() =>
+        [...document.querySelectorAll<HTMLElement>(".sr-view")].some(
+            (e) => e.offsetParent !== null,
+        ),
+    );
+    if (!open) return;
+    await clickVisible(".sr-modal-close-button");
+    await browser.waitUntil(
+        async () =>
+            browser.execute(
+                () =>
+                    ![...document.querySelectorAll<HTMLElement>(".sr-view")].some(
+                        (e) => e.offsetParent !== null,
+                    ),
+            ),
+        { timeoutMsg: "the review did not close" },
+    );
+}
+
+export async function startFlashcardReview(mode: "review" | "cram" = "review"): Promise<void> {
     // The sync this triggers shuffles the queues; Obsidian also calls Math.random, so reseed right before.
     if (process.env.E2E_CAPTURE_DIR) await seedRandom();
-    await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-review-flashcards`);
+    const command = mode === "cram" ? "srs-cram-flashcards" : "srs-review-flashcards";
+    await browser.executeObsidianCommand(`${PLUGIN_ID}:${command}`);
     await browser.waitUntil(
         async () => browser.execute(() => !!document.querySelector(".sr-view")),
         {
@@ -103,24 +130,41 @@ export async function readDeckTree(): Promise<Record<string, DeckCounts>> {
 }
 
 export async function openDeck(name: string): Promise<void> {
-    const clicked = await browser.execute((deck) => {
-        const row = [...document.querySelectorAll(".sr-tree-row:not(.sr-header-row)")].find((r) => {
-            const self = r.querySelector(":scope > .tree-item-self");
-            const counts: Element[] = [...(self?.querySelectorAll(".sr-tree-stats-count") ?? [])];
-            const tail = counts.map((c) => c.textContent).join("");
-            const text = (self?.textContent ?? "").trim();
-            return text.slice(0, text.length - tail.length).trim() === deck;
-        });
-        const target = row?.querySelector<HTMLElement>(":scope > .tree-item-self");
-        target?.click();
-        return !!target;
-    }, name);
-    if (!clicked) throw new Error(`deck "${name}" not found in the deck tree`);
-    await $(".sr-card-container .sr-content").waitForDisplayed();
+    // The tree fills in as the first scan finishes, so wait for the row.
+    await browser.waitUntil(
+        async () =>
+            browser.execute((deck) => {
+                const row = [...document.querySelectorAll(".sr-tree-row:not(.sr-header-row)")].find(
+                    (r) => {
+                        const self = r.querySelector(":scope > .tree-item-self");
+                        const counts: Element[] = [
+                            ...(self?.querySelectorAll(".sr-tree-stats-count") ?? []),
+                        ];
+                        const tail = counts.map((c) => c.textContent).join("");
+                        const text = (self?.textContent ?? "").trim();
+                        return text.slice(0, text.length - tail.length).trim() === deck;
+                    },
+                );
+                const target = row?.querySelector<HTMLElement>(":scope > .tree-item-self");
+                target?.click();
+                return !!target;
+            }, name),
+        { timeout: 15000, timeoutMsg: `deck "${name}" not found in the deck tree` },
+    );
+    // On mobile the review is a tab, so an older one can still be in the page.
+    await browser.waitUntil(
+        async () =>
+            browser.execute(() =>
+                [...document.querySelectorAll<HTMLElement>(".sr-card-container .sr-content")].some(
+                    (e) => e.offsetParent !== null,
+                ),
+            ),
+        { timeoutMsg: "the card did not show" },
+    );
 }
 
 // Buttons exist twice while views swap, so click the visible one.
-async function clickVisible(selector: string): Promise<void> {
+export async function clickVisible(selector: string): Promise<void> {
     await browser.waitUntil(
         async () =>
             browser.execute((sel) => {
@@ -131,6 +175,24 @@ async function clickVisible(selector: string): Promise<void> {
                 return !!el;
             }, selector),
         { timeoutMsg: `no visible ${selector} to click` },
+    );
+}
+
+// Opens the card's three-dot menu and picks an item by its title.
+export async function clickCardMenuItem(title: string): Promise<void> {
+    // Native menus are not part of the page.
+    await browser.execute(() => (window as any).app.vault.setConfig("nativeMenus", false));
+    await clickVisible(".sr-menu-dots-button");
+    await browser.waitUntil(
+        async () =>
+            browser.execute((label) => {
+                const item = [...document.querySelectorAll<HTMLElement>(".menu .menu-item")].find(
+                    (e) => e.textContent?.trim() === label,
+                );
+                item?.click();
+                return !!item;
+            }, title),
+        { timeoutMsg: `no "${title}" item in the card menu` },
     );
 }
 
@@ -159,11 +221,19 @@ export async function showAnswerAndRate(rating: Rating): Promise<void> {
 }
 
 // Rates the next `count` cards and returns each front.
+// Rating swaps the card asynchronously, so wait until the previous card is gone.
+export async function waitForNextCard(previous: string): Promise<void> {
+    await browser.waitUntil(async () => (await currentCardText()) !== previous, {
+        timeoutMsg: "the next card never showed",
+    });
+}
+
 export async function reviewCards(count: number, rating: Rating): Promise<string[]> {
     const fronts: string[] = [];
     for (let i = 0; i < count; i++) {
         fronts.push(await currentCardText());
         await showAnswerAndRate(rating);
+        if (i < count - 1) await waitForNextCard(fronts[i]);
     }
     return fronts;
 }
