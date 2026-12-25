@@ -1,14 +1,34 @@
 import { browser, expect } from "@wdio/globals";
 
-import {
-    openSettingsTab,
-    PLUGIN_ID,
-    readDataJson,
-    restartObsidian,
-    waitForPluginReady,
-} from "../../helpers";
+import { cardStatusBarText, PLUGIN_ID, waitForPluginReady } from "../../helpers";
 
-describe("Lifecycle and settings", function () {
+async function pluginCommands(): Promise<string[]> {
+    return browser.execute(
+        (id) =>
+            Object.keys((window as any).app.commands.commands).filter((c) =>
+                c.startsWith(`${id}:`),
+            ),
+        PLUGIN_ID,
+    );
+}
+
+// Which of the plugin's status bar items exist, by type.
+async function statusBarItems(): Promise<string[]> {
+    return browser.execute(() =>
+        [...document.querySelectorAll(".status-bar-item.plugin-obsidian-spaced-repetition")]
+            .map(
+                (e) =>
+                    ["card-review", "note-review", "update-available"].find((c) =>
+                        e.classList.contains(c),
+                    ) ?? "?",
+            )
+            .sort(),
+    );
+}
+
+const ALL_ITEMS = ["card-review", "note-review", "update-available"];
+
+describe("Lifecycle", function () {
     before(async function () {
         await waitForPluginReady();
     });
@@ -20,37 +40,29 @@ describe("Lifecycle and settings", function () {
         );
         expect(enabled).toBe(true);
 
-        const ids = await browser.execute(
-            (id) =>
-                Object.keys((window as any).app.commands.commands).filter((c) =>
-                    c.startsWith(`${id}:`),
-                ),
-            PLUGIN_ID,
-        );
+        const ids = await pluginCommands();
         expect(ids).toContain(`${PLUGIN_ID}:srs-review-flashcards`);
         expect(ids).toContain(`${PLUGIN_ID}:srs-open-review-queue-view`);
     });
 
-    it("persists a changed setting and still has it after the plugin restarts", async function () {
-        await openSettingsTab();
-        await browser.execute(() => {
-            const root: HTMLElement = (window as any).app.setting.activeTab.containerEl;
-            const item = [...root.querySelectorAll(".setting-item")].find((e) =>
-                e.textContent?.includes("Bury sibling cards until the next day"),
-            );
-            const checkbox = item?.querySelector<HTMLElement>(".checkbox-container");
-            if (!checkbox) throw new Error("bury siblings toggle not found");
-            checkbox.click();
+    it("shows the review status bar items", async function () {
+        await browser.waitUntil(async () => (await cardStatusBarText()) !== "", {
+            timeoutMsg: "the card status bar item never showed",
         });
+        expect(await statusBarItems()).toEqual(ALL_ITEMS);
+    });
 
-        await browser.waitUntil(
-            async () => (await readDataJson()).settings.burySiblingCards === true,
-            {
-                timeoutMsg: "setting was not written to data.json",
-            },
-        );
+    it("removes everything when disabled and restores it once when enabled again", async function () {
+        const commands = (await pluginCommands()).sort();
 
-        await restartObsidian();
-        expect((await readDataJson()).settings.burySiblingCards).toBe(true);
+        await browser.execute((id) => (window as any).app.plugins.disablePlugin(id), PLUGIN_ID);
+        expect(await pluginCommands()).toEqual([]);
+        expect(await statusBarItems()).toEqual([]);
+
+        await browser.execute((id) => (window as any).app.plugins.enablePlugin(id), PLUGIN_ID);
+        await waitForPluginReady();
+        expect((await pluginCommands()).sort()).toEqual(commands);
+        await browser.waitUntil(async () => (await statusBarItems()).length > 0);
+        expect(await statusBarItems()).toEqual(ALL_ITEMS);
     });
 });
