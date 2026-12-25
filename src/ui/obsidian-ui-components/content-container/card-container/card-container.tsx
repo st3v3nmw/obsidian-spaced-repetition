@@ -228,11 +228,9 @@ export class CardContainer {
         const listItems = this.content.findAll("li.task-list-item");
         listItems.forEach((li, index) => {
             li.addClass("sr-mcq-option");
-            
-            const checkbox = li.querySelector("input[type='checkbox']") as HTMLInputElement | null;
+
+            const checkbox = li.querySelector<HTMLInputElement>("input[type='checkbox']");
             if (checkbox) {
-                checkbox.style.display = "none";
-                
                 if (this.cardState === CardState.Back) {
                     if (checkbox.checked) {
                         li.addClass("sr-mcq-correct");

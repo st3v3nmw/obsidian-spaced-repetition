@@ -48,12 +48,16 @@
         text-decoration: none !important;
         color: var(--text-normal) !important;
     }
-    
+
+    & .sr-content .sr-mcq-option input[type="checkbox"] {
+        display: none;
+    }
+
     & .sr-content .sr-mcq-option:hover {
         background-color: var(--background-modifier-hover);
         border-color: var(--interactive-accent);
     }
-    
+
     & .sr-content .sr-mcq-selected {
         background-color: var(--background-modifier-active);
         border-color: var(--interactive-accent);

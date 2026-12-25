@@ -174,6 +174,7 @@ These two cards are considered sibling cards. See [sibling cards](flashcards-ove
 You can create interactive Multiple Choice Questions (MCQ) by combining the Multi-line format with standard Markdown checklists.
 Simply add a checklist on the front side of the card, marking the correct answer(s) with `[x]`.
 
+<!-- prettier-ignore -->
 ```markdown
 What is the capital of France?
 - [ ] London
