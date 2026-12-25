@@ -323,3 +323,7 @@ export async function reviewTree(): Promise<Record<string, DeckCounts>> {
     });
     return readDeckTree();
 }
+
+export async function confirmModal(): Promise<void> {
+    await clickVisible(".sr-confirmation-modal-button-container .mod-warning");
+}
