@@ -14,6 +14,14 @@ describe("Format date", () => {
         expect(formatDate(1672531200000)).toBe("2023-01-01");
     });
 
+    test("applies a custom format to all overloads", () => {
+        const leapDay = new Date(2024, 1, 29, 12);
+        const format = "DD/MM/YYYY";
+        expect(formatDate(leapDay, format)).toBe("29/02/2024");
+        expect(formatDate(leapDay.getTime(), format)).toBe("29/02/2024");
+        expect(formatDate(2024, 2, 29, format)).toBe("29/02/2024");
+    });
+
     test("handles a leap year date", () => {
         expect(formatDate(2020, 2, 29)).toBe("2020-02-29");
     });
