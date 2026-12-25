@@ -3,8 +3,8 @@ import { DEFAULT_SETTINGS, SettingsUtil, SRSettings, upgradeSettings } from "src
 describe("SettingsUtil", () => {
     test("isPathInNoteIgnoreFolder", () => {
         const settings: SRSettings = { ...DEFAULT_SETTINGS, noteFoldersToIgnore: ["/test"] };
-        expect(SettingsUtil.isPathInFoldersToIgnore(settings, "/test/test")).toEqual(true);
-        expect(SettingsUtil.isPathInFoldersToIgnore(settings, "/notes/test2")).toEqual(false);
+        expect(SettingsUtil.isPathInNoteFoldersToIgnore(settings, "/test/test")).toEqual(true);
+        expect(SettingsUtil.isPathInNoteFoldersToIgnore(settings, "/notes/test2")).toEqual(false);
     });
 
     test("isAnyTagANoteReviewTag", () => {
@@ -141,6 +141,30 @@ describe("SettingsUtil", () => {
         expect(SettingsUtil.isAnyTagIgnoredForNotes(settingsNoIgnore, ["#archived"])).toEqual(
             false,
         );
+    });
+
+    test("upgradeSettings copies the note ignore folders to flashcards", () => {
+        const settings: SRSettings = {
+            ...DEFAULT_SETTINGS,
+            noteFoldersToIgnore: ["Templates", "Archive/**"],
+            flashcardFoldersToIgnore: undefined,
+        };
+        upgradeSettings(settings);
+
+        expect(settings.flashcardFoldersToIgnore).toEqual(["Templates", "Archive/**"]);
+        expect(settings.flashcardFoldersToIgnore).not.toBe(settings.noteFoldersToIgnore);
+    });
+
+    test("upgradeSettings keeps existing flashcard ignore folders", () => {
+        const settings: SRSettings = {
+            ...DEFAULT_SETTINGS,
+            noteFoldersToIgnore: ["Templates"],
+            flashcardFoldersToIgnore: ["Scratch"],
+        };
+        upgradeSettings(settings);
+
+        expect(settings.flashcardFoldersToIgnore).toEqual(["Scratch"]);
+        expect(settings.noteFoldersToIgnore).toEqual(["Templates"]);
     });
 
     test("upgradeSettings", () => {
