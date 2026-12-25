@@ -143,6 +143,30 @@ describe("SettingsUtil", () => {
         );
     });
 
+    test("upgradeSettings copies the note ignore folders to flashcards", () => {
+        const settings: SRSettings = {
+            ...DEFAULT_SETTINGS,
+            noteFoldersToIgnore: ["Templates", "Archive/**"],
+            flashcardFoldersToIgnore: undefined,
+        };
+        upgradeSettings(settings);
+
+        expect(settings.flashcardFoldersToIgnore).toEqual(["Templates", "Archive/**"]);
+        expect(settings.flashcardFoldersToIgnore).not.toBe(settings.noteFoldersToIgnore);
+    });
+
+    test("upgradeSettings keeps existing flashcard ignore folders", () => {
+        const settings: SRSettings = {
+            ...DEFAULT_SETTINGS,
+            noteFoldersToIgnore: ["Templates"],
+            flashcardFoldersToIgnore: ["Scratch"],
+        };
+        upgradeSettings(settings);
+
+        expect(settings.flashcardFoldersToIgnore).toEqual(["Scratch"]);
+        expect(settings.noteFoldersToIgnore).toEqual(["Templates"]);
+    });
+
     test("upgradeSettings", () => {
         expect(DEFAULT_SETTINGS.reviewReminderMessage).toEqual("");
 

@@ -227,6 +227,15 @@ export function upgradeSettings(settings: SRSettings) {
         settings.editLaterTag = undefined;
     }
 
+    // One list used to ignore folders for both flashcards and notes
+    if (
+        (settings.flashcardFoldersToIgnore === null ||
+            settings.flashcardFoldersToIgnore === undefined) &&
+        settings.noteFoldersToIgnore
+    ) {
+        settings.flashcardFoldersToIgnore = [...settings.noteFoldersToIgnore];
+    }
+
     if (
         settings.scheduleDataVaultLocation === null ||
         settings.scheduleDataVaultLocation === undefined ||

@@ -378,3 +378,48 @@ describe("Note review - bury all flashcards", () => {
         expect(osrCore.questionPostponementList.list.length).toEqual(2);
     });
 });
+
+describe("Ignored folders", () => {
+    // notes2 holds one file that is both a flashcard note and tagged for note review
+    async function loadNotes2(settings: Partial<SRSettings>): Promise<UnitTestOsrCore> {
+        const osrCore: UnitTestOsrCore = new UnitTestOsrCore({
+            ...DEFAULT_SETTINGS,
+            flashcardFoldersToIgnore: [],
+            noteFoldersToIgnore: [],
+            ...settings,
+        });
+        await osrCore.loadTestVault("notes2");
+        return osrCore;
+    }
+
+    function cardCount(osrCore: UnitTestOsrCore): number {
+        return osrCore.reviewableDeckTree.getRepItemCount(RepItemState.AnyItem, true);
+    }
+
+    test("Nothing ignored: the file gives flashcards and is queued for note review", async () => {
+        const osrCore = await loadNotes2({});
+        expect(cardCount(osrCore)).toBeGreaterThan(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(1);
+    });
+
+    test("Flashcard folder ignored: no flashcards, still queued for note review", async () => {
+        const osrCore = await loadNotes2({ flashcardFoldersToIgnore: ["**/notes2/**"] });
+        expect(cardCount(osrCore)).toEqual(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(1);
+    });
+
+    test("Note folder ignored: still gives flashcards, not queued for note review", async () => {
+        const osrCore = await loadNotes2({ noteFoldersToIgnore: ["**/notes2/**"] });
+        expect(cardCount(osrCore)).toBeGreaterThan(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(0);
+    });
+
+    test("Both folders ignored: the file is skipped entirely", async () => {
+        const osrCore = await loadNotes2({
+            flashcardFoldersToIgnore: ["**/notes2/**"],
+            noteFoldersToIgnore: ["**/notes2/**"],
+        });
+        expect(cardCount(osrCore)).toEqual(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(0);
+    });
+});
