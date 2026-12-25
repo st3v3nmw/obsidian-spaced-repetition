@@ -4,10 +4,8 @@ import * as path from "path";
 
 import { renderVault } from "./tests/e2e/render-vault.mts";
 
-// E2E_SPEC=name runs only the spec files whose path contains it.
-
-// The mobile run is skipped for captures, which compare desktop screenshots, and with E2E_MOBILE=0.
-const mobile = process.env.E2E_MOBILE !== "0" && !process.env.E2E_CAPTURE_DIR;
+// E2E_SPEC=a,b runs the spec files whose path contains one of the parts. E2E_MOBILE=0 skips mobile.
+const mobile = process.env.E2E_MOBILE !== "0";
 
 const appVersion = process.env.OBSIDIAN_VERSION || "latest";
 
@@ -35,7 +33,9 @@ const specs = fs
     .readdirSync("tests/e2e/specs")
     .filter((file) => file.endsWith(".e2e.ts"))
     .map((file) => readSpec(`tests/e2e/specs/${file}`))
-    .filter((spec) => spec.file.includes(process.env.E2E_SPEC ?? ""));
+    .filter((spec) =>
+        (process.env.E2E_SPEC ?? "").split(",").some((part) => spec.file.includes(part)),
+    );
 
 // Specs that share a vault run together.
 const groups = [...new Set(specs.map((spec) => spec.vault))].map((vault) => ({

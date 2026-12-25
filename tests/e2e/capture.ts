@@ -11,13 +11,14 @@ export interface CaptureOptions {
     state?: Record<string, unknown>;
 }
 
-// Saves `<E2E_CAPTURE_DIR>/<name>.json` and `.png` for the compare runner. Does nothing in normal runs.
+// Saves `<E2E_CAPTURE_DIR>/<name>.json` and `.png` (under `mobile/` on mobile, without the image) for the compare runner. Does nothing in normal runs.
 export async function capture(name: string, options: CaptureOptions = {}): Promise<void> {
     const dir = process.env.E2E_CAPTURE_DIR;
     if (!dir) return;
 
     await freezeAnimations();
-    const file = path.resolve(dir, name);
+    const mobile = await browser.execute(() => document.body.classList.contains("is-mobile"));
+    const file = path.resolve(dir, mobile ? "mobile" : "", name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
 
     const text = options.selector
@@ -37,7 +38,8 @@ export async function capture(name: string, options: CaptureOptions = {}): Promi
     };
     fs.writeFileSync(`${file}.json`, JSON.stringify(state, null, 2));
 
-    if (options.selector) {
+    // Mobile screenshots vary in text antialiasing between runs, so only the state is compared.
+    if (options.selector && !mobile) {
         for (const element of await $$(options.selector)) {
             if (await element.isDisplayed()) {
                 await element.saveScreenshot(`${file}.png`);
