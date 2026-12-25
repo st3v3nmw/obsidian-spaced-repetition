@@ -24,7 +24,7 @@ async function commandName(id: string): Promise<string> {
     );
 }
 
-describe("Translation", function () {
+describe("Internationalization", function () {
     before(async function () {
         await waitForPluginReady();
     });

@@ -4,29 +4,17 @@ import { obsidianPage } from "wdio-obsidian-service";
 import { capture } from "../capture";
 import { NOTES } from "../fixtures";
 import {
+    closeMenus,
+    closeReview,
     isoDate,
     noteStatusBarText,
+    openFileMenu,
     PLUGIN_ID,
+    readQueue,
     restartObsidian,
     waitForPluginReady,
+    writeNote,
 } from "../helpers";
-
-type QueueEntry = { section: string; note: string; indicator: string };
-
-async function readQueue(): Promise<QueueEntry[]> {
-    return browser.execute(() =>
-        [...document.querySelectorAll(".sr-note-review-page .nav-file")].map((file) => {
-            const row = file.querySelector(".sr-file");
-            const section = file.closest(".sr-folder--schedule");
-            return {
-                section:
-                    section?.querySelector(":scope > .tree-item-self")?.textContent?.trim() ?? "",
-                note: file.querySelector(".nav-file-title-content")?.textContent?.trim() ?? "",
-                indicator: [...(row?.classList ?? [])].find((c) => c.startsWith("sr-file--")) ?? "",
-            };
-        }),
-    );
-}
 
 function frontmatter(text: string): { due: string; interval: number; ease: number } {
     return {
@@ -44,6 +32,25 @@ function queueDate(offsetDays: number): string {
 
 // Tagged notes in the vault: two new, one overdue, one due today, one due later.
 const EXPECTED_NOTES = 5;
+
+const OPTION_DEFAULTS = {
+    tagsToReview: ["#review"],
+    noteTagsToIgnore: [] as string[],
+    noteFoldersToIgnore: [] as string[],
+    autoNextNote: false,
+    showFileMenuReviewOptions: true,
+};
+
+async function queueTitles(overrides: Record<string, unknown> = {}): Promise<string[]> {
+    await closeReview();
+    await restartObsidian({ ...OPTION_DEFAULTS, ...overrides });
+    await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-open-review-queue-view`);
+    await $(".sr-note-review-page").waitForExist();
+    return (await readQueue()).map((entry) => entry.note).sort();
+}
+
+const activeNote = () =>
+    browser.execute(() => (window as any).app.workspace.getActiveFile()?.path as string);
 
 describe("Note review", function () {
     before(async function () {
@@ -165,5 +172,91 @@ describe("Note review", function () {
         expect(find("Old Reading List")?.section).toBe("New");
         // The overdue and due-today notes were both reviewed.
         expect(await noteStatusBarText()).toBe("0 note(s) due");
+    });
+
+    describe("review options", function () {
+        before(async function () {
+            await writeNote(
+                "Reading/Skipped.md",
+                "#review #skip\n\nA note to leave out of the queue.\n",
+            );
+        });
+
+        it("queues notes with any of several review tags", async function () {
+            const titles = await queueTitles();
+            expect(titles).toHaveLength(6);
+            expect(titles).not.toContain("Notes on Urban Beekeeping");
+
+            const more = await queueTitles({ tagsToReview: ["#review", "#reading"] });
+            expect(more).toHaveLength(7);
+            expect(more).toContain("Notes on Urban Beekeeping");
+        });
+
+        it("leaves out notes with an ignored tag", async function () {
+            const titles = await queueTitles({ noteTagsToIgnore: ["#skip"] });
+            expect(titles).toHaveLength(5);
+            expect(titles).not.toContain("Skipped");
+        });
+
+        it("leaves out notes in an ignored folder", async function () {
+            const titles = await queueTitles({ noteFoldersToIgnore: ["Reading/Archive"] });
+            expect(titles).toHaveLength(5);
+            expect(titles).not.toContain("Old Reading List");
+        });
+
+        it("rates a note from its file menu", async function () {
+            await closeReview();
+            await restartObsidian(OPTION_DEFAULTS);
+            const before = await obsidianPage.read(NOTES.dueToday.path);
+            const items = await openFileMenu(NOTES.dueToday.path);
+            expect(items).toEqual(
+                expect.arrayContaining(["Review: Easy", "Review: Good", "Review: Hard"]),
+            );
+            await browser.execute(() =>
+                [...document.querySelectorAll<HTMLElement>(".menu .menu-item")]
+                    .find((e) => e.textContent?.trim() === "Review: Good")
+                    ?.click(),
+            );
+            await browser.waitUntil(
+                async () => (await obsidianPage.read(NOTES.dueToday.path)) !== before,
+                { timeoutMsg: "the file menu review did not reschedule the note" },
+            );
+        });
+
+        it("hides the review items from the file menu when the setting is off", async function () {
+            await closeReview();
+            await restartObsidian({ ...OPTION_DEFAULTS, showFileMenuReviewOptions: false });
+            const items = await openFileMenu(NOTES.dueLater.path);
+            expect(items.filter((item) => item.startsWith("Review:"))).toEqual([]);
+            await closeMenus();
+        });
+
+        it("stays on the note after a review when auto next is off", async function () {
+            await closeReview();
+            await restartObsidian(OPTION_DEFAULTS);
+            const before = await obsidianPage.read(NOTES.dueLater.path);
+            await obsidianPage.openFile(NOTES.dueLater.path);
+            await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-note-review-good`);
+            await browser.waitUntil(
+                async () => (await obsidianPage.read(NOTES.dueLater.path)) !== before,
+                { timeoutMsg: "the note was not rescheduled" },
+            );
+            await browser.pause(500);
+            expect(await activeNote()).toBe(NOTES.dueLater.path);
+        });
+
+        it("opens the next note after a review when auto next is on", async function () {
+            await closeReview();
+            await restartObsidian({ ...OPTION_DEFAULTS, autoNextNote: true });
+            await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-open-review-queue-view`);
+            await $(".sr-note-review-page").waitForExist();
+            await obsidianPage.openFile(NOTES.overdue.path);
+            // The auto-next only has a deck to pick from once a note was opened from the queue.
+            await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-note-review-good`);
+            await browser.waitUntil(async () => (await activeNote()) !== NOTES.overdue.path, {
+                timeoutMsg: "the next note did not open",
+            });
+            expect(await activeNote()).toMatch(/^Reading\//);
+        });
     });
 });
