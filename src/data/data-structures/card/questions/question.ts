@@ -123,20 +123,13 @@ export class QuestionText {
         return this.actualQuestion.endsWith("```");
     }
 
-    static create(
-        original: string,
-        textDirection: TextDirection,
-        settings: SRSettings,
-    ): QuestionText {
-        const [topicPathWithWs, actualQuestion, blockId] = this.splitText(original, settings);
+    static create(original: string, textDirection: TextDirection): QuestionText {
+        const [topicPathWithWs, actualQuestion, blockId] = this.splitText(original);
 
         return new QuestionText(original, topicPathWithWs, actualQuestion, textDirection, blockId);
     }
 
-    static splitText(
-        original: string,
-        settings: SRSettings,
-    ): [TopicPathWithWs | null, string, string] {
+    static splitText(original: string): [TopicPathWithWs | null, string, string] {
         const originalWithoutSR = DataStore.getInstance().removeScheduleInfo(original);
         let actualQuestion: string = originalWithoutSR.trimEnd();
 
@@ -154,9 +147,10 @@ export class QuestionText {
             // actualQuestion - Question [whitespace blockId]
             let postTopicPathWs: string;
             [postTopicPathWs, actualQuestion] = stringTrimStart(cardText3);
-            if (!settings.convertFoldersToDecks) {
-                topicPathWithWs = new TopicPathWithWs(topicPath, preTopicPathWs, postTopicPathWs);
-            }
+
+            // Kept even if the deck comes from the folder (settings.convertFoldersToDecks), as the tag
+            // has to be written back to the note together with the question
+            topicPathWithWs = new TopicPathWithWs(topicPath, preTopicPathWs, postTopicPathWs);
         }
 
         // actualQuestion - Question [whitespace blockId]
@@ -319,7 +313,6 @@ export class Question {
             this.questionText = QuestionText.create(
                 replacementText,
                 this.questionText.textDirection,
-                settings,
             );
         } else {
             console.warn(
@@ -346,7 +339,6 @@ export class Question {
     }
 
     static Create(
-        settings: SRSettings,
         parsedQuestionInfo: ParsedQuestionInfo,
         noteTopicPathList: TopicPathList,
         textDirection: TextDirection,
@@ -355,7 +347,6 @@ export class Question {
         const questionText: QuestionText = QuestionText.create(
             parsedQuestionInfo.text,
             textDirection,
-            settings,
         );
 
         let topicPathList: TopicPathList = noteTopicPathList;
