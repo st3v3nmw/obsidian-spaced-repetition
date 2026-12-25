@@ -279,6 +279,19 @@ export async function openSettingsTab(): Promise<void> {
     }, PLUGIN_ID);
 }
 
+// Clicks the button of a row in the plugin's settings tab, by the row's name.
+export async function clickSettingButton(name: string): Promise<void> {
+    await browser.execute((text) => {
+        const root: HTMLElement = (window as any).app.setting.activeTab.containerEl;
+        const button = [...root.querySelectorAll(".setting-item")]
+            .filter((e) => e.querySelector(".setting-item-name")?.textContent?.trim() === text)
+            .map((e) => e.querySelector<HTMLElement>("button"))
+            .find((e) => e);
+        if (!button) throw new Error(`no button in the "${text}" setting`);
+        button.click();
+    }, name);
+}
+
 // Writes a note and waits for Obsidian to index it, so the next scan sees its tags.
 export async function writeNote(notePath: string, content: string): Promise<void> {
     await browser.execute((path) => {
@@ -321,6 +334,110 @@ export async function reviewTree(): Promise<Record<string, DeckCounts>> {
     return readDeckTree();
 }
 
-export async function confirmModal(): Promise<void> {
-    await clickVisible(".sr-confirmation-modal-button-container .mod-warning");
+// Confirms the open confirmation modal and waits for it to close, which is when its work is done.
+// Modals that a settings button opens live in the settings window, which is the active document.
+export async function confirmModal(waitForClose = true): Promise<void> {
+    const container = ".sr-confirmation-modal-button-container";
+    await browser.waitUntil(
+        async () =>
+            browser.execute((selector) => {
+                const doc: Document = (window as any).activeDocument ?? document;
+                const button = doc.querySelector<HTMLElement>(`${selector} .mod-warning`);
+                button?.click();
+                return !!button;
+            }, container),
+        { timeoutMsg: "no confirmation modal to confirm" },
+    );
+    if (!waitForClose) return;
+    await browser.waitUntil(
+        async () =>
+            browser.execute(
+                (selector) => !((window as any).activeDocument ?? document).querySelector(selector),
+                container,
+            ),
+        { timeout: 60000, timeoutMsg: "the confirmation modal did not close" },
+    );
+}
+
+// Closes a confirmation modal that is still open, with its cancel button.
+export async function cancelModal(): Promise<void> {
+    await browser.execute(() => {
+        const doc: Document = (window as any).activeDocument ?? document;
+        doc.querySelector<HTMLElement>(
+            ".sr-confirmation-modal-button-container button:not(.mod-warning)",
+        )?.click();
+    });
+}
+
+// Opens the "More options" menu of a note, which is where its file menu items show.
+export async function openFileMenu(notePath: string): Promise<string[]> {
+    await obsidianPage.openFile(notePath);
+    await browser.execute(() => (window as any).app.vault.setConfig("nativeMenus", false));
+    await browser.waitUntil(
+        async () =>
+            browser.execute(() => {
+                const button = [
+                    ...document.querySelectorAll<HTMLElement>(
+                        ".workspace-leaf.mod-active .view-action",
+                    ),
+                ].find((e) => e.getAttribute("aria-label") === "More options");
+                button?.click();
+                return !!document.querySelector(".menu .menu-item");
+            }),
+        { timeoutMsg: "the file menu did not open" },
+    );
+    return browser.execute(() =>
+        [...document.querySelectorAll(".menu .menu-item")].map((e) => e.textContent?.trim() ?? ""),
+    );
+}
+
+export async function closeMenus(): Promise<void> {
+    await browser.execute(() => {
+        for (const type of ["mousedown", "mouseup", "click"]) {
+            document.body.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+        }
+    });
+    await browser.waitUntil(async () => browser.execute(() => !document.querySelector(".menu")), {
+        timeoutMsg: "the menu did not close",
+    });
+}
+
+export async function clickFileMenuItem(notePath: string, title: string): Promise<void> {
+    await openFileMenu(notePath);
+    await browser.execute((label) => {
+        [...document.querySelectorAll<HTMLElement>(".menu .menu-item")]
+            .find((e) => e.textContent?.trim() === label)
+            ?.click();
+    }, title);
+}
+
+export type QueueEntry = { section: string; note: string; indicator: string };
+
+export async function readQueue(): Promise<QueueEntry[]> {
+    return browser.execute(() =>
+        [...document.querySelectorAll(".sr-note-review-page .nav-file")].map((file) => {
+            const row = file.querySelector(".sr-file");
+            const section = file.closest(".sr-folder--schedule");
+            return {
+                section:
+                    section?.querySelector(":scope > .tree-item-self")?.textContent?.trim() ?? "",
+                note: file.querySelector(".nav-file-title-content")?.textContent?.trim() ?? "",
+                indicator: [...(row?.classList ?? [])].find((c) => c.startsWith("sr-file--")) ?? "",
+            };
+        }),
+    );
+}
+
+// A test for a bug that is open. It passes while the body still fails, and fails once the bug is fixed,
+// as a reminder to turn it into a plain `it`.
+export function knownBug(title: string, body: () => Promise<void>): void {
+    it(`[known bug] ${title}`, async function () {
+        let failed = false;
+        try {
+            await body();
+        } catch {
+            failed = true;
+        }
+        if (!failed) throw new Error("This bug is fixed. Turn the test into a plain it().");
+    });
 }

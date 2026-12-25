@@ -46,6 +46,7 @@ export const NOTES = {
 
 export const FILES = {
     africa: "Flashcards/Geography/Africa.md",
+    europe: "Flashcards/Geography/Europe.md",
     cells: "Flashcards/Biology/Cell Biology.md",
     genetics: "Flashcards/Biology/Genetics.md",
     verbs: "Flashcards/Languages/French/Verbs.md",

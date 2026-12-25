@@ -36,7 +36,7 @@
         height: 1.4rem;
     }
 
-    & .sr-content .sr-mcq-option {
+    & .sr-content .sr-multiple-choice-option {
         cursor: pointer;
         padding: 8px 12px;
         margin: 6px 0;
@@ -49,27 +49,27 @@
         color: var(--text-normal) !important;
     }
 
-    & .sr-content .sr-mcq-option input[type="checkbox"] {
+    & .sr-content .sr-multiple-choice-option input[type="checkbox"] {
         display: none;
     }
 
-    & .sr-content .sr-mcq-option:hover {
+    & .sr-content .sr-multiple-choice-option:hover {
         background-color: var(--background-modifier-hover);
         border-color: var(--interactive-accent);
     }
 
-    & .sr-content .sr-mcq-selected {
+    & .sr-content .sr-multiple-choice-selected {
         background-color: var(--background-modifier-active);
         border-color: var(--interactive-accent);
     }
 
-    & .sr-content .sr-mcq-correct {
+    & .sr-content .sr-multiple-choice-correct {
         background-color: var(--text-success, var(--color-green, #4caf50));
         color: white !important;
         border-color: var(--text-success, var(--color-green, #4caf50));
     }
 
-    & .sr-content .sr-mcq-wrong {
+    & .sr-content .sr-multiple-choice-wrong {
         background-color: var(--text-error, var(--color-red, #f44336));
         color: white !important;
         border-color: var(--text-error, var(--color-red, #f44336));

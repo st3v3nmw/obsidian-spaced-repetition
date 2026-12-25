@@ -5,18 +5,22 @@ import { capture } from "../capture";
 import { DECKS, FILES } from "../fixtures";
 import {
     clickCardMenuItem,
+    clickVisible,
     closeReview,
     currentCardText,
     isMobileRun,
     isoDate,
     openDeck,
+    PLUGIN_ID,
     rate,
     readDeckTree,
     restartObsidian,
     reviewCards,
     showAnswer,
     startFlashcardReview,
+    waitForNextCard,
     waitForPluginReady,
+    writeNote,
 } from "../helpers";
 
 function comment(note: string, cardText: string): { due: string; interval: number; ease: number } {
@@ -27,6 +31,53 @@ function comment(note: string, cardText: string): { due: string; interval: numbe
     if (!match) throw new Error(`no scheduling comment after "${cardText}"`);
     return { due: match[1], interval: Number(match[2]), ease: Number(match[3]) };
 }
+
+// The options the session tests change, so each restart begins from the defaults.
+const DEFAULTS = {
+    flashcardCardOrder: "DueFirstSequential",
+    burySiblingCards: false,
+    reviewButtonDelay: 0,
+    useCustomHotkeys: false,
+    initiallyExpandAllSubdecksInTree: true,
+};
+
+async function useSettings(overrides: Record<string, unknown> = {}): Promise<void> {
+    await closeReview();
+    await restartObsidian({ ...DEFAULTS, ...overrides });
+}
+
+const answerShowing = () =>
+    browser.execute(() =>
+        [...document.querySelectorAll<HTMLElement>(".sr-response-button")].some(
+            (e) => e.offsetParent !== null,
+        ),
+    );
+
+const treeShowing = async () => "All Decks" in (await readDeckTree());
+
+const rowVisible = (deck: string) =>
+    browser.execute((name) => {
+        const row = [...document.querySelectorAll<HTMLElement>(".sr-tree-row")].find((r) => {
+            const self = r.querySelector(":scope > .tree-item-self");
+            const counts = [...(self?.querySelectorAll(".sr-tree-stats-count") ?? [])];
+            const text = (self?.textContent ?? "").trim();
+            const tail = counts.map((c) => c.textContent).join("");
+            return text.slice(0, text.length - tail.length).trim() === name;
+        });
+        return !!row && row.offsetParent !== null;
+    }, deck);
+
+const toggleRow = (deck: string) =>
+    browser.execute((name) => {
+        const row = [...document.querySelectorAll<HTMLElement>(".sr-tree-row")].find((r) => {
+            const self = r.querySelector(":scope > .tree-item-self");
+            const counts = [...(self?.querySelectorAll(".sr-tree-stats-count") ?? [])];
+            const text = (self?.textContent ?? "").trim();
+            const tail = counts.map((c) => c.textContent).join("");
+            return text.slice(0, text.length - tail.length).trim() === name;
+        });
+        row?.querySelector<HTMLElement>(":scope > .tree-item-self > .collapse-icon")?.click();
+    }, deck);
 
 describe("Flashcard review", function () {
     before(async function () {
@@ -157,5 +208,178 @@ describe("Flashcard review", function () {
         // One Genetics card is suspended and the cram review changed nothing.
         expect(tree["genetics"]).toEqual({ due: 0, new: 2, later: 0, total: 2 });
         expect(tree["verbs"]).toEqual(DECKS.verbs);
+    });
+
+    describe("session options", function () {
+        before(async function () {
+            // Each test rates its own deck, so the notes are separate.
+            await writeNote(
+                "Options/Due first.md",
+                "#flashcards/due-first\n\nFirst new::1\n\nSecond due::2\n<!--SR:!2020-01-01,3,250-->\n\nThird new::3\n",
+            );
+            await writeNote(
+                "Options/New first.md",
+                "#flashcards/new-first\n\nFirst new::1\n\nSecond due::2\n<!--SR:!2020-01-01,3,250-->\n\nThird new::3\n",
+            );
+            await writeNote(
+                "Options/Siblings off.md",
+                "#flashcards/siblings-off\n\nReversed A:::Reversed B\n\nOther::x\n",
+            );
+            await writeNote(
+                "Options/Siblings on.md",
+                "#flashcards/siblings-on\n\nReversed A:::Reversed B\n\nOther::x\n",
+            );
+            await writeNote("Options/Delay.md", "#flashcards/delay\n\nOne::1\n\nTwo::2\n");
+            await writeNote("Options/Keys.md", "#flashcards/keys\n\nOne::1\n\nTwo::2\n");
+            await writeNote("Options/Commands.md", "#flashcards/commands\n\nOne::1\n\nTwo::2\n");
+        });
+
+        it("reviews due cards before new ones, each in note order", async function () {
+            await useSettings({ flashcardCardOrder: "DueFirstSequential" });
+            await startFlashcardReview();
+            await openDeck("due-first");
+            const fronts = await reviewCards(3, "good");
+            expect(fronts[0]).toContain("Second due");
+            expect(fronts[1]).toContain("First new");
+            expect(fronts[2]).toContain("Third new");
+
+            // With nothing left the review goes back to the deck tree.
+            await browser.waitUntil(treeShowing, { timeoutMsg: "the deck tree did not come back" });
+            const tree = await readDeckTree();
+            expect(tree["due-first"]).toEqual({ due: 0, new: 0, later: 3, total: 3 });
+        });
+
+        it("reviews new cards before due ones when new first is chosen", async function () {
+            await useSettings({ flashcardCardOrder: "NewFirstSequential" });
+            await startFlashcardReview();
+            await openDeck("new-first");
+            const fronts = await reviewCards(3, "good");
+            expect(fronts[0]).toContain("First new");
+            expect(fronts[1]).toContain("Third new");
+            expect(fronts[2]).toContain("Second due");
+        });
+
+        it("shows both sides of a reversed card in one session by default", async function () {
+            await useSettings({ burySiblingCards: false });
+            await startFlashcardReview();
+            await openDeck("siblings-off");
+            const fronts = (await reviewCards(3, "good")).join("\n");
+            expect(fronts).toContain("Reversed A");
+            expect(fronts).toContain("Reversed B");
+            expect(fronts).toContain("Other");
+        });
+
+        it("holds back the other side of a reversed card when siblings are buried", async function () {
+            await useSettings({ burySiblingCards: true });
+            await startFlashcardReview();
+            await openDeck("siblings-on");
+            const fronts = (await reviewCards(2, "good")).join("\n");
+            expect(fronts).toContain("Other");
+            expect(fronts.includes("Reversed A") && fronts.includes("Reversed B")).toBe(false);
+            await browser.waitUntil(treeShowing, {
+                timeoutMsg: "the review did not end after two cards",
+            });
+        });
+
+        it("ignores a button pressed before the review button delay has passed", async function () {
+            await useSettings({ reviewButtonDelay: 3000 });
+            await startFlashcardReview();
+            await openDeck("delay");
+            const first = await currentCardText();
+            await showAnswer();
+            await rate("good");
+            await browser.pause(500);
+            expect(await answerShowing()).toBe(true);
+
+            await browser.pause(3000);
+            await rate("good");
+            await waitForNextCard(first);
+            expect(await currentCardText()).not.toBe(first);
+        });
+
+        it("answers and rates from the keyboard on desktop", async function () {
+            if (isMobileRun()) return this.skip();
+            await useSettings();
+            await startFlashcardReview();
+            await openDeck("keys");
+            const first = await currentCardText();
+
+            await browser.keys("Space");
+            await browser.waitUntil(answerShowing, { timeoutMsg: "Space did not show the answer" });
+            await browser.keys("Space");
+            await waitForNextCard(first);
+
+            await browser.keys("Space");
+            await browser.waitUntil(answerShowing);
+            await browser.keys("3");
+            await browser.waitUntil(treeShowing, { timeoutMsg: "the last card was not rated" });
+
+            // Good on a new card writes interval 3, Easy interval 4.
+            const note = await obsidianPage.read("Options/Keys.md");
+            expect(note).toMatch(/One::1\n<!--SR:!\S+,3,250-->/);
+            expect(note).toMatch(/Two::2\n<!--SR:!\S+,4,270-->/);
+        });
+
+        it("leaves the keys alone and adds commands when custom hotkeys are on", async function () {
+            if (isMobileRun()) return this.skip();
+            await useSettings({ useCustomHotkeys: true });
+            await startFlashcardReview();
+            await openDeck("commands");
+            const first = await currentCardText();
+
+            await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-card-review-show-answer`);
+            await browser.waitUntil(answerShowing, {
+                timeoutMsg: "the show answer command did nothing",
+            });
+            // The number keys rate only without custom hotkeys.
+            await browser.keys("3");
+            await browser.pause(500);
+            expect(await answerShowing()).toBe(true);
+
+            await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-card-review-good`);
+            await waitForNextCard(first);
+        });
+
+        it("collapses subdecks until opened when they are not expanded at the start", async function () {
+            await useSettings({ initiallyExpandAllSubdecksInTree: false });
+            await startFlashcardReview();
+            await browser.waitUntil(async () => "flashcards" in (await readDeckTree()));
+            expect(await rowVisible("flashcards")).toBe(true);
+            expect(await rowVisible("french")).toBe(false);
+
+            await toggleRow("flashcards");
+            await browser.waitUntil(() => rowVisible("french"), {
+                timeoutMsg: "the flashcards deck did not open",
+            });
+            expect(await rowVisible("verbs")).toBe(false);
+            await toggleRow("french");
+            await browser.waitUntil(() => rowVisible("verbs"), {
+                timeoutMsg: "the french deck did not open",
+            });
+        });
+
+        it("opens the deck tree from the ribbon icon on desktop", async function () {
+            if (isMobileRun()) return this.skip();
+            await useSettings();
+            await browser.waitUntil(
+                async () =>
+                    browser.execute(
+                        () =>
+                            !![...document.querySelectorAll(".side-dock-ribbon-action")].find(
+                                (e) => e.getAttribute("aria-label") === "Review flashcards",
+                            ),
+                    ),
+                { timeoutMsg: "the ribbon has no review icon" },
+            );
+            await browser.execute(() =>
+                [...document.querySelectorAll<HTMLElement>(".side-dock-ribbon-action")]
+                    .find((e) => e.getAttribute("aria-label") === "Review flashcards")
+                    ?.click(),
+            );
+            await browser.waitUntil(treeShowing, {
+                timeoutMsg: "the ribbon did not open the review",
+            });
+            await clickVisible(".sr-modal-close-button");
+        });
     });
 });
