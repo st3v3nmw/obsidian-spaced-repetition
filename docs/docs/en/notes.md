@@ -27,6 +27,23 @@ The note will appear under `New` in the `Note Review Queue` in the right pane.
     4. The notes scheduled for review on August 1 <br/>
     5. The notes scheduled for review on August 31 <br/>
 
+### Note Schedule Indicator
+
+Notes in the queue have a colored bar on their left edge that shows where they stand:
+
+- Blue: new, not reviewed yet
+- Green: due today
+- Red: overdue
+
+Collapsed folders get a colored dot on the right. It shows the most urgent status of any note
+inside, where overdue beats due today and due today beats new. A folder with ten new notes and one
+overdue note gets a red dot.
+
+Notes scheduled for a later day have no bar, and a folder with nothing new or due has no dot.
+
+To change the colors, override `--sr-color-blue`, `--sr-color-green` and `--sr-color-red` in a
+[CSS snippet](https://help.obsidian.md/snippets).
+
 ### Displaying the Note Review Queue
 
 By default, the Note Review Queue is displayed when the plugin starts. This can be changed with
