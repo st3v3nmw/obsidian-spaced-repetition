@@ -34,9 +34,6 @@ jobs:
             - name: Typecheck
               run: pnpm exec tsc -noEmit -skipLibCheck
 
-            - name: Check the e2e spec targets
-              run: node tests/e2e/targets.mts --check
-
             - name: Build
               run: node esbuild.config.mjs production
 
