@@ -3,5 +3,7 @@ coverage
 node_modules
 styles.css
 pnpm-lock.yaml
-docs/vaults/
-tests/vaults/
+docs/
+!docs/changelog.md
+tests/unit/vaults/
+tests/e2e/vaults/

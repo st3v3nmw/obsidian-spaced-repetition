@@ -1,0 +1,70 @@
+name: Documentation
+
+on:
+    pull_request:
+        paths:
+            - "docs/**"
+            - "mkdocs.yml"
+            - "requirements.txt"
+            - ".github/workflows/docs.yml"
+    push:
+        branches: [main]
+        paths:
+            - "docs/**"
+            - "mkdocs.yml"
+            - "requirements.txt"
+            - ".github/workflows/docs.yml"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Use Python
+              uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+              with:
+                  python-version: "3.14"
+                  cache: "pip"
+                  cache-dependency-path: "requirements.txt"
+
+            - name: Install dependencies
+              run: pip install -r requirements.txt
+
+            - name: Build documentation (strict)
+              run: mkdocs build --strict
+
+    deploy:
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        concurrency:
+            group: docs-deploy
+            cancel-in-progress: false
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+
+            - name: Use Python
+              uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+              with:
+                  python-version: "3.14"
+                  cache: "pip"
+                  cache-dependency-path: "requirements.txt"
+
+            - name: Install dependencies
+              run: pip install -r requirements.txt
+
+            - name: Deploy documentation
+              run: mkdocs gh-deploy --force --clean --strict --verbose
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

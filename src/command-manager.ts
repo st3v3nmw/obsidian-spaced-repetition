@@ -46,7 +46,8 @@ export class CommandManager {
         this.plugin.removeCommand("srs-card-review-good");
         this.plugin.removeCommand("srs-card-review-easy");
         this.plugin.removeCommand("srs-card-review-show-answer");
-        this.plugin.removeCommand("srs-card-review-reset");
+        this.plugin.removeCommand("srs-card-review-reset-progress");
+        this.plugin.removeCommand("srs-card-review-open-in-background");
         this.plugin.removeCommand("srs-card-review-skip");
         this.plugin.removeCommand("srs-card-review-suspend");
     }
@@ -268,7 +269,7 @@ export class CommandManager {
         });
 
         this.plugin.addCommand({
-            id: "srs-card-review-reset",
+            id: "srs-card-review-reset-progress",
             name: t("RESET_CARD_PROGRESS"),
             repeatable: false,
             checkCallback: (checking: boolean) => {
@@ -297,7 +298,7 @@ export class CommandManager {
         });
 
         this.plugin.addCommand({
-            id: "srs-card-review-reset",
+            id: "srs-card-review-open-in-background",
             name: t("OPEN_IN_BACKGROUND"),
             repeatable: false,
             checkCallback: (checking: boolean) => {

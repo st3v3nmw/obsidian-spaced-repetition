@@ -68,7 +68,7 @@ export class UnitTestOsrCore extends OsrCore {
     async loadTestVault(vaultSubfolder: string): Promise<void> {
         this.loadInitialStateOfCore();
 
-        const dir: string = path.join(__dirname, "..", "..", "vaults", vaultSubfolder);
+        const dir: string = path.join(__dirname, "..", "vaults", vaultSubfolder);
         const files: string[] = fs.readdirSync(dir).filter((f) => f !== ".obsidian");
 
         // Pass 1

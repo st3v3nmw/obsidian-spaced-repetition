@@ -1,0 +1,165 @@
+{
+    "rules": [
+        {
+            "why": "nothing here reaches the plugin build or the specs of a pull request run",
+            "paths": [
+                "**/*.md",
+                ".github/ISSUE_TEMPLATE/**",
+                ".github/dependabot.yml",
+                ".github/workflows/docs.yml",
+                ".github/workflows/e2e-cleanup.yml",
+                ".github/workflows/e2e-report.yml",
+                ".github/workflows/e2e.yml",
+                ".github/workflows/pr.yml",
+                ".github/workflows/release.yml",
+                ".github/workflows/test.yml",
+                ".gitignore",
+                ".prettierignore",
+                ".prettierrc.json",
+                "LICENSE",
+                "codecov.yml",
+                "docs/**",
+                "eslint.config.mjs",
+                "jest.config.js",
+                "mkdocs.yml",
+                "pnpm-workspace.yaml",
+                "requirements.txt",
+                "src/**/*.test.ts",
+                "src/lang/base-locale.ts",
+                "styles.css",
+                "tests/e2e/compare/cleanup.mts",
+                "tests/e2e/compare/publish.mts",
+                "tests/e2e/compare/reports-branch.mts",
+                "tests/e2e/targets.*",
+                "tests/e2e/tsconfig.json",
+                "tests/unit/**",
+                "versions.json"
+            ],
+            "specs": []
+        },
+        {
+            "why": "shared by every spec",
+            "paths": [
+                ".github/workflows/e2e-pr.yml",
+                "esbuild.config.mjs",
+                "manifest.json",
+                "package.json",
+                "pnpm-lock.yaml",
+                "src/data/settings.ts",
+                "src/lang/helpers.ts",
+                "src/lang/locale-manager.ts",
+                "src/lang/locale/en.ts",
+                "src/main.ts",
+                "src/ui/ui-manager.tsx",
+                "src/utils/**",
+                "tests/e2e/capture.ts",
+                "tests/e2e/compare/report.mts",
+                "tests/e2e/compare/run.mts",
+                "tests/e2e/fixtures.ts",
+                "tests/e2e/helpers.ts",
+                "tests/e2e/render-vault.mts",
+                "tests/e2e/stage-plugin.mjs",
+                "tests/e2e/vaults/**",
+                "tsconfig.json",
+                "wdio.conf.mts"
+            ],
+            "specs": "all"
+        },
+        {
+            "paths": ["src/lang/locale/*.ts"],
+            "specs": ["internationalization"]
+        },
+        {
+            "paths": ["src/note/**"],
+            "specs": ["note-review", "statistics"]
+        },
+        {
+            "paths": ["src/scheduling/reminder-manager.ts"],
+            "specs": ["reminders"]
+        },
+        {
+            "paths": [
+                "src/scheduling/algorithms/**",
+                "src/scheduling/due-date-histogram.ts",
+                "src/scheduling/flashcard-review-sequencer.ts"
+            ],
+            "specs": [
+                "scheduling",
+                "scheduling-storage",
+                "flashcard-review",
+                "note-review",
+                "card-actions",
+                "statistics"
+            ]
+        },
+        {
+            "paths": ["src/data/data-store/**"],
+            "specs": [
+                "scheduling",
+                "scheduling-storage",
+                "flashcard-discovery",
+                "vault-changes",
+                "note-review",
+                "card-actions"
+            ]
+        },
+        {
+            "paths": ["src/data/data-structures/card/**", "src/parser.ts"],
+            "specs": [
+                "card-patterns",
+                "card-display",
+                "flashcard-discovery",
+                "deck-sources",
+                "scheduling-storage",
+                "flashcard-review"
+            ]
+        },
+        {
+            "paths": ["src/data/data-structures/deck/**"],
+            "specs": ["flashcard-discovery", "deck-sources", "flashcard-review", "statistics"]
+        },
+        {
+            "paths": ["src/data/data-structures/file/**"],
+            "specs": ["vault-changes", "flashcard-discovery", "scheduling-storage"]
+        },
+        {
+            "paths": ["src/command-manager.ts"],
+            "specs": ["lifecycle", "flashcard-review", "note-review", "card-actions", "reminders"]
+        },
+        {
+            "paths": ["src/ui/obsidian-ui-components/content-container/card-container/**"],
+            "specs": ["card-display", "flashcard-review", "card-actions"]
+        },
+        {
+            "paths": ["src/ui/obsidian-ui-components/content-container/deck-container/**"],
+            "specs": ["flashcard-review", "flashcard-discovery"]
+        },
+        {
+            "paths": ["src/ui/obsidian-ui-components/content-container/settings-page/**"],
+            "specs": ["settings-tab", "scheduling", "reminders"]
+        },
+        {
+            "paths": [
+                "src/ui/obsidian-ui-components/content-container/settings-page/statistics-page/**"
+            ],
+            "specs": ["statistics"]
+        },
+        {
+            "paths": ["src/ui/obsidian-ui-components/item-views/**"],
+            "specs": ["note-review", "flashcard-review"]
+        },
+        {
+            "paths": ["src/ui/obsidian-ui-components/modals/**"],
+            "specs": [
+                "card-actions",
+                "scheduling-storage",
+                "flashcard-review",
+                "flashcard-discovery"
+            ]
+        },
+        {
+            "paths": ["src/ui/obsidian-ui-components/statusbar-items/**"],
+            "specs": ["lifecycle", "settings-tab", "note-review", "flashcard-discovery"]
+        }
+    ]
+}

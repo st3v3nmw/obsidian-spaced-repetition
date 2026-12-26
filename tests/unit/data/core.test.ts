@@ -157,8 +157,8 @@ describe("Notes", () => {
             const settings: SRSettings = { ...DEFAULT_SETTINGS };
             const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-            // See: tests/vaults/readme.md
-            // See: tests/vaults/notes4/readme.md
+            // See: tests/unit/vaults/readme.md
+            // See: tests/unit/vaults/notes4/readme.md
             await osrCore.loadTestVault("notes4");
 
             // Initial histogram
@@ -187,8 +187,8 @@ describe("Notes", () => {
             const settings: SRSettings = { ...DEFAULT_SETTINGS };
             const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-            // See: tests/vaults/readme.md
-            // See: tests/vaults/notes4/readme.md
+            // See: tests/unit/vaults/readme.md
+            // See: tests/unit/vaults/notes4/readme.md
             await osrCore.loadTestVault("notes4");
 
             // Review note A
@@ -293,8 +293,8 @@ describe("Note Due Date Histogram", () => {
         const settings: SRSettings = { ...DEFAULT_SETTINGS };
         const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-        // See: tests/vaults/readme.md
-        // See: tests/vaults/notes4/readme.md
+        // See: tests/unit/vaults/readme.md
+        // See: tests/unit/vaults/notes4/readme.md
         await osrCore.loadTestVault("notes4");
 
         // Initial histogram
@@ -319,8 +319,8 @@ describe("Note Due Date Histogram", () => {
         const settings: SRSettings = { ...DEFAULT_SETTINGS };
         const osrCore: UnitTestOsrCore = new UnitTestOsrCore(settings);
 
-        // See: tests/vaults/readme.md
-        // See: tests/vaults/notes4/readme.md
+        // See: tests/unit/vaults/readme.md
+        // See: tests/unit/vaults/notes4/readme.md
         await osrCore.loadTestVault("notes4");
 
         // Review all the notes
@@ -376,5 +376,50 @@ describe("Note review - bury all flashcards", () => {
 
         // The two cards in note D have been added to the postponement list
         expect(osrCore.questionPostponementList.list.length).toEqual(2);
+    });
+});
+
+describe("Ignored folders", () => {
+    // notes2 holds one file that is both a flashcard note and tagged for note review
+    async function loadNotes2(settings: Partial<SRSettings>): Promise<UnitTestOsrCore> {
+        const osrCore: UnitTestOsrCore = new UnitTestOsrCore({
+            ...DEFAULT_SETTINGS,
+            flashcardFoldersToIgnore: [],
+            noteFoldersToIgnore: [],
+            ...settings,
+        });
+        await osrCore.loadTestVault("notes2");
+        return osrCore;
+    }
+
+    function cardCount(osrCore: UnitTestOsrCore): number {
+        return osrCore.reviewableDeckTree.getRepItemCount(RepItemState.AnyItem, true);
+    }
+
+    test("Nothing ignored: the file gives flashcards and is queued for note review", async () => {
+        const osrCore = await loadNotes2({});
+        expect(cardCount(osrCore)).toBeGreaterThan(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(1);
+    });
+
+    test("Flashcard folder ignored: no flashcards, still queued for note review", async () => {
+        const osrCore = await loadNotes2({ flashcardFoldersToIgnore: ["**/notes2/**"] });
+        expect(cardCount(osrCore)).toEqual(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(1);
+    });
+
+    test("Note folder ignored: still gives flashcards, not queued for note review", async () => {
+        const osrCore = await loadNotes2({ noteFoldersToIgnore: ["**/notes2/**"] });
+        expect(cardCount(osrCore)).toBeGreaterThan(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(0);
+    });
+
+    test("Both folders ignored: the file is skipped entirely", async () => {
+        const osrCore = await loadNotes2({
+            flashcardFoldersToIgnore: ["**/notes2/**"],
+            noteFoldersToIgnore: ["**/notes2/**"],
+        });
+        expect(cardCount(osrCore)).toEqual(0);
+        expect(osrCore.noteReviewQueue.reviewDecks.size).toEqual(0);
     });
 });

@@ -105,7 +105,7 @@ const ptBR: IBaseLocale = {
         '<a href="${translationContributionUrl}">Veja aqui</a> como traduzir o plugin para outro idioma.',
     FOLDERS_TO_IGNORE: "Pastas para ignorar",
     FOLDERS_TO_IGNORE_DESC:
-        "Insira caminhos de pastas ou padrões glob em linhas separadas, ex: Templates/Scripts ou **/*.excalidraw.md. Esta configuração vale tanto para flashcards quanto para notas.",
+        "Insira caminhos de pastas ou padrões glob em linhas separadas, ex: Templates/Scripts ou **/*.excalidraw.md.",
     OBSIDIAN_INTEGRATION: "Integração com o Obsidian",
     FLASHCARDS: "Flashcards",
     FLASHCARD_EASY_LABEL: "Texto do Botão de Fácil",

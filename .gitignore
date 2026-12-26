@@ -31,15 +31,13 @@ data.json
 
 # testing
 coverage
-tests/vaults/*/.obsidian
+tests/unit/vaults/*/.obsidian
 junit.xml
 
 # mkdocs
 site/
 venv/
 .venv/
-docs/docs/en/media/~*
-docs/vaults/*/.obsidian
 .obsidian/plugins/obsidian-spaced-repetition-beta/*
 
 # env
@@ -48,3 +46,6 @@ env.sh
 # AI Tooling
 .claude/
 .sourcerer/
+
+# E2E Testing
+.obsidian-cache
