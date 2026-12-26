@@ -1,64 +1,109 @@
 # Data Storage
 
+All scheduling data is stored locally inside your Obsidian vault, right alongside your notes and flashcards.
+
+---
+
 ## Scheduling Information
 
 ### Individual Markdown Files
 
-This is the original method used for storing the scheduling information for cards and notes.
+#### Flashcard Scheduling Comments
 
-For cards this is stored in an HTML comment for that card. For example with the card:
+When you review a flashcard, the plugin adds an HTML comment next to the card so it stays invisible in Reading view.
 
-```
-The RCU and WCU limits for a single partition key value::3000 RCU, 1000 WCU
-```
+Under **SM-2-OSR**, each card entry stores `due date`, `interval (days)`, and `ease`:
 
-When the card is reviewed, an HTML comment will be added after the card's text, such as:
-
-```
-<!--SR:!2024-08-16,51,230-->
+```markdown
+What is the capital of Kenya?::Nairobi
+<!--SR:!2026-04-15,51,230-->
 ```
 
-By default, the comment is stored on the line following the card text.
-Alternatively, it can be stored on the same line by enabling the
-[Save scheduling comment on the same line as the flashcard's last line?](user-options.md#storage-of-scheduling-data) option.
+Under **FSRS**, each card entry starts with `fsrs` and stores `due timestamp`, `interval (days)`, `stability`, `difficulty`, `state`, `repetitions`, `lapses`, `learning steps`, and `last review`:
 
-Scheduling information for the note is kept at the beginning of the file, in YAML format within the frontmatter section.
-For example:
+```markdown
+What is the capital of Kenya?::Nairobi
+<!--SR:!fsrs,2026-04-15T09:00:00.000Z,12,28.4,5.1,2,3,0,0,2026-04-03T09:00:00.000Z-->
+```
 
-![note-frontmatter](assets/note-frontmatter.jpg)
+When a single flashcard block generates multiple cards (such as a bidirectional card or multi-deletion cloze), each card gets its own `!` entry in order inside the same comment:
 
-!!! note "Raw text format"
+```markdown
+Bonjour:::Hello
+<!--SR:!2026-04-15,4,270!2000-01-01,1,250-->
+```
 
-    ---
-    sr-due: 2024-07-01
-    sr-interval: 3
-    sr-ease: 269
-    ---
+Unreviewed sibling cards use `2000-01-01` as a placeholder until reviewed. SM-2 and FSRS entries can also sit in the same comment while transitioning between algorithms. Suspended cards append `,suspended` to their entry (`<!--SR:!2026-04-15,51,230,suspended-->`).
+
+By default, comments go on the line below the card. Turn on **Save scheduling comment on the same line as the flashcard's last line?** under **Settings > Data** to place comments inline (applies to all card types except cards ending in a fenced code block, and keeps Markdown lists intact).
+
+#### Metadata Callouts
+
+If you want scheduling comments hidden in Live Preview as well as Reading view, turn on **Use callouts for scheduling comments** under **Settings > Data**. New comments are wrapped inside a metadata callout styled to stay hidden in the editor:
+
+```markdown
+What is the capital of Kenya?::Nairobi
+> [!sr|card-metadata]
+> <!--SR:!2026-04-15,51,230-->
+```
+
+To convert existing comments across your vault, click **Migrate** next to **Migrate scheduling comments to sr metadata callout** under **Settings > Data**.
+
+!!! warning "Back up before migrating"
+
+    Migration modifies every note containing scheduled flashcards. Back up your vault first in case you want to revert.
+
+#### Note Frontmatter
+
+Scheduling information for whole-note review is stored in YAML frontmatter at the top of the note:
+
+```yaml
+---
+sr-due: 2026-04-15
+sr-interval: 4
+sr-ease: 270
+---
+```
+
+Per-note text direction (`direction: rtl` or `direction: ltr`) is also read from YAML frontmatter.
 
 ### Single Scheduling File
 
-The scheduling information for all cards and notes is kept in a single dedicated file.
-
-Implementation of this has not yet occurred. For progress see:
-
-[[FEAT] Stop using YAML; Move plugin info and data to separate file #162](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/162)
+Storing all scheduling data in a single external file outside your notes is not yet implemented. Track progress in [issue #162](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/162).
 
 ---
 
-## User Options
+## Plugin Data (`data.json`)
 
-All user [options](user-options.md) are stored in `data.json` in the plugin folder.
+Plugin settings and buried-sibling tracking are stored in `.obsidian/plugins/obsidian-spaced-repetition/data.json`:
+
+- **Settings:** all options configured in the plugin's settings pages.
+- **Card postponement list (`buryDate` and `buryList`):** when **Bury sibling cards until the next day** is enabled, the plugin stores compact numeric hashes of cards reviewed today so their siblings stay buried until the next day without copying card text.
 
 ---
 
-## Card Postponement List
+## Deleting Scheduling Data and Resetting Settings
 
-This records a list of cards reviewed today that have sibling cards that shouldn't be reviewed until tomorrow.
+Under **Settings > Data**, you can delete scheduling data across your vault in three scopes:
 
-Cards are only added to this list if the [Bury sibling cards until the next day](user-options.md#flashcard-review) setting is turned on.
+- **Delete Scheduling Data:** removes scheduling data from all notes and flashcards.
+- **Delete Scheduling Data in Notes:** removes `sr-*` frontmatter fields from all notes.
+- **Delete Scheduling Data in Cards:** removes `<!--SR:...-->` comments (and metadata callouts) from all flashcards.
 
-This information is also kept in the `data.json` file.
+Turn on **Delete tags when deleting scheduling data** before running a deletion if you also want the plugin to remove its configured flashcard or review tags. Only the plugin's own configured tags are removed, leaving your other tags intact.
 
-!!! note
+To delete scheduling data from a single note only, enable **Enable file menu delete button** under **Settings > User Interface > Integration into Obsidian**, then use the options in that note's file menu.
 
-    To minimise the space required for this, a copy of the card is not stored. Rather a small numeric hash code ("fingerprint") is kept.
+!!! warning "Scheduling data deletion cannot be undone"
+
+    Back up your vault before running bulk deletion actions under **Settings > Data**.
+
+To restore all plugin options to defaults without touching scheduling data in your notes, click **Reset settings** at the bottom of **Settings > Data**.
+
+---
+
+## Network Access and Update Checks
+
+Your notes, flashcards, and scheduling data stay on your device and are never sent anywhere.
+
+By default, when both **Show status bar** and **Show update available status bar item** are enabled under **Settings > User Interface > Status Bar**, the plugin checks GitHub (`https://api.github.com/repos/st3v3nmw/obsidian-spaced-repetition/releases/latest`) to see if a newer plugin version is available. Turn off **Show update available status bar item** to disable this check and keep the plugin completely offline.

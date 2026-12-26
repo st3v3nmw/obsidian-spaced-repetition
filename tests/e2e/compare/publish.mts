@@ -73,7 +73,7 @@ export function renderComment(
     runUrl: string,
     imageUrl: string,
 ) {
-    const lines = [MARKER, "### End-to-end report", ""];
+    const lines = [MARKER, "### End-to-end testing report", ""];
     const commit = `\`${sha.slice(0, SHORT_SHA)}\``;
 
     if (summary.skipped) {
@@ -248,7 +248,7 @@ function main(): void {
         upsertComment(
             repo,
             pr,
-            `${MARKER}\n### End-to-end report\n\nThe run for \`${sha.slice(0, SHORT_SHA)}\` produced no report. [Run](${runUrl})`,
+            `${MARKER}\n### End-to-end testing report\n\nThe run for \`${sha.slice(0, SHORT_SHA)}\` produced no report. [Run](${runUrl})`,
             true,
         );
         return;
