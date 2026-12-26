@@ -6,7 +6,6 @@ import {
     closeReview,
     currentCardText,
     isoDate,
-    knownBug,
     openDeck,
     rate,
     type Rating,
@@ -218,8 +217,8 @@ describe("Scheduling", function () {
             expect(await dueDate("Scheduling/Early.md", "Early card::x")).toBe(isoDate(2));
         });
 
-        knownBug("a start of day with zero minutes or seconds is ignored", async function () {
-            if (nearMidnight()) throw new Error("too close to midnight");
+        it("dates a review before a round start of day as the day before", async function () {
+            if (nearMidnight()) return this.skip();
             await writeNote("Scheduling/Round.md", "#flashcards/round\n\nRound card::x\n");
             await useSettings({ startOfDay: "23:59:00" });
             await rateNew("round", "Scheduling/Round.md");

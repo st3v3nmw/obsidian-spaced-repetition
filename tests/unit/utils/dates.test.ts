@@ -65,4 +65,33 @@ describe("LiveDateProvider", () => {
         expect(globalDateProvider.today.month()).toBe(moment().month());
         expect(globalDateProvider.today.week()).toBe(moment().week());
     });
+
+    describe("a start of day with a zero part", () => {
+        afterEach(() => {
+            jest.useRealTimers();
+            globalDateProvider.setDayBoundary(null);
+        });
+
+        const todayAt = (hour: number, boundary: IDayBoundary) => {
+            jest.useFakeTimers().setSystemTime(new Date(2026, 5, 15, hour));
+            globalDateProvider.setDayBoundary(boundary);
+            return globalDateProvider.today.format("YYYY-MM-DD");
+        };
+
+        test.each([
+            ["04:00:00", { hour: 4, minute: 0, second: 0 }],
+            ["06:30:00", { hour: 6, minute: 30, second: 0 }],
+            ["23:00:15", { hour: 23, minute: 0, second: 15 }],
+        ])("%s counts a time before it as the day before", (_, boundary) => {
+            expect(todayAt(boundary.hour - 1, boundary)).toBe("2026-06-14");
+        });
+
+        test("04:00:00 counts a time after it as the same day", () => {
+            expect(todayAt(5, { hour: 4, minute: 0, second: 0 })).toBe("2026-06-15");
+        });
+
+        test("midnight never moves the day", () => {
+            expect(todayAt(0, { hour: 0, minute: 0, second: 0 })).toBe("2026-06-15");
+        });
+    });
 });

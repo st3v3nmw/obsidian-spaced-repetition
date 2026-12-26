@@ -431,20 +431,3 @@ export async function readQueue(): Promise<QueueEntry[]> {
         }),
     );
 }
-
-// A test for a bug that is open. It passes while the body still fails. Once the bug is fixed
-// it shows as pending, with a warning to turn it into a plain `it`.
-export function knownBug(title: string, body: () => Promise<void>): void {
-    it(`[known bug] ${title}`, async function () {
-        let failed = false;
-        try {
-            await body();
-        } catch {
-            failed = true;
-        }
-        if (!failed) {
-            console.warn(`The bug "${title}" is fixed. Turn its test into a plain it().`);
-            this.skip();
-        }
-    });
-}
