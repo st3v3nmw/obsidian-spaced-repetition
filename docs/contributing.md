@@ -2,264 +2,242 @@
 
 First off, thanks for wanting to contribute to the Spaced Repetition plugin!
 
+---
+
 ## Bug Reports & Feature Requests
 
-- Check the [roadmap](https://github.com/st3v3nmw/obsidian-spaced-repetition/projects/2/) for upcoming features & fixes.
-- Raise an issue [here](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/) if you have a feature request or a bug report.
-- Visit the [discussions](https://github.com/st3v3nmw/obsidian-spaced-repetition/discussions/) section for Q&A help, feedback, and general discussion.
+- Check the [roadmap](https://github.com/users/st3v3nmw/projects/6) for planned features and fixes.
+- Ask questions or discuss ideas in [GitHub Discussions](https://github.com/st3v3nmw/obsidian-spaced-repetition/discussions/).
+- Open a bug report or feature request in [GitHub Issues](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/).
 
-<br/>
+### Collecting Debug Logs
+
+When reporting a bug, including logs helps reproduce the problem quickly:
+
+1. Open **Settings > Spaced Repetition** and scroll to **Logging**.
+2. Turn on **Show the scheduler's debugging information on the developer console** and/or **Show the parser's debugging information on the developer console**.
+3. Reproduce the issue, then open Obsidian's developer console (`Ctrl+Shift+I` on Windows/Linux, `Cmd+Option+I` on macOS) or click **Copy** next to **Debug Log**.
+4. Include the relevant log output, your Obsidian and plugin versions, your algorithm (`SM-2-OSR` or `FSRS`), and a minimal example note in your issue.
+
+---
 
 ## Translating
 
-The plugin has been translated into the following languages by the Obsidian community 😄.
+The plugin interface has been translated into the following languages by the Obsidian community 😄:
 
-- Arabic / العربية
-- Chinese (Simplified) / 简体中文
-- Chinese (Traditional) / 繁體中文
-- Czech / čeština
-- Dutch / Nederlands
-- French / français
-- German / Deutsch
-- Hebrew / עברית
-- Italian / Italiano
-- Japanese / 日本語
-- Korean / 한국어
-- Polish / Polski
-- Portuguese (Brazil) / Português do Brasil
-- Russian / русский
-- Spanish / Español
-- Turkish / Türkçe
-- Ukrainian / Українська
+| | |
+| --- | --- |
+| Arabic / العربية | Japanese / 日本語 |
+| Chinese (Simplified) / 简体中文 | Korean / 한국어 |
+| Chinese (Traditional) / 繁體中文 | Polish / Polski |
+| Czech / čeština | Portuguese (Brazil) / Português do Brasil |
+| Dutch / Nederlands | Russian / русский |
+| French / français | Spanish / Español |
+| German / Deutsch | Turkish / Türkçe |
+| Hebrew / עברית | Ukrainian / Українська |
+| Italian / Italiano | |
 
 ### Steps
 
-To help translate the plugin to your language:
-
 1. Fork the [repository](https://github.com/st3v3nmw/obsidian-spaced-repetition).
-2. Copy the entries from `src/lang/locale/en.ts` to the proper file in `src/lang/locale/` (i.e. `fr.ts` for French, or `sw.ts` for Swahili). The locale codes are [IETF language tags](https://en.wikipedia.org/wiki/IETF_language_tag).
-3. Translate,
-4. Then open a pull request,
+2. Open the matching file under `src/lang/locale/` (named by [IETF language tag](https://en.wikipedia.org/wiki/IETF_language_tag), such as `fr.ts` or `sw.ts`), or create a new one matching `src/lang/locale/en.ts`.
+3. Spread `...en` so any untranslated keys fall back to English, set `language` and `languageName`, and translate the string values on the right side of each key.
+4. If you created a brand-new locale file that is not already registered, import it and add it to `localeMap` in `src/lang/locale-manager.ts`.
+5. Run `pnpm lint` and `pnpm test`, then open a pull request with a Conventional Commit title (for example, `feat: update French translation`).
 
 ### Example
 
-Sample `en.ts` file:
+Sample `en.ts`:
 
 ```typescript
 // English
 
+import { IBaseLocale } from "src/lang/base-locale";
+
 const en: IBaseLocale = {
+    language: "en",
+    languageName: "English",
     EASY: "Easy",
     SHOW_ANSWER: "Show Answer",
-    DAYS_STR_IVL: "${interval} days",
+    DAYS_STR_IVL: "${interval} day(s)",
     CHECK_ALGORITHM_WIKI:
-        'For more information, check the <a href="${algoUrl}">algorithm implementation</a>.',
+        'For more information, check the <a href="${algoUrl}">algorithm details</a>.',
 };
 
 export default en;
 ```
 
-Equivalent `sw.ts` file:
+Equivalent `sw.ts`:
 
 ```typescript
 // Swahili
 
+import { IBaseLocale } from "src/lang/base-locale";
+import en from "src/lang/locale/en";
+
 const sw: IBaseLocale = {
-    ...en, // inherit translations from English, if any are missing
-    // Override english translations here
+    ...en,
+    language: "sw",
+    languageName: "Kiswahili",
     EASY: "Rahisi",
     SHOW_ANSWER: "Onyesha Jibu",
     DAYS_STR_IVL: "Siku ${interval}",
     CHECK_ALGORITHM_WIKI:
-        'Kwa habari zaidi, angalia <a href="${algoUrl}">utekelezaji wa algorithm</a>.',
+        'Kwa habari zaidi, angalia <a href="${algoUrl}">maelezo ya algorithm</a>.',
 };
 
 export default sw;
 ```
 
-<sub><sup>A part of that last one is uhh, Google translated, I have a working understanding of Swahili but not enough to write computerese lol.</sup></sub>
+Keep `${variable}` placeholders and HTML tags intact. Only translate the readable text around them.
 
-Please note that:
-
-1. Only the strings(templates) on the right of the key should be translated.
-2. Text inside `${}` isn't translated. This is used to replace variables in code. For instance, if interval = 4, it becomes `4 days` in English & `Siku 4` in Swahili. Quite nifty if you ask me.
-
-<br/>
-<br/>
-<br/>
+---
 
 ## Code
 
-### General changes
+### Prerequisites and Local Setup
 
-1. Make your changes.
-2. Run `pnpm dev` to watch for changes & rebuild the plugin automatically.
-3.
-4. You could create symbolic links between the build files and the Obsidian vault, example:
+- **Node.js 24** and **pnpm** (`>= 11.6.0`).
+- Install dependencies with `pnpm install`.
+- Run `pnpm dev` to watch files and rebuild `build/main.js` and `styles.css` automatically.
 
-    ```bash
-    # remove existing files in the Obsidian vault
-    rm ~/notes/.obsidian/plugins/obsidian-spaced-repetition/main.js ~/notes/.obsidian/plugins/obsidian-spaced-repetition/manifest.json ~/notes/.obsidian/plugins/obsidian-spaced-repetition/styles.css
-    # use absolute paths
-    ln -s /home/stephen/obsidian-spaced-repetition/build/main.js /home/stephen/notes/.obsidian/plugins/obsidian-spaced-repetition
-    ln -s /home/stephen/obsidian-spaced-repetition/manifest.json /home/stephen/notes/.obsidian/plugins/obsidian-spaced-repetition
-    ln -s /home/stephen/obsidian-spaced-repetition/styles.css /home/stephen/notes/.obsidian/plugins/obsidian-spaced-repetition
-    ```
+To test inside a local Obsidian vault, symlink the build output into your vault's plugin folder (optionally paired with the [Hot Reload plugin](https://github.com/pjeby/hot-reload)):
 
-    - This can be coupled with the [Hot Reload plugin](https://github.com/pjeby/hot-reload)
+```bash
+rm -f /path/to/vault/.obsidian/plugins/obsidian-spaced-repetition/{main.js,manifest.json,styles.css}
+ln -s /path/to/obsidian-spaced-repetition/build/main.js /path/to/vault/.obsidian/plugins/obsidian-spaced-repetition/main.js
+ln -s /path/to/obsidian-spaced-repetition/manifest.json /path/to/vault/.obsidian/plugins/obsidian-spaced-repetition/manifest.json
+ln -s /path/to/obsidian-spaced-repetition/styles.css /path/to/vault/.obsidian/plugins/obsidian-spaced-repetition/styles.css
+```
 
-5. Document the "user-facing" changes e.g. new feature, UI change, etc.
-6. If your "business logic" is properly decoupled from Obsidian APIs, write some unit tests.
-    - This project uses [jest](https://jestjs.io/), tests are stored in `tests/`.
-    - `pnpm test`
-7. Before pushing your changes, run the linter: `pnpm lint`
-    - Format the code in case any warnings are raised: `pnpm format`
-8. Open the pull request.
+### Common Scripts
 
-### UI changes
+| Command | What It Does |
+| --- | --- |
+| `pnpm dev` | Watches source files and rebuilds the plugin on change. |
+| `pnpm build` | Type-checks with `tsc` and builds production output. |
+| `pnpm test` | Runs the Jest unit test suite and checks coverage thresholds. |
+| `pnpm lint` | Checks formatting with Prettier and linting with ESLint. |
+| `pnpm format` | Auto-formats with Prettier and fixes auto-fixable ESLint issues. |
+| `pnpm validate` | Runs `format`, `lint`, and `test`. |
+| `pnpm test:e2e` | Runs the WebdriverIO end-to-end test suite in Obsidian. |
+| `pnpm e2e:compare` | Runs E2E specs against `origin/main` and your branch and builds a visual diff report. |
+| `pnpm docs:screenshots` | Regenerates light and dark documentation screenshots in `docs/assets/`. |
 
-- All UI changes should be made in the `src/ui/` folder.
+### Codebase Overview
 
-- Enable the debug mode by setting `ENABLE_DEBUG_MODE` to `true` in `src/data/constants.ts`(Don't forget to revert it back to `false` after you're done).
+- `src/data/`: plugin data, settings (`settings.ts`), vault sync (`core.ts`), data stores, card/deck/file data structures, and `constants.ts`.
+- `src/note/`: note loading, question/schedule parsing, note review queue, and next-note selection.
+- `src/parser.ts`: Markdown flashcard parser.
+- `src/scheduling/`: SM-2-OSR and FSRS algorithms, review sequencer, load-balancing histogram, and review reminders.
+- `src/ui/`: modal view, tab view, deck list, card view, Notes Review Queue sidebar, status bar, and settings/statistics pages.
+- `src/lang/`: locale manager and translation files.
+- `src/utils/`: date handling, math span splitting, Markdown rendering, and string helpers.
 
-- Put your changes under the right section (see "MARK:" or "#region" comments in the code).
+### Code Style and Pull Requests
 
-- Document your functions & classes with JSDoc.
+`eslint.config.mjs` and `.github/workflows/pr.yml` enforce several conventions automatically:
 
-- One can switch between mobile view and desktop view by entering the following command in developer console:
+- Use kebab-case for file names (`my-helper.ts`).
+- Keep imports sorted (`simple-import-sort`). Inside `src/`, always use absolute `src/...` imports instead of relative `./` or `../` paths.
+- Inside `src/`, avoid `document` (use `activeDocument`), `innerHTML`, `insertAdjacent*`, and direct `element.style =` assignments (use CSS classes or Obsidian's `setCssProps`).
+- Prefer `const` over `let`, never use `var`, use strict equality (`===` / `!==`), and type nullable values explicitly (`| null` or `| undefined`).
+- Pull request titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (for example, `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`, `ci: ...`, `chore: ...`).
+- Update `docs/` when changing user-facing behavior, settings, or commands.
 
-    ```js
-    this.app.emulateMobile(false); // to switch to desktop view
+### UI Changes
 
-    this.app.emulateMobile(true); // to switch to mobile view
+- Keep UI code in `src/ui/` and put component CSS in a matching `.css` file next to the `.tsx` component.
+- To test emulated mobile layouts locally, you can temporarily set `DEBUG_MODE_ENABLED = true` in `src/data/constants.ts`. Revert it to `false` before committing (`tests/unit/ui/disable-debug-mode.test.ts` fails if it is left enabled).
+- You can toggle Obsidian's mobile emulation from the developer console:
 
-    this.app.emulateMobile(!this.app.isMobile); // to toggle between desktop and mobile view
-    ```
+```js
+this.app.emulateMobile(true);
+this.app.emulateMobile(false);
+this.app.emulateMobile(!this.app.isMobile);
+```
 
-- Test your changes in all arrangements that the ui can be in:
-    1. Desktop
-    2. Mobile portrait mode
-    3. Small sized mobile device
-    4. Mobile landscape mode
-    5. Tablet landscape mode
-    6. Tablet portrait mode
-    7. All the above, but with tab view option enabled
-    8. All the above, but with tab view option disabled
-    9. All the above, but with tab view option disabled and different flashcard height/width percentages
+- Test UI changes across desktop, mobile portrait and landscape, tablet portrait and landscape, both Modal View and Tab View, and different modal width/height percentages.
 
-### General tips for developers
+### Unit Tests
 
-Please use all capabilities of typescript & the obsidian api to make the code more readable & maintainable.
+Unit tests use [Jest](https://jestjs.io/) with `jsdom` and `TZ=UTC` (configured in `jest.config.js`), and live in `tests/unit/`. Keep parsing and scheduling logic decoupled from Obsidian APIs so it can be unit tested directly. Jest enforces global coverage thresholds of `92%` statements and `88%` branches on tested `src/` modules.
 
-- use `const` instead of `let`
-- use `let` instead of `var` (don't use `var` unless you have a **REALLY** good reason to)
-- don't use null or undefined without declaring that the variable can be null/undefined (`| null` or `| undefined`), as it is a common source of bugs.
-- always use `===` instead of `==` when comparing values
-- always use `!==` instead of `!=` when comparing values
-- Have a look at the [TypeScript cheatsheet](https://devhints.io/typescript) for more info.
-
-- Have a look at the [Obsidian docs for developers](https://docs.obsidian.md/Home) to see how to use the Obsidian APIs.
-- Make yourself a bit familiar with object-oriented programming, as it is how most of the code is structured.
-
-Make the code testable, by using [Jest](https://jestjs.io/) for unit tests.
-
-- You can use interfaces to decouple ui code/obsidian api code from the rest of the code. This way it gets easier to implement mock code for testing.
-- Put css in a css file next to the ui component file, and import it in the ui component file to. This way it gets easier to find the relevant css for a specific ui component.
-
-### End-to-end tests
+### End-to-End Tests
 
 Anything that needs a real Obsidian (rendered review UI, vault events, files written to disk) is covered by end-to-end tests, run with [WebdriverIO](https://webdriver.io) and [wdio-obsidian-service](https://github.com/jesse-r-s-hines/wdio-obsidian-service). They download and launch Obsidian, so they are slower than the unit tests and are not part of `pnpm test`.
 
 - `pnpm test:e2e` builds the plugin and runs every spec, each on desktop and again in mobile emulation (`E2E_MOBILE=0` skips the mobile run). `E2E_SPEC=deck-sources` limits the run to the spec files whose path contains that text.
 - `OBSIDIAN_VERSION=earliest pnpm test:e2e` runs against the `minAppVersion` in `manifest.json`. `latest` is the default and a version number works too.
 
-Specs live in `tests/e2e/specs`, one file per feature area. Each spec runs against a fixture vault from `tests/e2e/vaults`. By default that is `vaults/study`, a small study vault with cards and notes in every scheduling state. Dates in it are written as `{{today-3}}` or `{{today+5}}` and filled in when the suite starts, so "overdue" and "due later" stay true on any day. What it should contain is listed in `tests/e2e/fixtures.ts`. A spec that needs a different vault says so in its first line, `// @e2e vault=empty`. A spec on `vaults/empty` writes the notes it needs with `writeNote`, so its counts do not depend on the study vault. Each spec file starts Obsidian on a fresh copy of the vault. Parsing and scheduling logic stays in the Jest tests; an e2e spec only checks that the result reaches the UI or the note. GitHub Actions runs the suite on every push to `main`, every Sunday and before a release, and the `End-to-end tests` workflow can be started by hand.
+Specs are in `tests/e2e/specs`, one file per feature area. Each spec runs against a fixture vault from `tests/e2e/vaults`. By default that is `vaults/study`, a small study vault with cards and notes in every scheduling state. Dates in it are written as `{{today-3}}` or `{{today+5}}` and filled in when the suite starts, so "overdue" and "due later" stay true on any day. What it should contain is listed in `tests/e2e/fixtures.ts`. A spec that needs a different vault says so in its first line, `// @e2e vault=empty`. A spec on `vaults/empty` writes the notes it needs with `writeNote`, so its counts do not depend on the study vault. Each spec file starts Obsidian on a fresh copy of the vault. Parsing and scheduling logic stays in the Jest tests, and an e2e spec only checks that the result reaches the UI or the note. GitHub Actions runs the suite on every push to `main`, every Sunday, and before a release, and the `End-to-end tests` workflow can be started by hand.
 
-#### Comparing a branch with `main`
+#### Comparing a Branch with `main`
 
-`pnpm e2e:compare` builds the plugin from the merge base with `origin/main` (`--base <ref>` picks another ref) and from your working tree, then runs the specs against both builds. It writes `build/e2e-compare/report/index.html`, which lists only the captures that changed, with the state differences and before, after and pixel-diff screenshots. It takes a couple of minutes and is useful for UI changes. Captures are the `capture("name", { selector, state })` calls in the specs; they do nothing unless `E2E_CAPTURE_DIR` is set. Specs and the vault come from your branch for both builds, so a spec that fails on the base only means that capture shows as new.
+`pnpm e2e:compare` builds the plugin from the merge base with `origin/main` (`--base <ref>` picks another ref) and from your working tree, then runs the specs against both builds. It writes `build/e2e-compare/report/index.html`, which lists only the captures that changed, with the state differences and before, after, and pixel-diff screenshots. It takes a couple of minutes and is useful for UI changes. Captures are the `capture("name", { selector, state })` calls in the specs, and they do nothing unless `E2E_CAPTURE_DIR` is set. Specs and the vault come from your branch for both builds, so a spec that fails on the base only means that capture shows as new.
 
-<br/>
-<br/>
-<br/>
+---
 
 ## Documentation
 
-The documentation consists of Markdown files in `docs/` which [MkDocs](https://www.mkdocs.org/) converts to static web pages using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/getting-started/). Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.
+The documentation is written in Markdown under `docs/` and built with [MkDocs](https://www.mkdocs.org/) and [MkDocs Material](https://squidfunk.github.io/mkdocs-material/getting-started/). Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.
 
-The docs are served at [https://stephenmwangi.com/obsidian-spaced-repetition/](https://stephenmwangi.com/obsidian-spaced-repetition/) and automatically deployed when changes to `docs/` merge into `main`.
-
-For larger edits, preview the site locally before opening a pull request.
+Changes to `docs/` or `mkdocs.yml` are checked with `mkdocs build --strict` on pull requests and deployed automatically to [https://stephenmwangi.com/obsidian-spaced-repetition/](https://stephenmwangi.com/obsidian-spaced-repetition/) when merged into `main`.
 
 ### Viewing Docs Locally
 
-#### Initial Setup
+Initial setup:
 
 1. Create a virtual environment: `python3 -m venv .venv`
 2. Activate it: `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows)
-3. Install the required dependencies: `pip install -r requirements.txt`
+3. Install dependencies: `pip install -r requirements.txt`
 
-#### Viewing and Validating
+Preview and validate:
 
-1. Activate the virtual environment: `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows)
-2. Serve the docs locally: `mkdocs serve`
-3. Open [http://127.0.0.1:8000/obsidian-spaced-repetition/](http://127.0.0.1:8000/obsidian-spaced-repetition/) to preview live changes.
-4. Run `mkdocs build --strict` to catch broken links or formatting issues before opening a PR.
+1. Activate the virtual environment.
+2. Run `mkdocs serve` and open [http://127.0.0.1:8000/obsidian-spaced-repetition/](http://127.0.0.1:8000/obsidian-spaced-repetition/).
+3. Run `mkdocs build --strict` before opening a PR to catch broken links or anchors.
 
-<br/>
-<br/>
-<br/>
+### Regenerating Documentation Screenshots
+
+Screenshots in `docs/assets/desktop/` and `docs/assets/mobile/` are generated automatically in both light and dark Obsidian themes using the E2E harness:
+
+```bash
+pnpm docs:screenshots
+```
+
+The capture specs are in `tests/e2e/screenshots/` and run against `tests/e2e/vaults/study` so dates and card states stay deterministic.
+
+---
 
 ## Maintenance
 
-### Tips for maintainers
+### Tips for Maintainers
 
-#### Use different branches for different releases
+- **Update docs before minor and major releases:** keep the documentation site and `README.md` aligned with shipped behavior before tagging a release.
+- **Triage issues and keep the roadmap current:** use labels and the [roadmap](https://github.com/users/st3v3nmw/projects/6) so contributors and users can see what is planned next.
 
-Being a maintainer will be far less stressful if you use 3 different branches for preparing a new release. Huge changes should merge into `next-major-version` branch, while small changes can be merged into `next-minor-version` branch. Bugs fixes & patches should be merged into `next-patch-version` branch.
+### Releasing a New Version
 
-Then once you want to release a new version you can create a PR from one of these branches into `main` branch. Then follow the steps in releasing a new version section.
+Replace `1.16.0` with the version you are releasing:
 
-That way you can easily and without rushing release a small patch/fix, while you are still preparing the next big version.
+1. Create a release branch: `git switch -c release-v1.16.0`
+2. Bump the version in `manifest.json` and `package.json` following [Semantic Versioning](https://semver.org/spec/v2.0.0.html). If the release requires a newer Obsidian API, update `minAppVersion` in `manifest.json` and add the entry to `versions.json`.
+3. Run `pnpm changelog` to update `docs/changelog.md`.
+4. Commit and push the branch, then open and merge the PR into `main`:
 
-#### Only do minor/major releases once you updated the documentation
+```bash
+git add .
+git commit -m "chore: release 1.16.0"
+git push --set-upstream origin release-v1.16.0
+```
 
-Please only do minor/major releases once you updated the documentation. It is very easy to disregard the documentation as developer, but it really important for any user to be able to understand how to use the plugin.
+5. Switch back to `main` and pull: `git switch main && git pull`
+6. Tag and push the release:
 
-This is especially important for users who are not familiar with the plugin, or who are just starting to use it.
+```bash
+git tag -a 1.16.0 -m "1.16.0"
+git push --tags
+```
 
-So always make sure to update the documentation page and the usage section in the readme before doing a release.
-
-#### Mark issues & PRs where you think they should be implemented
-
-Quite often, you will find that it will get a bit messy with so many open/active issues & PRs.
-So in order to track which ones are important/relevant I would recommend to mark them with the `coming soon` lable, so that you can easily filter for those in the search bar.
-
-#### Keep the roadmap up to date
-
-The roadmap is a great way to keep track of what the status of any feature is. This is also quite nice for the users to see what's coming next.
-
-### Releasing a new version
-
-**The example is using `v1.9.2`, so insert your version instead:**
-
-1. Create a new branch: `git switch -c release-v1.9.2`
-2. Bump the plugin version in `manifest.json` and `package.json` (following [Semantic Versioning](https://semver.org/spec/v2.0.0.html)).
-    - Semantic Versioning TL;DR, given a version number `MAJOR.MINOR.PATCH`, increment the:
-        - `MAJOR` version when you make incompatible API changes
-        - `MINOR` version when you add functionality in a backwards compatible manner
-        - `PATCH` version when you make backwards compatible bug fixes
-    - If the new version uses new Obsidian APIs, update `minAppVersion` and `versions.json` to reflect this.
-3. Run `pnpm changelog` to update the CHANGELOG.
-4. Commit and push the changes:
-
-    ```bash
-    git add .
-    git commit -m "chore: bump version to v1.9.2"
-    git push --set-upstream origin release-v1.9.2
-    ```
-
-5. Open and merge the PR into `main`.
-6. Locally, switch back to `main` and pull the changes: `git switch main && git pull`
-7. Create a git tag with the version: `git tag -a 1.9.2 -m "1.9.2"`
-8. Push the tag: `git push --tags`. <br> You're all set! [This GitHub action](https://github.com/st3v3nmw/obsidian-spaced-repetition/blob/main/.github/workflows/release.yml) should pick it up, create a release, publish it, and update the live documentation.
+The [release workflow](https://github.com/st3v3nmw/obsidian-spaced-repetition/blob/main/.github/workflows/release.yml) runs type-checking, build, and tests, then publishes the GitHub release artifacts.
