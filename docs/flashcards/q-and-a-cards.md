@@ -77,7 +77,7 @@ To include blank lines inside a multi-line card, see [Cards with Blank Lines](ca
 
 ## Multiple Choice Questions
 
-Combine a multi-line card (`?`) with a Markdown task list on the front side to create an interactive multiple choice card. Mark the correct option (or options) with `[x]` and incorrect options with `[ ]`:
+Combine a multi-line card (`?`) with a Markdown task list on the front side to create an interactive multiple-choice card. Mark the correct option (or options) with `[x]` and incorrect options with `[ ]`:
 
 ```markdown
 What is the capital of France?
@@ -93,4 +93,4 @@ During review, the checkboxes are hidden and each item renders as a clickable op
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-light.png#only-light)
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-dark.png#only-dark)
 
-Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple choice options.
+Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple-choice options.

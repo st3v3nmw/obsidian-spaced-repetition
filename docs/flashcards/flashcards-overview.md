@@ -14,7 +14,7 @@ Two types of flashcards are supported:
 
 !!! note "Question & Answer"
 
-    [Question & Answer](q-and-a-cards.md) cards split a prompt and an answer with a separator (`::`, `:::`, `?`, or `??`). Multi-line cards also support interactive multiple choice checklists.
+    [Question & Answer](q-and-a-cards.md) cards split a prompt and an answer with a separator (`::`, `:::`, `?`, or `??`). Multi-line cards also support interactive multiple-choice checklists.
 
     <hr class="thin">
     ![Question and answer flashcard example](../assets/desktop/flashcard-qa-light.png#only-light)

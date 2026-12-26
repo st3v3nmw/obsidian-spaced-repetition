@@ -4,7 +4,7 @@
 
 Fight the forgetting curve by reviewing flashcards and whole notes directly inside Obsidian.
 
-Flashcards are written directly in your Markdown notes. The plugin supports question and answer cards, multiple choice cards, cloze deletions (including inside LaTeX math), and both the SM-2-OSR and FSRS scheduling algorithms. Whole-note review uses SM-2-OSR and links in your vault to schedule notes for ongoing study or incremental writing.
+Flashcards are written directly in your Markdown notes. The plugin supports question and answer cards, multiple-choice cards, cloze deletions (including inside LaTeX math), and both the SM-2-OSR and FSRS scheduling algorithms. Whole-note review uses SM-2-OSR and links in your vault to schedule notes for ongoing study or incremental writing.
 
 <div class="grid" markdown>
 

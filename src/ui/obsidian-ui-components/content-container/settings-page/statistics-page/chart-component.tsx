@@ -14,6 +14,10 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
     private summaryEl: HTMLDivElement;
     private chart: Chart;
 
+    private type: keyof ChartTypeRegistry;
+    private isDestroyed = false;
+    private themeObserver: MutationObserver | null = null;
+
     constructor(
         parentContainerEl: HTMLElement,
         canvasId: string,
@@ -29,6 +33,7 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
         yAxisTitle = "",
     ) {
         super(parentContainerEl);
+        this.type = type;
         this.containerEl.addClass("sr-chart-container");
         this.canvasContainerEl = this.containerEl.createDiv();
         this.canvasContainerEl.addClass("sr-chart-canvas-container");
@@ -37,8 +42,9 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
         this.summaryEl = this.containerEl.createDiv();
         this.summaryEl.id = summaryId;
 
-        const style = getComputedStyle(activeDocument.body);
-        const textColor = style.getPropertyValue("--text-normal");
+        const { textColor, mutedColor, gridColor, backgroundPrimary } = this.readThemeColors();
+
+        Chart.defaults.color = textColor;
 
         let scales = {};
         let backgroundColor = ["#2196f3"];
@@ -51,12 +57,24 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
                         text: xAxisTitle,
                         color: textColor,
                     },
+                    ticks: {
+                        color: mutedColor,
+                    },
+                    grid: {
+                        color: gridColor,
+                    },
                 },
                 y: {
                     title: {
                         display: yAxisTitle !== "",
                         text: yAxisTitle,
                         color: textColor,
+                    },
+                    ticks: {
+                        color: mutedColor,
+                    },
+                    grid: {
+                        color: gridColor,
                     },
                 },
             };
@@ -66,7 +84,7 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
 
         const shouldFilter = canvasId === "forecastChart" || canvasId === "intervalsChart";
 
-        const statsChart = new Chart(activeDocument.getElementById(canvasId) as HTMLCanvasElement, {
+        const statsChart = new Chart(this.canvasEl, {
             type,
             data: {
                 labels: shouldFilter ? labels.slice(0, 31) : labels,
@@ -74,6 +92,7 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
                     {
                         label: seriesTitle,
                         backgroundColor,
+                        borderColor: type === "pie" ? backgroundPrimary : undefined,
                         data: shouldFilter ? data.slice(0, 31) : data,
                         borderRadius: 4,
                     },
@@ -113,10 +132,10 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
         });
 
         if (shouldFilter) {
-            const chartPeriodEl = activeDocument.getElementById(
+            const chartPeriodEl = this.canvasEl.ownerDocument.getElementById(
                 "sr-chart-period",
-            ) as HTMLSelectElement;
-            chartPeriodEl.addEventListener("change", () => {
+            ) as HTMLSelectElement | null;
+            chartPeriodEl?.addEventListener("change", () => {
                 let filteredLabels, filteredData;
                 const chartPeriod = chartPeriodEl.value;
                 if (chartPeriod === "month") {
@@ -144,20 +163,88 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
             });
         }
 
-        const canvasSummary: HTMLElement | null = activeDocument.getElementById(
-            `${canvasId}Summary`,
-        );
+        this.summaryEl.setText(summary);
+        this.summaryEl.setCssProps({
+            "text-align": canvasId === "cardTypesChart" ? "right" : "center",
+        });
+        this.chart = statsChart;
 
-        if (canvasSummary) {
-            canvasSummary.setText(summary);
-            canvasSummary.setCssProps({
-                "text-align": canvasId === "cardTypesChart" ? "right" : "center",
+        const doc = this.canvasEl.ownerDocument;
+        const win = doc.defaultView ?? activeWindow;
+        const scheduleThemeUpdate = () => {
+            win.requestAnimationFrame(() => {
+                if (!this.isDestroyed) {
+                    this.updateThemeColors();
+                }
+            });
+        };
+
+        scheduleThemeUpdate();
+        if (doc.body && typeof MutationObserver !== "undefined") {
+            this.themeObserver = new MutationObserver(scheduleThemeUpdate);
+            this.themeObserver.observe(doc.body, {
+                attributes: true,
+                attributeFilter: ["class"],
             });
         }
-        this.chart = statsChart;
+    }
+
+    private readThemeColors(): {
+        textColor: string;
+        mutedColor: string;
+        gridColor: string;
+        backgroundPrimary: string;
+    } {
+        const doc = this.canvasEl.ownerDocument;
+        const win = doc.defaultView ?? activeWindow;
+        const containerStyle = win.getComputedStyle(this.containerEl);
+        const canvasContainerStyle = win.getComputedStyle(this.canvasContainerEl);
+        const textColor = containerStyle.color;
+        const mutedColor = canvasContainerStyle.color || textColor;
+        const gridColor = containerStyle.borderTopColor;
+        const backgroundPrimary = containerStyle.outlineColor;
+        return { textColor, mutedColor, gridColor, backgroundPrimary };
+    }
+
+    public updateThemeColors(): void {
+        if (this.isDestroyed || !this.chart) return;
+
+        const { textColor, mutedColor, gridColor, backgroundPrimary } = this.readThemeColors();
+        Chart.defaults.color = textColor;
+
+        if (this.chart.options.plugins?.title) {
+            this.chart.options.plugins.title.color = textColor;
+        }
+        if (this.chart.options.plugins?.subtitle) {
+            this.chart.options.plugins.subtitle.color = textColor;
+        }
+
+        if (this.type !== "pie" && this.chart.options.scales) {
+            const xScale = this.chart.options.scales.x;
+            const yScale = this.chart.options.scales.y;
+            if (xScale) {
+                if ("title" in xScale && xScale.title) xScale.title.color = textColor;
+                if (xScale.ticks) xScale.ticks.color = mutedColor;
+                if (xScale.grid) xScale.grid.color = gridColor;
+            }
+            if (yScale) {
+                if ("title" in yScale && yScale.title) yScale.title.color = textColor;
+                if (yScale.ticks) yScale.ticks.color = mutedColor;
+                if (yScale.grid) yScale.grid.color = gridColor;
+            }
+        } else if (this.type === "pie" && this.chart.data.datasets[0]) {
+            this.chart.data.datasets[0].borderColor = backgroundPrimary;
+        }
+
+        this.chart.update("none");
     }
 
     public destroy(): void {
+        this.isDestroyed = true;
+        if (this.themeObserver) {
+            this.themeObserver.disconnect();
+            this.themeObserver = null;
+        }
         if (this.chart) this.chart.destroy();
         this.containerEl.empty();
     }

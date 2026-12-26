@@ -14,7 +14,7 @@ To exclude specific notes or folders from note review, configure **Tags to ignor
 
 ---
 
-## Note Review Queue
+## Notes Review Queue { #note-review-queue }
 
 ![Notes Review Queue sidebar](assets/desktop/note-review-queue-light.png#only-light){ width="300" }
 ![Notes Review Queue sidebar](assets/desktop/note-review-queue-dark.png#only-dark){ width="300" }

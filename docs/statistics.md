@@ -32,5 +32,5 @@ Use the **Period** dropdown at the top of the Statistics page to change the time
 
 At the bottom of the Statistics page, the **Notes** table lists every scheduled review note alongside its current ease. You can search by note path, sort columns, and page through results.
 
-![Statistics Card Types chart and Notes ease table](assets/desktop/statistics-notes-light.png#only-light)
-![Statistics Card Types chart and Notes ease table](assets/desktop/statistics-notes-dark.png#only-dark)
+![Notes ease table](assets/desktop/statistics-notes-light.png#only-light)
+![Notes ease table](assets/desktop/statistics-notes-dark.png#only-dark)

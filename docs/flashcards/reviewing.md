@@ -172,7 +172,7 @@ Cram Mode shows every non-suspended card in the chosen deck or note without chan
 ![Cram Mode card back](../assets/desktop/flashcard-cram-light.png#only-light)
 ![Cram Mode card back](../assets/desktop/flashcard-cram-dark.png#only-dark)
 
-You can start cramming in three ways:
+You can start cramming from the deck list or inside a single note:
 
 | Scope | How to Start |
 | --- | --- |

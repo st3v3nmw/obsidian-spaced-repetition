@@ -248,16 +248,17 @@ export class MainPage extends SettingsPage {
             .addSetting((setting: Setting) => {
                 setting
                     .setName(t("DEBUG_LOG"))
-                    .addTextArea((text) =>
-                        text.setValue(DebugLoggerInstance.getInstance().getLog("info")),
-                    )
+                    .addTextArea((text) => {
+                        text.setValue(DebugLoggerInstance.getInstance().getAllLogs());
+                        text.inputEl.readOnly = true;
+                    })
                     .addExtraButton((button) => {
                         button
                             .setIcon("copy")
                             .setTooltip(t("COPY"))
                             .onClick(async () => {
                                 await navigator.clipboard.writeText(
-                                    DebugLoggerInstance.getInstance().getLog("info"),
+                                    DebugLoggerInstance.getInstance().getAllLogs(),
                                 );
                             });
                     });

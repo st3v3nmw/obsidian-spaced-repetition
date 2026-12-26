@@ -82,7 +82,6 @@ body:not(.is-mobile)
 body:not(.is-mobile)
     .sr-card-container:not(.sr-custom-hotkeys)
     .sr-response-button.sr-show-answer-button,
-body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-again-button,
 body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-hard-button,
 body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-good-button,
 body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-easy-button {
@@ -111,12 +110,6 @@ body:not(.is-mobile)
     .sr-card-container:not(.sr-custom-hotkeys)
     .sr-response-button.sr-show-answer-button::after {
     content: "Space";
-}
-
-body:not(.is-mobile)
-    .sr-card-container:not(.sr-custom-hotkeys)
-    .sr-response-button.sr-again-button::after {
-    content: "0";
 }
 
 body:not(.is-mobile)

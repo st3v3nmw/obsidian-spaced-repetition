@@ -34,7 +34,7 @@ coverage
 tests/unit/vaults/*/.obsidian
 junit.xml
 
-# mkdocs
+# properdocs
 site/
 venv/
 .venv/
