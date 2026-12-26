@@ -11,7 +11,7 @@
         "test": "pnpm jest --reporters=jest-junit",
         "test:e2e": "node esbuild.config.mjs production && node tests/e2e/stage-plugin.mjs && wdio run ./wdio.conf.mts",
         "e2e:compare": "node tests/e2e/compare/run.mts",
-        "e2e:coverage": "node tests/e2e/coverage-map.mts",
+        "e2e:coverage": "node tests/e2e/coverage-report.mts",
         "validate": "concurrently --kill-others-on-fail -g -p \"[{name}]\" -n \"format,lint,test\" \"pnpm:format\" \"pnpm:lint\" \"pnpm:test\"",
         "precommit-msg": "echo 'Pre-commit checks...'",
         "changelog": "pnpm auto-changelog --template=compact --package --output docs/changelog.md && pnpm prettier --write docs/changelog.md"

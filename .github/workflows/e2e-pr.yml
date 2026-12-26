@@ -3,6 +3,7 @@ name: End-to-end tests (pull request)
 on:
     pull_request:
         branches-ignore: [gh-pages]
+        types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
     contents: read
@@ -13,6 +14,7 @@ concurrency:
 
 jobs:
     e2e:
+        if: github.event.pull_request.draft == false
         runs-on: ubuntu-latest
         timeout-minutes: 60
 
@@ -34,7 +36,27 @@ jobs:
               id: select
               env:
                   BASE_REF: ${{ github.base_ref }}
-              run: node tests/e2e/targets.mts --base "origin/$BASE_REF" >> "$GITHUB_OUTPUT"
+              run: |
+                  # Nothing here reaches the plugin or the specs.
+                  none='^(docs/|tests/unit/|\.github/ISSUE_TEMPLATE/|\.github/dependabot\.yml|\.github/workflows/(docs|e2e|e2e-cleanup|e2e-report|pr|release|test)\.yml|styles\.css|versions\.json|mkdocs\.yml|requirements\.txt|jest\.config\.js|eslint\.config\.mjs|\.prettier|\.gitignore|LICENSE|codecov\.yml)'
+                  # Dependencies and build settings only need the smoke specs.
+                  smoke='^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|manifest\.json|esbuild\.config\.mjs|tsconfig\.json)$'
+                  specs='^tests/e2e/specs/.+\.e2e\.ts$'
+
+                  changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
+                  relevant=$(grep -Ev -e "$none" -e '\.md$' <<< "$changed" || true)
+                  rest=$(grep -Ev -e "$smoke" -e "$specs" <<< "$relevant" || true)
+                  total=$(ls tests/e2e/specs/*.e2e.ts | wc -l | tr -d " ")
+
+                  if [ -z "$relevant" ]; then
+                      run=false smoke= spec= summary="no specs"
+                  elif [ -n "$rest" ]; then
+                      run=true smoke= spec= summary="all $total specs"
+                  else
+                      edited=$(grep -E "$specs" <<< "$relevant" | paste -sd, - || true)
+                      run=true smoke=1 spec="$edited" summary="the smoke specs${edited:+ and the changed ones}"
+                  fi
+                  printf 'run=%s\nsmoke=%s\nspec=%s\nsummary=%s\n' "$run" "$smoke" "$spec" "$summary" >> "$GITHUB_OUTPUT"
 
             - name: Install dependencies
               if: steps.select.outputs.run == 'true'
@@ -44,6 +66,7 @@ jobs:
               if: steps.select.outputs.run == 'true'
               env:
                   BASE_REF: ${{ github.base_ref }}
+                  E2E_SMOKE: ${{ steps.select.outputs.smoke }}
                   E2E_SPEC: ${{ steps.select.outputs.spec }}
                   E2E_SELECTION: ${{ steps.select.outputs.summary }}
               run: xvfb-run --auto-servernum pnpm e2e:compare --base "origin/$BASE_REF"

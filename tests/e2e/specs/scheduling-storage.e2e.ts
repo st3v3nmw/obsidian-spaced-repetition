@@ -1,4 +1,5 @@
 // @e2e vault=empty
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
