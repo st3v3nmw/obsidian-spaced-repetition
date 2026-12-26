@@ -1,7 +1,4 @@
-
-<!doctype html>
-<html lang="en" class="no-js">
-  <head>
+<!DOCTYPE html><html lang="en" class="no-js"><head>
     
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +12,7 @@
         <link rel="canonical" href="https://stephenmwangi.com/obsidian-spaced-repetition/user-options/">
       
       
-        <link rel="prev" href="../notes/">
+        <link rel="prev" href="../statistics/">
       
       
         <link rel="next" href="../plugin-commands/">
@@ -29,7 +26,7 @@
     
     
       
-        <title>User Options - Obsidian Spaced Repetition</title>
+        <title>Settings - Obsidian Spaced Repetition</title>
       
     
     
@@ -49,8 +46,8 @@
       
         
         
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
@@ -63,7 +60,17 @@
 
     
     
-  </head>
+  <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
   
   
     
@@ -82,7 +89,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#user-options" class="md-skip">
+        <a href="#settings" class="md-skip">
           Skip to content
         </a>
       
@@ -103,7 +110,7 @@
     </a>
     <label class="md-header__button md-icon" for="__drawer">
       
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
     </label>
     <div class="md-header__title" data-md-component="header-title">
       <div class="md-header__ellipsis">
@@ -115,7 +122,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              User Options
+              Settings
             
           </span>
         </div>
@@ -128,20 +135,20 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
     
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
       </label>
     
   
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="blue" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
     
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
       </label>
     
   
@@ -157,30 +164,30 @@
       
         <label class="md-header__button md-icon" for="__search">
           
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
         </label>
         <div class="md-search" data-md-component="search" role="dialog">
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
       <label class="md-search__icon md-icon" for="__search">
         
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
         
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
       </label>
       <nav class="md-search__options" aria-label="Search">
         
         <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
           
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
         </button>
       </nav>
       
     </form>
     <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
         <div class="md-search-result" data-md-component="search-result">
           <div class="md-search-result__meta">
             Initializing search
@@ -198,7 +205,7 @@
         <a href="https://github.com/st3v3nmw/obsidian-spaced-repetition/" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
   </div>
   <div class="md-source__repository">
     st3v3nmw/obsidian-spaced-repetition
@@ -232,7 +239,7 @@
           
   
   
-  Home
+  Getting Started
 
         </a>
       </li>
@@ -283,6 +290,26 @@
   
   
   
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../algorithms/" class="md-tabs__link">
+          
+  
+  
+  Scheduling &amp; Storage
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
     
   
   
@@ -293,7 +320,7 @@
           
   
   
-  User Options & Commands
+  Reference
 
         </a>
       </li>
@@ -309,11 +336,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../algorithms/" class="md-tabs__link">
+        <a href="../contributing/" class="md-tabs__link">
           
   
   
-  Algorithms & Data Storage
+  Project
 
         </a>
       </li>
@@ -332,7 +359,7 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -355,7 +382,7 @@
       <a href="https://github.com/st3v3nmw/obsidian-spaced-repetition/" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
   </div>
   <div class="md-source__repository">
     st3v3nmw/obsidian-spaced-repetition
@@ -363,7 +390,7 @@
 </a>
     </div>
   
-  <ul class="md-nav__list" data-md-scrollfix>
+  <ul class="md-nav__list" data-md-scrollfix="">
     
       
       
@@ -387,7 +414,7 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1">
         
           
           <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
@@ -397,7 +424,7 @@
   <span class="md-ellipsis">
     
   
-    Home
+    Getting Started
   
 
     
@@ -413,11 +440,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Home
+    Getting Started
   
 
           </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+          <ul class="md-nav__list" data-md-scrollfix="">
             
               
                 
@@ -433,7 +460,7 @@
   <span class="md-ellipsis">
     
   
-    Introduction
+    Overview
   
 
     
@@ -453,33 +480,15 @@
   
   
   
-    
-    
-    
-    
-      
-      
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
         
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_1_2" id="__nav_1_2_label" tabindex="0">
-            
   
   
   <span class="md-ellipsis">
     
   
-    Guides
+    Quickstart
   
 
     
@@ -487,19 +496,11 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Guides
+      </a>
+    </li>
   
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+              
             
               
                 
@@ -535,10 +536,9 @@
     </li>
   
 
-              
-            
-              
-                
+    
+      
+      
   
   
   
@@ -559,17 +559,17 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_3" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2">
         
           
-          <label class="md-nav__link" for="__nav_1_3" id="__nav_1_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    Contributing
+    Flashcards
   
 
     
@@ -580,16 +580,879 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Contributing
+    Flashcards
   
 
           </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flashcards/flashcards-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flashcards/q-and-a-cards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Question &amp; Answer Cards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flashcards/cloze-cards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloze Cards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flashcards/cards-with-blank-lines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cards with Blank Lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flashcards/decks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decks &amp; Filtering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flashcards/reviewing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviewing &amp; Cramming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduling &amp; Storage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scheduling &amp; Storage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../algorithms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repetition Algorithms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reminders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Review Reminders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statistics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#main" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Main
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Main">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#language-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Language &amp; Logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flashcards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcards
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flashcards">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tags-folders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags &amp; Folders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flashcard-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcard Review
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flashcard-separators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcard Separators
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#note-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#note-tags-folders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags &amp; Folders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notes-review-queue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes Review Queue
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scheduling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#review-reminders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Reminders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ui-preferences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#integration-into-obsidian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration into Obsidian
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#status-bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status Bar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ui-flashcards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcards
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flashcards-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcards &amp; Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#storage-of-scheduling-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage of Scheduling Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-scheduling-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete Scheduling Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reset-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reset Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugin-commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands &amp; Shortcuts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
             
               
                 
@@ -681,665 +1544,6 @@
     </li>
   
 
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Flashcards
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Flashcards
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/flashcards-overview/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Flashcards Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/q-and-a-cards/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Question & Answer Cards
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/cloze-cards/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Cloze Cards
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/cards-with-blank-lines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Cards with Blank Lines
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/decks/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Organizing into Decks
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/reviewing/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reviewing & Cramming
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../flashcards/statistics/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Statistics
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../notes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Notes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-    
-    
-      
-        
-        
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User Options & Commands
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    User Options & Commands
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User Options
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    User Options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#flashcard-settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Flashcard Settings
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Flashcard Settings">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#tags-folders" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tags &amp; Folders
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#flashcard-review" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Flashcard Review
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#flashcard-separators" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Flashcard Separators
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storage-of-scheduling-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Storage of Scheduling Data
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#note-settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Note Settings
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#ui-preferences" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        UI Preferences
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../plugin-commands/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Commands
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Algorithms & Data Storage
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Algorithms & Data Storage
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../algorithms/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Repetition Algorithms
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../data-storage/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Storage
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
     
   </ul>
 </nav>
@@ -1349,7 +1553,7 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -1365,18 +1569,46 @@
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#flashcard-settings" class="md-nav__link">
+  <a href="#main" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Flashcard Settings
+        Main
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Flashcard Settings">
+    <nav class="md-nav" aria-label="Main">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#language-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Language &amp; Logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flashcards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcards
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flashcards">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1412,11 +1644,39 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#storage-of-scheduling-data" class="md-nav__link">
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#note-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Storage of Scheduling Data
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#note-tags-folders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags &amp; Folders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notes-review-queue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes Review Queue
       
     </span>
   </a>
@@ -1429,13 +1689,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#note-settings" class="md-nav__link">
+  <a href="#scheduling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Note Settings
+        Scheduling
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scheduling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#review-reminders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Reminders
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1443,10 +1731,110 @@
   <a href="#ui-preferences" class="md-nav__link">
     <span class="md-ellipsis">
       
-        UI Preferences
+        User Interface
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="User Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#integration-into-obsidian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration into Obsidian
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#status-bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status Bar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ui-flashcards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcards
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flashcards-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flashcards &amp; Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#storage-of-scheduling-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage of Scheduling Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-scheduling-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete Scheduling Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reset-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reset Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1476,22 +1864,566 @@
   
 
 
-<h1 id="user-options">User Options<a class="headerlink" href="#user-options" title="Permanent link">&para;</a></h1>
-<h2 id="flashcard-settings">Flashcard Settings<a class="headerlink" href="#flashcard-settings" title="Permanent link">&para;</a></h2>
-<h3 id="tags-folders">Tags &amp; Folders<a class="headerlink" href="#tags-folders" title="Permanent link">&para;</a></h3>
-<p><img alt="flashcard-settings-tag-folders" src="../assets/flashcard-settings-tag-folders.jpg" /></p>
-<h3 id="flashcard-review">Flashcard Review<a class="headerlink" href="#flashcard-review" title="Permanent link">&para;</a></h3>
-<p><img alt="flashcard-settings-review" src="../assets/flashcard-settings-review.jpg" /></p>
-<h3 id="flashcard-separators">Flashcard Separators<a class="headerlink" href="#flashcard-separators" title="Permanent link">&para;</a></h3>
-<p><img alt="flashcard-settings-separators" src="../assets/flashcard-settings-separators.jpg" /></p>
-<h3 id="storage-of-scheduling-data">Storage of Scheduling Data<a class="headerlink" href="#storage-of-scheduling-data" title="Permanent link">&para;</a></h3>
-<p><img alt="flashcard-settings-scheduling-data" src="../assets/flashcard-settings-scheduling-data.jpg" /></p>
-<hr />
-<h2 id="note-settings">Note Settings<a class="headerlink" href="#note-settings" title="Permanent link">&para;</a></h2>
-<p><img alt="settings-notes" src="../assets/settings-notes.jpg" /></p>
-<hr />
-<h2 id="ui-preferences">UI Preferences<a class="headerlink" href="#ui-preferences" title="Permanent link">&para;</a></h2>
-<p><img alt="settings-ui-preferences" src="../assets/settings-ui-preferences.jpg" /></p>
+<h1 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">¶</a></h1>
+<p>Open <strong>Settings &gt; Spaced Repetition</strong> in Obsidian to configure the plugin. Settings are organized across six pages: <strong>Main</strong>, <strong>Flashcards</strong>, <strong>Notes</strong>, <strong>Scheduling</strong>, <strong>User Interface</strong>, and <strong>Data</strong>.</p>
+<hr>
+<h2 id="main">Main<a class="headerlink" href="#main" title="Permanent link">¶</a></h2>
+<p>The landing page links to each settings subpage, <a href="../statistics/">Statistics</a>, documentation, and community links, plus language and logging controls.</p>
+<h3 id="language-logging">Language &amp; Logging<a class="headerlink" href="#language-logging" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Language Settings</strong></td>
+<td><code>- Obsidian's Default -</code></td>
+<td>Override the plugin interface language independently of Obsidian's language. Restart Obsidian for changes to take full effect.</td>
+</tr>
+<tr>
+<td><strong>Show the scheduler's debugging information on the developer console</strong></td>
+<td>Off</td>
+<td>Logs scheduling calculations to Obsidian's developer console.</td>
+</tr>
+<tr>
+<td><strong>Show the parser's debugging information on the developer console</strong></td>
+<td>Off</td>
+<td>Logs flashcard parsing details to Obsidian's developer console.</td>
+</tr>
+<tr>
+<td><strong>Debug Log</strong></td>
+<td>Read-only</td>
+<td>Displays recent log output with a <strong>Copy</strong> button for bug reports.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="flashcards">Flashcards<a class="headerlink" href="#flashcards" title="Permanent link">¶</a></h2>
+<h3 id="tags-folders">Tags &amp; Folders<a class="headerlink" href="#tags-folders" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flashcard tags</strong></td>
+<td><code>#flashcards</code></td>
+<td>Space- or newline-separated root tags used to find flashcard notes and build tag-based decks (for example, <code>#flashcards #anki</code>).</td>
+</tr>
+<tr>
+<td><strong>Convert folders to decks and subdecks</strong></td>
+<td>Off</td>
+<td>Uses your vault's folder hierarchy for decks instead of tags. Replaces tag-based decks completely and skips notes at the vault root. See <a href="../flashcards/decks/#using-folder-structure">Using Folder Structure</a>.</td>
+</tr>
+<tr>
+<td><strong>Bury sibling cards until the next day</strong></td>
+<td>Off</td>
+<td>Hides remaining sibling cards from the same flashcard block until the next day after you review one, and buries all flashcards in a note when you review that whole note.</td>
+</tr>
+<tr>
+<td><strong>Tags to ignore</strong></td>
+<td>Empty</td>
+<td>Space- or newline-separated tags. Notes containing any matching tag (or subtag) are excluded from flashcard review.</td>
+</tr>
+<tr>
+<td><strong>Folders to ignore</strong></td>
+<td><code>**/*.excalidraw.md</code></td>
+<td>Folder paths or glob patterns (one per line) excluded from flashcard scanning (for example, <code>Templates/Scripts</code> or <code>**/*.excalidraw.md</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flashcard-review">Flashcard Review<a class="headerlink" href="#flashcard-review" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Order cards in a deck are displayed during review</strong></td>
+<td><code>Randomly within a deck (All due cards first)</code></td>
+<td>Controls card order during a review session. Options: sequential (new first or due first), random within a deck (new first or due first), random card from random deck, or random card from random deck (all due cards first).</td>
+</tr>
+<tr>
+<td><strong>Order decks are displayed during review</strong></td>
+<td><code>Sequentially (once all cards in previous deck reviewed)</code></td>
+<td>Controls the order decks are reviewed when studying a parent deck or <strong>All Decks</strong> (sequentially or randomly). Disabled when card order is set to a random-deck-and-card mode.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flashcard-separators">Flashcard Separators<a class="headerlink" href="#flashcard-separators" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Convert <code>==highlights==</code> to clozes</strong></td>
+<td>On</td>
+<td>Adds or removes <code>==[123;;]answer[;;hint]==</code> in <strong>Cloze Patterns</strong>.</td>
+</tr>
+<tr>
+<td><strong>Convert <code>**bolded text**</code> to clozes</strong></td>
+<td>Off</td>
+<td>Adds or removes <code>**[123;;]answer[;;hint]**</code> in <strong>Cloze Patterns</strong>.</td>
+</tr>
+<tr>
+<td><strong>Convert <code>{{curly brackets}}</code> to clozes</strong></td>
+<td>Off</td>
+<td>Adds or removes <code>{{[123;;]answer[;;hint]}}</code> in <strong>Cloze Patterns</strong>.</td>
+</tr>
+<tr>
+<td><strong>Cloze Patterns</strong></td>
+<td><code>==[123;;]answer[;;hint]==</code></td>
+<td>Newline-separated patterns defining custom cloze syntax. See <a href="../flashcards/cloze-cards/#custom-cloze-patterns">Custom Cloze Patterns</a>.</td>
+</tr>
+<tr>
+<td><strong>Separator for inline flashcards</strong></td>
+<td><code>::</code></td>
+<td>Separator for <a href="../flashcards/q-and-a-cards/#single-line-basic">Single-line Basic</a> cards. Changing separators requires updating existing cards manually.</td>
+</tr>
+<tr>
+<td><strong>Separator for inline reversed flashcards</strong></td>
+<td><code>:::</code></td>
+<td>Separator for <a href="../flashcards/q-and-a-cards/#single-line-bidirectional">Single-line Bidirectional</a> cards.</td>
+</tr>
+<tr>
+<td><strong>Separator for multiline flashcards</strong></td>
+<td><code>?</code></td>
+<td>Line separator for <a href="../flashcards/q-and-a-cards/#multi-line-basic">Multi-line Basic</a> cards.</td>
+</tr>
+<tr>
+<td><strong>Separator for multiline reversed flashcards</strong></td>
+<td><code>??</code></td>
+<td>Line separator for <a href="../flashcards/q-and-a-cards/#multi-line-bidirectional">Multi-line Bidirectional</a> cards.</td>
+</tr>
+<tr>
+<td><strong>Characters denoting the end of clozes and multiline flashcards</strong></td>
+<td>Empty (blank line)</td>
+<td>Custom line marker (such as <code>+++</code>) used to end multi-line and cloze cards so you can include blank lines inside cards. Protected behind an <strong>Unlock Setting</strong> button. See <a href="../flashcards/cards-with-blank-lines/">Cards with Blank Lines</a>.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="note-settings">Notes<a class="headerlink" href="#note-settings" title="Permanent link">¶</a></h2>
+<h3 id="note-tags-folders">Tags &amp; Folders<a class="headerlink" href="#note-tags-folders" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tags to review</strong></td>
+<td><code>#review</code></td>
+<td>Space- or newline-separated tags that add notes to the <a href="../notes/">Notes Review Queue</a>. Nested tags create separate review decks.</td>
+</tr>
+<tr>
+<td><strong>Tags to ignore</strong></td>
+<td>Empty</td>
+<td>Space- or newline-separated tags excluded from note review.</td>
+</tr>
+<tr>
+<td><strong>Folders to ignore</strong></td>
+<td><code>**/*.excalidraw.md</code></td>
+<td>Folder paths or glob patterns (one per line) excluded from note review.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="notes-review-queue">Notes Review Queue<a class="headerlink" href="#notes-review-queue" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Date format for note review queue</strong></td>
+<td><code>MMM DD YYYY</code></td>
+<td><a href="https://momentjs.com/docs/#/displaying/format/">Moment.js</a> format for date headings in the Notes Review Queue. Reopen the queue view to see changes.</td>
+</tr>
+<tr>
+<td><strong>Open next note automatically after a review</strong></td>
+<td>Off</td>
+<td>Opens the next due note in the same review deck right after you rate the current note.</td>
+</tr>
+<tr>
+<td><strong>Open a random note for review</strong></td>
+<td>Off</td>
+<td>Picks a random note from the queue instead of ordering notes by importance (PageRank).</td>
+</tr>
+<tr>
+<td><strong>Enable note review pane on startup</strong></td>
+<td>On</td>
+<td>Opens the Notes Review Queue sidebar automatically when Obsidian starts.</td>
+</tr>
+<tr>
+<td><strong>Maximum number of days to display on note review panel</strong></td>
+<td><code>365</code></td>
+<td>Limits how many days into the future the queue displays (minimum <code>1</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="scheduling">Scheduling<a class="headerlink" href="#scheduling" title="Permanent link">¶</a></h2>
+<h3 id="review-reminders">Review Reminders<a class="headerlink" href="#review-reminders" title="Permanent link">¶</a></h3>
+<p>See <a href="../reminders/">Review Reminders</a> for how reminders pause during active editing or open review sessions.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Review reminders</strong></td>
+<td>Off</td>
+<td>Periodically checks for new or due flashcards and notifies you when cards are ready.</td>
+</tr>
+<tr>
+<td><strong>Check immediately on startup</strong></td>
+<td>Off</td>
+<td>Runs one reminder check as soon as Obsidian finishes loading.</td>
+</tr>
+<tr>
+<td><strong>Reminder interval (minutes)</strong></td>
+<td><code>5</code></td>
+<td>How often to check for ready flashcards (<code>1</code> to <code>1440</code> minutes).</td>
+</tr>
+<tr>
+<td><strong>Reminder message</strong></td>
+<td>Empty</td>
+<td>Custom message shown in the reminder notice (defaults to the standard notice text when empty).</td>
+</tr>
+<tr>
+<td><strong>Automatically open review</strong></td>
+<td>On</td>
+<td>Opens the flashcard review session directly when a reminder fires.</td>
+</tr>
+<tr>
+<td><strong>Show notice when reminding</strong></td>
+<td>On</td>
+<td>Displays a temporary Obsidian notice when a reminder fires.</td>
+</tr>
+<tr>
+<td><strong>Play sound when reminding</strong></td>
+<td>On</td>
+<td>Plays a short alert sound when a reminder fires (desktop only).</td>
+</tr>
+<tr>
+<td><strong>Bounce dock icon when reminding</strong></td>
+<td>On</td>
+<td>Bounces Obsidian's dock icon when a reminder fires (desktop only).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="algorithm">Algorithm<a class="headerlink" href="#algorithm" title="Permanent link">¶</a></h3>
+<p>See <a href="../algorithms/">Repetition Algorithms</a> for formulas and switching details.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Algorithm</strong></td>
+<td><code>OSR's variant of SM-2</code></td>
+<td>Choose between <code>SM-2-OSR</code> and <code>FSRS</code> for flashcards and clozes. Whole-note review always uses SM-2-OSR.</td>
+</tr>
+<tr>
+<td><strong>FSRS desired retention</strong> <em>(FSRS only)</em></td>
+<td><code>0.9</code></td>
+<td>Target recall probability when a card comes due (must be greater than <code>0</code> and at most <code>1</code>).</td>
+</tr>
+<tr>
+<td><strong>Base ease</strong> <em>(SM-2-OSR only)</em></td>
+<td><code>250</code></td>
+<td>Starting ease for new cards and notes (minimum <code>130</code>).</td>
+</tr>
+<tr>
+<td><strong>Maximum link contribution</strong> <em>(SM-2-OSR only)</em></td>
+<td><code>100%</code></td>
+<td>Maximum weight (<code>0%</code> to <code>100%</code>) that linked notes' ease contributes to a new note's initial ease.</td>
+</tr>
+<tr>
+<td><strong>Interval change when you review a flashcard/note as hard</strong> <em>(SM-2-OSR only)</em></td>
+<td><code>50%</code></td>
+<td>Multiplier (<code>1%</code> to <code>99%</code>) applied to the interval when rating <strong>Hard</strong>.</td>
+</tr>
+<tr>
+<td><strong>Easy Bonus</strong> <em>(SM-2-OSR only)</em></td>
+<td><code>130%</code></td>
+<td>Extra interval multiplier (minimum <code>100%</code>) applied when rating <strong>Easy</strong>.</td>
+</tr>
+<tr>
+<td><strong>Enable load balancer</strong> <em>(SM-2-OSR only)</em></td>
+<td>On</td>
+<td>Shifts intervals longer than 7 days to a nearby day with fewer scheduled reviews.</td>
+</tr>
+<tr>
+<td><strong>Maximum interval in days</strong></td>
+<td><code>36525</code></td>
+<td>Upper cap on any scheduled interval (minimum <code>1</code> day, defaults to about 100 years).</td>
+</tr>
+<tr>
+<td><strong>Start of day</strong></td>
+<td><code>00:00:00</code></td>
+<td>Time of day (<code>HH:MM:SS</code>) when a new review day begins (for example, <code>04:00:00</code> for late-night studying).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="ui-preferences">User Interface<a class="headerlink" href="#ui-preferences" title="Permanent link">¶</a></h2>
+<h3 id="integration-into-obsidian">Integration into Obsidian<a class="headerlink" href="#integration-into-obsidian" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Open in new tab</strong></td>
+<td>Off (desktop and mobile separately)</td>
+<td>Opens flashcard review in a regular Obsidian tab instead of a modal window.</td>
+</tr>
+<tr>
+<td><strong>Use custom hotkeys</strong></td>
+<td>Off</td>
+<td>Registers dedicated card review commands in Obsidian's <strong>Settings &gt; Hotkeys</strong> and disables built-in card shortcuts. Desktop only, requires <strong>Open in new tab</strong> to be enabled.</td>
+</tr>
+<tr>
+<td><strong>Enable the review options in the file menu</strong></td>
+<td>On</td>
+<td>Adds <code>Review: Easy</code>, <code>Review: Good</code>, and <code>Review: Hard</code> to Obsidian's file menu for notes.</td>
+</tr>
+<tr>
+<td><strong>Enable file menu delete button</strong></td>
+<td>Off</td>
+<td>Adds scheduling-data deletion actions for the active note to Obsidian's file menu.</td>
+</tr>
+<tr>
+<td><strong>Show Delete button</strong></td>
+<td>Off</td>
+<td>Adds a <strong>Delete Card</strong> action to the card <code>⋮</code> menu during review.</td>
+</tr>
+<tr>
+<td><strong>Flashcard Height Percentage</strong></td>
+<td><code>60%</code> desktop / <code>100%</code> mobile</td>
+<td>Height of the flashcard modal (<code>10%</code> to <code>100%</code>, stored per platform). Resizing the desktop modal updates this automatically.</td>
+</tr>
+<tr>
+<td><strong>Flashcard Width Percentage</strong></td>
+<td><code>60%</code> desktop / <code>100%</code> mobile</td>
+<td>Width of the flashcard modal (<code>10%</code> to <code>100%</code>, stored per platform). Resizing the desktop modal updates this automatically.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="status-bar">Status Bar<a class="headerlink" href="#status-bar" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Show status bar</strong></td>
+<td>On</td>
+<td>Master toggle for all plugin items in Obsidian's status bar.</td>
+</tr>
+<tr>
+<td><strong>Show card status bar item</strong></td>
+<td>On</td>
+<td>Shows <code>&lt;N&gt; card(s) due</code> in the status bar (hidden automatically when <code>0</code>).</td>
+</tr>
+<tr>
+<td><strong>Show note status bar item</strong></td>
+<td>On</td>
+<td>Shows <code>&lt;N&gt; note(s) due</code> in the status bar (hidden automatically when <code>0</code>).</td>
+</tr>
+<tr>
+<td><strong>Show update available status bar item</strong></td>
+<td>On</td>
+<td>Checks GitHub for newer plugin releases and shows an update notice in the status bar. Turn off to disable all network requests.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ui-flashcards">Flashcards<a class="headerlink" href="#ui-flashcards" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Deck trees should be initially displayed as expanded</strong></td>
+<td>On</td>
+<td>Controls whether nested subdecks start expanded or collapsed in the deck list.</td>
+</tr>
+<tr>
+<td><strong>Show context in cards</strong></td>
+<td>On</td>
+<td>Displays the note title and heading path above each card during review.</td>
+</tr>
+<tr>
+<td><strong>Convert cloze patterns to input fields</strong></td>
+<td>Off</td>
+<td>Replaces text cloze deletions with text input boxes on the card front. See <a href="../flashcards/cloze-cards/#cloze-input-fields">Cloze Input Fields</a>.</td>
+</tr>
+<tr>
+<td><strong>Show next review time in the review buttons</strong></td>
+<td>On</td>
+<td>Displays each rating's predicted next interval on the review buttons.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flashcards-notes">Flashcards &amp; Notes<a class="headerlink" href="#flashcards-notes" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Easy Button Text</strong></td>
+<td><code>Easy</code></td>
+<td>Custom label for the Easy rating button and commands.</td>
+</tr>
+<tr>
+<td><strong>Good Button Text</strong></td>
+<td><code>Good</code></td>
+<td>Custom label for the Good rating button and commands.</td>
+</tr>
+<tr>
+<td><strong>Hard Button Text</strong></td>
+<td><code>Hard</code></td>
+<td>Custom label for the Hard rating button and commands.</td>
+</tr>
+<tr>
+<td><strong>Again Button Text</strong></td>
+<td><code>Again</code></td>
+<td>Custom label for the Again rating button and commands.</td>
+</tr>
+<tr>
+<td><strong>Button Press Delay (ms)</strong></td>
+<td><code>0</code></td>
+<td>Cooldown delay (<code>0</code> to <code>5000</code> ms, step <code>100</code>) before review buttons accept another press, helping prevent accidental double-taps.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="data">Data<a class="headerlink" href="#data" title="Permanent link">¶</a></h2>
+<h3 id="storage-of-scheduling-data">Storage of Scheduling Data<a class="headerlink" href="#storage-of-scheduling-data" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting / Action</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Save scheduling comment on the same line as the flashcard's last line?</strong></td>
+<td>Off</td>
+<td>Places <code>&lt;!--SR:...--&gt;</code> inline at the end of a card instead of on the next line (applies to all card types except cards ending in a fenced code block).</td>
+</tr>
+<tr>
+<td><strong>Use callouts for scheduling comments</strong></td>
+<td>Off</td>
+<td>Wraps new scheduling comments in <code>&gt; [!sr|card-metadata]</code> callouts so they stay hidden in Live Preview.</td>
+</tr>
+<tr>
+<td><strong>Migrate scheduling comments to sr metadata callout</strong></td>
+<td>Action button</td>
+<td>Converts existing scheduling comments across your vault into metadata callouts. Back up your vault first.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="delete-scheduling-data">Delete Scheduling Data<a class="headerlink" href="#delete-scheduling-data" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting / Action</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Delete tags when deleting scheduling data</strong></td>
+<td>Off</td>
+<td>Also removes the plugin's configured flashcard or review tags when running a deletion action below.</td>
+</tr>
+<tr>
+<td><strong>Delete Scheduling Data</strong></td>
+<td>Action button</td>
+<td>Deletes scheduling data from all notes and flashcards in the vault.</td>
+</tr>
+<tr>
+<td><strong>Delete Scheduling Data in Notes</strong></td>
+<td>Action button</td>
+<td>Deletes <code>sr-*</code> frontmatter scheduling data from all notes.</td>
+</tr>
+<tr>
+<td><strong>Delete Scheduling Data in Cards</strong></td>
+<td>Action button</td>
+<td>Deletes <code>&lt;!--SR:...--&gt;</code> scheduling comments and metadata callouts from all flashcards.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reset-settings">Reset Settings<a class="headerlink" href="#reset-settings" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reset settings</strong></td>
+<td>Restores all plugin settings to their default values without modifying scheduling data in your notes.</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -1512,9 +2444,9 @@
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
-          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
   
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
   Back to top
 </button>
         
@@ -1553,5 +2485,7 @@
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
-  </body>
-</html>
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
