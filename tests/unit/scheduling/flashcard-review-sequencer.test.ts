@@ -958,6 +958,50 @@ $$\\huge F_g=\\frac {G m_1 m_2}{d^2}$$`;
         });
     });
 
+    describe("Question text that also occurs earlier in the note", () => {
+        async function checkNewCardReview(scheduledCard: string, settings: SRSettings) {
+            const c: TestContext = TestContext.Create(
+                orderDueFirstSequential,
+                FlashcardReviewMode.Review,
+                settings,
+                `#flashcards\n\n${scheduledCard}\n\nQ1::A1\n`,
+            );
+            await c.setSequencerDeckTreeFromOriginalText();
+            expect(c.reviewSequencer.currentCard.isNew).toEqual(true);
+
+            await c.reviewSequencer.processReview(ReviewResponse.Easy);
+
+            const separator: string = settings.cardCommentOnSameLine ? " " : "\n";
+            expect(await c.file.read()).toEqual(
+                `#flashcards\n\n${scheduledCard}\n\nQ1::A1${separator}<!--SR:!2023-09-10,4,270-->\n`,
+            );
+        }
+
+        const settingsSameLine: SRSettings = { ...DEFAULT_SETTINGS, cardCommentOnSameLine: true };
+
+        test("Same text, schedule on the next line", async () => {
+            await checkNewCardReview("Q1::A1\n<!--SR:!2023-12-02,4,270-->", DEFAULT_SETTINGS);
+        });
+
+        test("Same text, schedule on the same line", async () => {
+            await checkNewCardReview("Q1::A1 <!--SR:!2023-12-02,4,270-->", settingsSameLine);
+        });
+
+        test("Same text, schedule in a callout", async () => {
+            await checkNewCardReview(
+                "Q1::A1\n> [!sr|card-metadata] \n> <!--SR:!2023-12-02,4,270-->",
+                DEFAULT_SETTINGS,
+            );
+        });
+
+        test("Start of a longer question", async () => {
+            await checkNewCardReview(
+                "Q1::A1 and more\n<!--SR:!2023-12-02,4,270-->",
+                DEFAULT_SETTINGS,
+            );
+        });
+    });
+
     describe("Checking leading/trailing spaces", () => {
         test("Leading spaces are retained post review", async () => {
             // https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/800

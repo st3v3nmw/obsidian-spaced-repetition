@@ -1,3 +1,5 @@
+import { SR_METADATA_CALLOUT } from "src/data/constants";
+
 export enum TextDirection {
     Unspecified,
     Ltr,
@@ -224,8 +226,11 @@ export class MultiLineTextFinder {
         replacementText: string,
     ): string | null {
         let result: string = null;
-        if (sourceText.includes(searchText)) {
-            result = literalStringReplace(sourceText, searchText, replacementText);
+        const matchIdx: number = MultiLineTextFinder.findExactMatch(sourceText, searchText);
+        if (matchIdx >= 0) {
+            result =
+                sourceText.substring(0, matchIdx) +
+                literalStringReplace(sourceText.substring(matchIdx), searchText, replacementText);
         } else {
             const sourceTextArray = splitTextIntoLineArray(sourceText);
             const searchTextArray = splitTextIntoLineArray(searchText);
@@ -252,7 +257,7 @@ export class MultiLineTextFinder {
      * other text on its last line.
      */
     static findLineBelow(sourceText: string, searchText: string): string | null {
-        const matchIdx: number = sourceText.indexOf(searchText);
+        const matchIdx: number = MultiLineTextFinder.findExactMatch(sourceText, searchText);
         if (matchIdx >= 0) {
             const [restOfLine, lineBelow] = splitTextIntoLineArray(
                 sourceText.substring(matchIdx + searchText.length),
@@ -264,6 +269,26 @@ export class MultiLineTextFinder {
         const searchTextArray = splitTextIntoLineArray(searchText);
         const lineNo: number | null = MultiLineTextFinder.find(sourceTextArray, searchTextArray);
         return lineNo === null ? null : (sourceTextArray[lineNo + searchTextArray.length] ?? null);
+    }
+
+    /**
+     * Returns the index of the search text within the source text.
+     *
+     * The same text can occur more than once, e.g. as the start of a longer question or as a copy of a question
+     * that already has a schedule. So a match on whole lines without a schedule below it is preferred.
+     *
+     * @param sourceText The text to search in.
+     * @param searchText The text to search for.
+     * @returns The index of the match, or -1 if the search text isn't found.
+     */
+    private static findExactMatch(sourceText: string, searchText: string): number {
+        const scheduleStart: string = `(?:<!--SR:|${escapeRegexString(SR_METADATA_CALLOUT)})`;
+        const wholeLinesRegex: RegExp = new RegExp(
+            `^${escapeRegexString(searchText)}(?![ \\t]*\\r?\\n${scheduleStart})[ \\t]*$`,
+            "m",
+        );
+        const matchIdx: number = sourceText.search(wholeLinesRegex);
+        return matchIdx >= 0 ? matchIdx : sourceText.indexOf(searchText);
     }
 
     static find(sourceText: string[], searchText: string[]): number | null {
