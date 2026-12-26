@@ -93,6 +93,8 @@ This generates two cards:
 
 Both cards share the same back: `This is a cloze. This is too, but without hint. And this one is asked together with the first cloze.`
 
+A number before `;;` is always read as a card number, so it cannot also be the answer. To hide a small number and give it a hint, write the card number yourself: `==1;;5;;kg==` hides `5` with the hint `kg`, while `==5;;kg==` is card 5 with the answer `kg`. A number above 50 is the exception. A block that would need more than 50 cards is read again with the numbers as part of the answers, so `==2024;;year==` hides `2024` with the hint `year`.
+
 ### Generalized Cloze Overlapping
 
 Generalized Cloze Overlapping lets you control how each deletion appears on every card in a list or sequence. Write one letter per card before `;;`:

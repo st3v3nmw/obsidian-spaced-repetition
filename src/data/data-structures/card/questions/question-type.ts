@@ -100,6 +100,25 @@ class QuestionTypeMultiLineReversed implements IQuestionTypeHandler {
     }
 }
 
+// Card numbers are small, numeric answers such as years and ids are not.
+const MAX_CLOZE_CARDS = 50;
+
+const SEQUENCE_GROUP = /\[(?:(?:\\\])?[^\]]?)+?\d+(?:(?:\\\])?[^\]]?)+?\]/;
+
+// Clozecraft needs the group, so it stays but can no longer match: only simple clozes are left.
+function withoutCardNumbers(pattern: string): string {
+    return pattern.replace(SEQUENCE_GROUP, (group) => `[\uE000${group.slice(1)}`);
+}
+
+function createClozeNote(patterns: string[], text: string, userPatterns: number) {
+    const note = new ClozeCrafter(patterns).createClozeNote(text);
+    if (note === null || note.numCards <= MAX_CLOZE_CARDS) return note;
+
+    const first = patterns.length - userPatterns;
+    const plain = patterns.map((pattern, i) => (i < first ? pattern : withoutCardNumbers(pattern)));
+    return new ClozeCrafter(plain).createClozeNote(text);
+}
+
 class QuestionTypeCloze implements IQuestionTypeHandler {
     expand(questionText: string, settings: SRSettings): CardFrontBack[] {
         // `\cloze[seq]{answer}{hint}` macros become tokens for an extra clozecraft pattern, so the
@@ -117,7 +136,7 @@ class QuestionTypeCloze implements IQuestionTypeHandler {
             clozes.length > 0
                 ? [MATH_CLOZE_PATTERN, ...settings.clozePatterns]
                 : settings.clozePatterns;
-        const clozeNote = new ClozeCrafter(patterns).createClozeNote(text);
+        const clozeNote = createClozeNote(patterns, text, settings.clozePatterns.length);
 
         // Determine which question formatter to use based on settings (Cloze patterns as inputs or not).
         const textFormatter: IClozeFormatter = settings.convertClozePatternsToInputs
