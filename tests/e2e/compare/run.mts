@@ -61,7 +61,8 @@ if (!reportOnly) {
     // Specs written for the branch may fail on the base, so a failing base run is not an error.
     baseOk = runSuite("base");
     branchOk = runSuite("branch");
-    if (!baseOk) console.log("Some specs failed on the base build; their captures may be missing.");
+    if (!baseOk)
+        console.log("Some specs failed on the base build, so their captures may be missing.");
     if (!branchOk) console.log("Some specs failed on the branch build.");
 }
 
@@ -81,6 +82,7 @@ fs.writeFileSync(
     path.join(work, "report", "summary.json"),
     JSON.stringify(
         {
+            selection: process.env.E2E_SELECTION ?? "",
             specs: process.env.E2E_SPEC ?? "",
             baseOk,
             branchOk,

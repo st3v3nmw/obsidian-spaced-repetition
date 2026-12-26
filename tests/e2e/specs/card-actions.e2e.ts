@@ -23,7 +23,7 @@ async function openCard(deck: string): Promise<string> {
     await closeReview();
     await startFlashcardReview();
     await openDeck(deck);
-    // The card text starts with the breadcrumb; the question is its last line.
+    // The card text starts with the breadcrumb and the question is its last line.
     return (await currentCardText()).trim().split("\n").pop() ?? "";
 }
 

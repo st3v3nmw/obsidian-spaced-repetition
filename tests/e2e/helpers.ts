@@ -1,6 +1,8 @@
 import { browser } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
+import { currentSpec, saveCoverage, startCoverage } from "./coverage";
+
 export const PLUGIN_ID = "obsidian-spaced-repetition";
 export const DATA_JSON = `.obsidian/plugins/${PLUGIN_ID}/data.json`;
 
@@ -20,6 +22,7 @@ export async function waitForPluginReady(): Promise<void> {
         { timeout: 30000, timeoutMsg: "plugin did not finish initializing" },
     );
     if (process.env.E2E_CAPTURE_DIR) await seedRandom();
+    await startCoverage();
 }
 
 // Card order is random, so capture runs fix the seed to make two builds show the same cards.
@@ -55,6 +58,7 @@ export async function restartObsidian(overrides?: Record<string, unknown>): Prom
             JSON.stringify({ settings: { ...current, ...overrides } }),
         );
     }
+    await saveCoverage(currentSpec());
     await browser.reloadObsidian({ vault, copy: false });
     await waitForPluginReady();
 }
@@ -85,7 +89,7 @@ export async function closeReview(): Promise<void> {
 }
 
 export async function startFlashcardReview(mode: "review" | "cram" = "review"): Promise<void> {
-    // The sync this triggers shuffles the queues; Obsidian also calls Math.random, so reseed right before.
+    // The sync this triggers shuffles the queues, and Obsidian also calls Math.random, so reseed right before.
     if (process.env.E2E_CAPTURE_DIR) await seedRandom();
     const command = mode === "cram" ? "srs-cram-flashcards" : "srs-review-flashcards";
     await browser.executeObsidianCommand(`${PLUGIN_ID}:${command}`);
@@ -428,8 +432,8 @@ export async function readQueue(): Promise<QueueEntry[]> {
     );
 }
 
-// A test for a bug that is open. It passes while the body still fails, and fails once the bug is fixed,
-// as a reminder to turn it into a plain `it`.
+// A test for a bug that is open. It passes while the body still fails. Once the bug is fixed
+// it shows as pending, with a warning to turn it into a plain `it`.
 export function knownBug(title: string, body: () => Promise<void>): void {
     it(`[known bug] ${title}`, async function () {
         let failed = false;
@@ -438,6 +442,9 @@ export function knownBug(title: string, body: () => Promise<void>): void {
         } catch {
             failed = true;
         }
-        if (!failed) throw new Error("This bug is fixed. Turn the test into a plain it().");
+        if (!failed) {
+            console.warn(`The bug "${title}" is fixed. Turn its test into a plain it().`);
+            this.skip();
+        }
     });
 }

@@ -4,7 +4,8 @@ import * as path from "path";
 
 import { updateReportsBranch } from "./reports-branch.mts";
 
-const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_AGE_DAYS = 30;
+const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 
 const repo = process.env.REPO ?? "";
 const token = process.env.GH_TOKEN ?? "";

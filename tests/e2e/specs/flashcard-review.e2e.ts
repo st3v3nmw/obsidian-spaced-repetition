@@ -97,7 +97,7 @@ describe("Flashcard review", function () {
 
     it("reschedules due cards and schedules new ones when they are rated Good", async function () {
         await openDeck("africa");
-        // 3 due and 1 new; the later card is not shown.
+        // 3 due and 1 new, and the later card is not shown.
         await capture("review/question", { selector: ".sr-view" });
         const first = await currentCardText();
         await showAnswer();
@@ -147,7 +147,7 @@ describe("Flashcard review", function () {
         await closeReview();
         await startFlashcardReview();
         await openDeck("genetics");
-        // The card text starts with the breadcrumb; the question is its last line.
+        // The card text starts with the breadcrumb and the question is its last line.
         const question = (await currentCardText()).trim().split("\n").pop() ?? "";
         expect(question).not.toBe("");
         await clickCardMenuItem("Suspend card");

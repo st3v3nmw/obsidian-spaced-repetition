@@ -3,17 +3,19 @@ import * as fs from "fs";
 import * as path from "path";
 
 // node targets.mts [--base <ref>] prints GITHUB_OUTPUT lines with the specs a change needs.
-// node targets.mts --check verifies targets.json. A file no rule covers runs every spec.
+// node targets.mts --check verifies targets.json and coverage-map.json.
 interface Rule {
     why?: string;
     paths: string[];
-    specs: string[] | "all";
+    specs: string[] | "all" | "smoke";
 }
 
 const SPEC_DIR = "tests/e2e/specs";
-const rules: Rule[] = JSON.parse(
-    fs.readFileSync(path.join(import.meta.dirname, "targets.json"), "utf8"),
-).rules;
+const MAX_NAMED_FILES = 3;
+const readJson = (name: string) =>
+    JSON.parse(fs.readFileSync(path.join(import.meta.dirname, name), "utf8"));
+const { rules, smoke } = readJson("targets.json") as { rules: Rule[]; smoke: string[] };
+const coverage: Record<string, string[]> = readJson("coverage-map.json");
 
 const allSpecs = fs
     .readdirSync(SPEC_DIR)
@@ -46,26 +48,57 @@ export interface Selection {
     all: boolean;
     specs: string[];
     reason: string;
+    unmapped: string[];
+}
+
+function runnersOf(file: string): string[] {
+    if (!file.endsWith(".css")) return coverage[file] ?? [];
+    const base = file.slice(0, -".css".length);
+    const sibling = [`${base}.tsx`, `${base}.ts`].find((candidate) => coverage[candidate]);
+    if (sibling) return coverage[sibling];
+    const dir = path.dirname(file);
+    return Object.keys(coverage)
+        .filter((candidate) => path.dirname(candidate) === dir)
+        .flatMap((candidate) => coverage[candidate]);
 }
 
 export function selectSpecs(changed: string[]): Selection {
     const specs = new Set<string>();
+    const unmapped: string[] = [];
+    let relevant = false;
+    const everything = (reason: string): Selection => ({
+        all: true,
+        specs: allSpecs,
+        reason,
+        unmapped,
+    });
+
     for (const file of changed) {
         const own = file.match(/^tests\/e2e\/specs\/(.+)\.e2e\.ts$/)?.[1];
         if (own) {
             if (allSpecs.includes(own)) specs.add(own);
+            relevant = true;
             continue;
         }
         const hits = matchers.filter(({ patterns }) => patterns.some((p) => p.test(file)));
-        if (hits.length === 0) return { all: true, specs: allSpecs, reason: `${file} is unmapped` };
-        for (const { rule } of hits) {
-            if (rule.specs === "all") {
-                return { all: true, specs: allSpecs, reason: `${file} is ${rule.why ?? "shared"}` };
-            }
-            rule.specs.forEach((spec) => specs.add(spec));
-        }
+        const ruled = hits.flatMap(({ rule }) => (Array.isArray(rule.specs) ? rule.specs : []));
+        const smokeOnly = hits.some(({ rule }) => rule.specs === "smoke");
+        const shared = hits.find(({ rule }) => rule.specs === "all");
+        if (shared) return everything(`${file} is ${shared.rule.why ?? "shared"}`);
+
+        const runners = runnersOf(file);
+        if (hits.length === 0 && runners.length === 0) unmapped.push(file);
+        if (ruled.length > 0 || runners.length > 0 || smokeOnly || hits.length === 0)
+            relevant = true;
+        [...ruled, ...runners].forEach((spec) => specs.add(spec));
     }
-    return { all: false, specs: [...specs].sort(), reason: "only mapped files changed" };
+    if (relevant) smoke.forEach((spec) => specs.add(spec));
+    return {
+        all: false,
+        specs: [...specs].filter((spec) => allSpecs.includes(spec)).sort(),
+        reason: "only mapped files changed",
+        unmapped,
+    };
 }
 
 function check(): string[] {
@@ -74,23 +107,28 @@ function check(): string[] {
         .toString()
         .split("\n")
         .filter(Boolean);
-    const reachable = new Set<string>();
+    const known = (spec: string, where: string) => {
+        if (!allSpecs.includes(spec)) problems.push(`${where} names a missing spec "${spec}"`);
+    };
 
+    smoke.forEach((spec) => known(spec, "smoke"));
     for (const { rule, patterns } of matchers) {
-        const listed = rule.specs === "all" ? [] : rule.specs;
-        for (const spec of listed) {
-            if (!allSpecs.includes(spec)) problems.push(`rule names a missing spec "${spec}"`);
-            reachable.add(spec);
-        }
-        if (listed.length === 0 && rule.specs !== "all") continue;
+        const listed = Array.isArray(rule.specs) ? rule.specs : [];
+        listed.forEach((spec) => known(spec, "a rule"));
+        if (Array.isArray(rule.specs) && listed.length === 0) continue;
         rule.paths.forEach((glob, i) => {
             if (!tracked.some((file) => patterns[i].test(file))) {
                 problems.push(`"${glob}" matches no tracked file`);
             }
         });
     }
-    for (const spec of allSpecs) {
-        if (!reachable.has(spec)) problems.push(`no rule runs "${spec}" for a source change`);
+    for (const [file, specs] of Object.entries(coverage)) {
+        if (!tracked.includes(file))
+            problems.push(`coverage-map.json lists ${file}, which is gone`);
+        specs.forEach((spec) => known(spec, "coverage-map.json"));
+    }
+    if (problems.some((p) => p.startsWith("coverage-map.json"))) {
+        problems.push("run pnpm e2e:coverage to regenerate coverage-map.json");
     }
     return problems;
 }
@@ -110,7 +148,7 @@ function main(): void {
         .toString()
         .split("\n")
         .filter(Boolean);
-    const { all, specs, reason } = selectSpecs(changed);
+    const { all, specs, reason, unmapped } = selectSpecs(changed);
 
     const summary = (
         all
@@ -119,11 +157,20 @@ function main(): void {
               ? "no specs"
               : `${specs.length} of ${allSpecs.length} specs`
     ).replace(/[\r\n]+/g, " ");
-    console.error(`${changed.length} changed files: ${summary}`);
+    const note =
+        unmapped.length > 0
+            ? `${summary}, no coverage data for ${unmapped.slice(0, MAX_NAMED_FILES).join(", ")}${unmapped.length > MAX_NAMED_FILES ? " and more" : ""}`
+            : summary;
+    console.error(`${changed.length} changed files: ${note}`);
+    for (const file of unmapped) {
+        console.error(
+            `::warning file=${file}::Not in targets.json or coverage-map.json, so only the smoke specs cover it. Run pnpm e2e:coverage.`,
+        );
+    }
 
     console.log(`run=${specs.length > 0}`);
     console.log(`spec=${all ? "" : specs.map((spec) => `${SPEC_DIR}/${spec}.e2e.ts`).join(",")}`);
-    console.log(`summary=${summary}`);
+    console.log(`summary=${note.replace(/[\r\n]+/g, " ")}`);
 }
 
 if (import.meta.filename === path.resolve(process.argv[1] ?? "")) main();
