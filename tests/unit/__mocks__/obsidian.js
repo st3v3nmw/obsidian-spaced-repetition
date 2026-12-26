@@ -78,6 +78,7 @@ module.exports = {
     },
 
     Notice: jest.fn().mockImplementation(),
+    request: jest.fn(),
     Modal,
     ButtonComponent,
 };
