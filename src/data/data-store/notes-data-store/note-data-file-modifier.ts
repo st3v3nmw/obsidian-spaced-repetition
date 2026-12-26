@@ -1,10 +1,17 @@
 import { Notice, TFile, Vault } from "obsidian";
 
-import { SR_COMMENT_AND_WHITESPACE_FINDER, SR_METADATA_CALLOUT } from "src/data/constants";
+import {
+    OBSIDIAN_TAG_CHAR,
+    SR_COMMENT_AND_WHITESPACE_FINDER,
+    SR_METADATA_CALLOUT,
+    YAML_FRONT_MATTER_REGEX,
+} from "src/data/constants";
 import { StorageType } from "src/data/data-store/base/data-store";
 import { IFileModifier as IFileModifier } from "src/data/data-store/base/file-modifier";
+import { SettingsUtil } from "src/data/settings";
 import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
+import { escapeRegexString } from "src/utils/strings";
 
 // TODO: Implement this for each data store
 
@@ -95,34 +102,49 @@ export class NoteDataFileModifier implements IFileModifier {
 
     async removeTagsFromFile(vault: Vault, file: TFile, tagsToDelete: string[]) {
         await this.removeTagsFromFrontmatter(vault, file, tagsToDelete);
+
+        const names = tagsToDelete
+            .filter((tag) => tag.startsWith("#") && tag.length > 1)
+            .map((tag) => escapeRegexString(tag.substring(1)));
+        if (names.length === 0) return;
+
+        // Code blocks and inline code are matched first so that they are kept as they are
+        const regex = new RegExp(
+            "(^[ \\t>]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?(`{3,}(?![^`\\n]*`)|~{3,})[\\s\\S]*?(?:\\n[ \\t>]*\\2|(?![\\s\\S]))|`[^`\\n]*`)" +
+                `|(^|\\s)#(?:${names.join("|")})(?:/${OBSIDIAN_TAG_CHAR}*)?(?!${OBSIDIAN_TAG_CHAR})`,
+            "gm",
+        );
         await vault.process(file, (data) => {
-            let newData = data;
-            for (const tagToDelete of tagsToDelete.sort((a, b) => b.length - a.length)) {
-                const regex = new RegExp(
-                    // eslint-disable-next-line no-useless-escape
-                    `(${tagToDelete}[\/[a-zA-z\-[0-9]*]*\/]*[a-zA-z\-[0-9]*]*)`,
-                    "gm",
-                );
-                newData = newData.replace(regex, "");
-                newData = newData.replace(tagToDelete, "");
-            }
-            return newData;
+            // Frontmatter is left to processFrontMatter
+            const frontmatter = data.match(YAML_FRONT_MATTER_REGEX)?.[0] ?? "";
+            const body = data.substring(frontmatter.length);
+            return (
+                frontmatter +
+                body.replace(
+                    regex,
+                    (_, code: string | undefined, _fence, space: string | undefined) =>
+                        code ?? space,
+                )
+            );
         });
     }
 
     async removeTagsFromFrontmatter(vault: Vault, file: TFile, tagsToDelete: string[]) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await this.plugin.app.fileManager.processFrontMatter(file, (frontmatter: any) => {
-            frontmatter["tags"] = (frontmatter["tags"] as string[]).filter((tag: string) => {
-                let deleteTag = false;
-                for (const tagToDelete of tagsToDelete.sort((a, b) => b.length - a.length)) {
-                    if (tag.startsWith(tagToDelete.replace("#", ""))) {
-                        deleteTag = true;
-                        break;
-                    }
-                }
-                return !deleteTag;
-            });
+            const value: unknown = frontmatter["tags"];
+            // Obsidian also accepts a single string, with tags separated by commas or spaces
+            const tags: unknown = typeof value === "string" ? value.split(/[\s,]+/) : value;
+            if (!Array.isArray(tags)) return;
+
+            const keptTags = tags.filter(
+                (tag: unknown) =>
+                    typeof tag !== "string" ||
+                    !SettingsUtil.isTagInList(tagsToDelete, "#" + tag.replace(/^#/, "")),
+            );
+            if (keptTags.length !== tags.length) {
+                frontmatter["tags"] = keptTags;
+            }
         });
     }
 
