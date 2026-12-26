@@ -41,6 +41,10 @@ export function osrSchedule(
     // replaces random fuzz with load balancing over the fuzz interval
     if (settings.loadBalance && dueDateHistogram !== undefined) {
         interval = Math.round(interval);
+        // keep Good growing, rounding would otherwise turn e.g. 1 * 1.3 back into 1
+        if (response === ReviewResponse.Good) {
+            interval = Math.max(interval, Math.floor(Math.max(1, originalInterval)) + 1);
+        }
         // disable fuzzing for small intervals
         if (interval > 7) {
             let fuzz: number;
