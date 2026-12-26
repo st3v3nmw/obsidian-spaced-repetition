@@ -41,9 +41,11 @@ export class CardContainer {
 
     private clozeInputs: NodeListOf<HTMLInputElement> | null = null;
     private clozeAnswers: NodeListOf<Element> | null = null;
+    private selectedMultipleChoiceIndex: number | null = null;
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
     private skipCardHandler: () => void;
+    private suspendCardHandler: () => Promise<void>;
     private showAnswerHandler: () => void;
     private jumpToCardHandler: () => Promise<void>;
 
@@ -57,6 +59,7 @@ export class CardContainer {
         editCardHandler: () => void,
         processReviewHandler: (response: ReviewResponse) => Promise<void>,
         skipCardHandler: () => void,
+        suspendCardHandler: () => Promise<void>,
         showAnswerHandler: () => void,
         jumpToCurrentCardHandler: () => Promise<void>,
         displayCurrentCardInfoNoticeHandler: () => void,
@@ -68,6 +71,7 @@ export class CardContainer {
         this.cardState = CardState.Closed;
         this.processReviewHandler = processReviewHandler;
         this.skipCardHandler = skipCardHandler;
+        this.suspendCardHandler = suspendCardHandler;
         this.showAnswerHandler = showAnswerHandler;
         this.jumpToCardHandler = jumpToCurrentCardHandler;
 
@@ -86,6 +90,7 @@ export class CardContainer {
             jumpToCurrentCardHandler,
             displayCurrentCardInfoNoticeHandler,
             this.skipCardHandler,
+            this.suspendCardHandler,
             () => {
                 new ConfirmationModal(
                     app,
@@ -163,6 +168,7 @@ export class CardContainer {
     }
 
     public async drawCardFront(sessionData: SessionData, settings: SRSettings) {
+        this.selectedMultipleChoiceIndex = null;
         this.toolbar.setResetButtonDisabled(true);
         // Update current deck info
         this.cardState = sessionData.cardData.currentCardState;
@@ -188,13 +194,15 @@ export class CardContainer {
         }
     }
 
-    private drawCardContext(sessionData: SessionData, settings: SRSettings) {
+    private drawCardContext(sessionData: SessionData, settings: SRSettings, showAnswers = false) {
         if (settings.showContextInCards) {
             this.contextSection = new ContextSectionComponent(this.content);
             this.contextSection.updateCardContext(
                 settings.showContextInCards,
                 sessionData.currentQuestion,
                 sessionData.currentNote,
+                settings.clozePatterns,
+                showAnswers,
             );
         }
     }
@@ -221,6 +229,33 @@ export class CardContainer {
         );
         // Set scroll position back to top
         this.content.scrollTop = 0;
+
+        // Process multiple choice checkboxes
+        const listItems = this.content.findAll("li.task-list-item");
+        listItems.forEach((li, index) => {
+            li.addClass("sr-multiple-choice-option");
+
+            const checkbox = li.querySelector<HTMLInputElement>("input[type='checkbox']");
+            if (checkbox) {
+                if (this.cardState === CardState.Back) {
+                    if (checkbox.checked) {
+                        li.addClass("sr-multiple-choice-correct");
+                    } else if (this.selectedMultipleChoiceIndex === index) {
+                        li.addClass("sr-multiple-choice-wrong");
+                    }
+                }
+            }
+
+            if (this.cardState === CardState.Front) {
+                li.addEventListener("click", (e: Event) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.selectedMultipleChoiceIndex = index;
+                    li.addClass("sr-multiple-choice-selected");
+                    this.showAnswerHandler();
+                });
+            }
+        });
     }
 
     public drawPendingState(nextPendingDueUnix: number): void {
@@ -355,7 +390,7 @@ export class CardContainer {
             this.content.appendChild(hr);
         } else {
             this.content.empty();
-            this.drawCardContext(sessionData, settings);
+            this.drawCardContext(sessionData, settings, true);
         }
 
         const wrapper: RenderMarkdownWrapper = new RenderMarkdownWrapper(
@@ -410,6 +445,15 @@ export class CardContainer {
             e.preventDefault();
             e.stopPropagation();
         };
+
+        // "@" suspends the card, like in Anki. It is matched on the typed character rather than the physical key,
+        // because its position differs between keyboard layouts (e.g. Shift+2 on US layouts, which must not be
+        // treated as "Digit2" = Good)
+        if (e.key === "@") {
+            void this.suspendCardHandler();
+            consumeKeyEvent();
+            return;
+        }
 
         switch (e.code) {
             case "KeyS":

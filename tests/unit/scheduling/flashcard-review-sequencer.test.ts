@@ -439,6 +439,109 @@ describe("skipCurrentCard", () => {
     });
 });
 
+describe("suspendCurrentCard", () => {
+    test("Suspending a due card writes the flag and moves on to the next card", async () => {
+        const c: TestContext = await setupSample1(FlashcardReviewMode.Review, DEFAULT_SETTINGS);
+        expect(c.reviewSequencer.currentCard.front).toEqual("Q2");
+        expect(c.getDeckStats("#flashcards").totalCount).toEqual(6);
+
+        await c.reviewSequencer.suspendCurrentCard();
+
+        expect(c.reviewSequencer.currentCard.front).toEqual("Q1");
+        expect(c.getDeckStats("#flashcards").totalCount).toEqual(5);
+        // Only the first occurrence is Q2's comment; Q4 & Q5 have identical comments further down
+        expect(await c.file.read()).toEqual(
+            c.originalText.replace(
+                "<!--SR:!2023-09-02,4,270-->",
+                "<!--SR:!2023-09-02,4,270,suspended-->",
+            ),
+        );
+
+        // After reloading the note, the suspended card is no longer part of any deck
+        await c.setSequencerDeckTreeFromOriginalText();
+        expect(c.getDeckStats("#flashcards").totalCount).toEqual(5);
+        const remainingFronts: string[] = [];
+        while (c.reviewSequencer.hasCurrentCard) {
+            remainingFronts.push(c.reviewSequencer.currentCard.front);
+            c.reviewSequencer.skipCurrentCard();
+        }
+        expect(remainingFronts.sort()).toEqual(["Q1", "Q3", "Q4", "Q5", "Q6"]);
+    });
+
+    test("Suspending a new card adds a scheduling comment with the flag", async () => {
+        const text: string = `#flashcards Q1::A1
+#flashcards Q2::A2`;
+        const c: TestContext = TestContext.Create(
+            orderDueFirstSequential,
+            FlashcardReviewMode.Review,
+            DEFAULT_SETTINGS,
+            text,
+        );
+        await c.setSequencerDeckTreeFromOriginalText();
+        expect(c.reviewSequencer.currentCard.front).toEqual("Q1");
+
+        await c.reviewSequencer.suspendCurrentCard();
+
+        expect(c.reviewSequencer.currentCard.front).toEqual("Q2");
+        expect(await c.file.read()).toEqual(`#flashcards Q1::A1
+<!--SR:!2000-01-01,1,250,suspended-->
+#flashcards Q2::A2`);
+    });
+
+    test("Suspending a card does not suspend its siblings", async () => {
+        const text: string = `#flashcards ${clozeQuestion1}
+<!--SR:!2023-09-02,4,270!2023-09-02,5,270!2023-09-02,6,270-->`;
+        const c: TestContext = TestContext.Create(
+            orderDueFirstSequential,
+            FlashcardReviewMode.Review,
+            DEFAULT_SETTINGS,
+            text,
+        );
+        await c.setSequencerDeckTreeFromOriginalText();
+        expect(c.reviewSequencer.currentCard.front).toMatch(clozeQuestion1Card1);
+
+        await c.reviewSequencer.suspendCurrentCard();
+
+        expect(c.reviewSequencer.currentCard.front).toMatch(clozeQuestion1Card2);
+        expect(c.reviewSequencer.currentQuestion.cards.map((card) => card.isSuspended)).toEqual([
+            true,
+            false,
+            false,
+        ]);
+        expect(await c.file.read()).toEqual(`#flashcards ${clozeQuestion1}
+<!--SR:!2023-09-02,4,270,suspended!2023-09-02,5,270!2023-09-02,6,270-->`);
+    });
+
+    test("Cram mode, with the same deck tree as original and remaining tree", async () => {
+        const text: string = `#flashcards Q1::A1
+<!--SR:!2023-09-02,4,270-->
+#flashcards Q2::A2
+<!--SR:!2023-09-02,3,270-->`;
+        const c: TestContext = TestContext.Create(
+            orderDueFirstSequential,
+            FlashcardReviewMode.Cram,
+            DEFAULT_SETTINGS,
+            text,
+        );
+        // This is how a full vault cram session is set up (see ReviewQueueLoader.loadReviewQueue)
+        const deckTree: Deck = await SampleItemDecks.createDeckFromFile(
+            c.file,
+            new TopicPath(["Root"]),
+        );
+        c.reviewSequencer.setDeckTree(deckTree, deckTree);
+        expect(c.reviewSequencer.currentCard.front).toEqual("Q1");
+
+        await c.reviewSequencer.suspendCurrentCard();
+
+        expect(c.reviewSequencer.currentCard.front).toEqual("Q2");
+        expect(c.getDeckStats("#flashcards").totalCount).toEqual(1);
+        expect(await c.file.read()).toEqual(`#flashcards Q1::A1
+<!--SR:!2023-09-02,4,270,suspended-->
+#flashcards Q2::A2
+<!--SR:!2023-09-02,3,270-->`);
+    });
+});
+
 describe("processReview", () => {
     describe("FlashcardReviewMode.Review", () => {
         describe("ReviewResponse.Reset", () => {
@@ -1572,3 +1675,45 @@ async function checkupdateClozeCurrentQuestionTextAndCards(
     expect(await c.file.read()).toEqual(expectedFileText);
     return c;
 }
+
+describe("\\cloze{answer}{hint} math cloze cards (end-to-end)", () => {
+    test("registers as a cloze card and places the SR comment after the $$ block", async () => {
+        const text = "#flashcards\n\n$$\n\\cloze{E}{} = mc^2\n$$\n";
+        const c: TestContext = TestContext.Create(
+            orderDueFirstSequential,
+            FlashcardReviewMode.Review,
+            DEFAULT_SETTINGS,
+            text,
+        );
+        await c.setSequencerDeckTreeFromOriginalText();
+
+        // Registered as one cloze card: front occludes the answer, back reveals it (both in $$).
+        expect(c.cardSequencer.currentDeck.getRepItemCount(RepItemState.AnyItem, false)).toEqual(1);
+        expect(c.reviewSequencer.currentCard.front).toBe(
+            "$$\n{\\color{#2196f3}{[\\ldots]}} = mc^2\n$$",
+        );
+        expect(c.reviewSequencer.currentCard.back).toBe("$$\n{\\color{#2196f3}{E}} = mc^2\n$$");
+
+        await c.reviewSequencer.processReview(ReviewResponse.Easy);
+        const out: string = c.file.content;
+
+        // The math block is preserved verbatim (nothing injected inside it) ...
+        expect(out).toContain("$$\n\\cloze{E}{} = mc^2\n$$");
+        // ... and the SR comment sits AFTER the closing $$, i.e. outside the math.
+        expect(out).toMatch(/\$\$\n<!--SR:!/);
+        expect(out.indexOf("<!--SR:")).toBeGreaterThan(out.lastIndexOf("$$"));
+    });
+
+    test("multiple \\cloze in one block become sibling cards", async () => {
+        const text = "#flashcards\n\n$$\n\\cloze{a^2}{} + \\cloze{b^2}{} = c^2\n$$\n";
+        const c: TestContext = TestContext.Create(
+            orderDueFirstSequential,
+            FlashcardReviewMode.Review,
+            DEFAULT_SETTINGS,
+            text,
+        );
+        await c.setSequencerDeckTreeFromOriginalText();
+
+        expect(c.cardSequencer.currentDeck.getRepItemCount(RepItemState.AnyItem, false)).toEqual(2);
+    });
+});

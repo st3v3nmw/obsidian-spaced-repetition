@@ -31,6 +31,10 @@ export interface IBaseLocale {
     JUMP_TO_AND_CLOSE: string;
     OPEN_IN_BACKGROUND: string;
     VIEW_CARD_INFO: string;
+    SUSPEND_CARD: string;
+    CARD_SUSPENDED: string;
+    UNSUSPEND_CARDS_IN_NOTE: string;
+    CARDS_UNSUSPENDED: string;
 
     // main.ts
     OPEN_NOTE_FOR_REVIEW: string;
@@ -121,6 +125,7 @@ export interface IBaseLocale {
     REVIEW_CARD_ORDER_NEW_FIRST_RANDOM: string;
     REVIEW_CARD_ORDER_DUE_FIRST_RANDOM: string;
     REVIEW_CARD_ORDER_RANDOM_DECK_AND_CARD: string;
+    REVIEW_CARD_ORDER_DUE_FIRST_RANDOM_DECK_AND_CARD: string;
     REVIEW_DECK_ORDER: string;
     REVIEW_DECK_ORDER_PREV_DECK_COMPLETE_SEQUENTIAL: string;
     REVIEW_DECK_ORDER_PREV_DECK_COMPLETE_RANDOM: string;

@@ -118,6 +118,11 @@
   width: 100%;
   height: 100%;
 }
+:root {
+  --sr-color-blue: #3591dd;
+  --sr-color-red: #f25d50;
+  --sr-color-green: #47a84a;
+}
 
 /* src/ui/obsidian-ui-components/item-views/tab-view.css */
 .sr-tab-view {
@@ -163,6 +168,39 @@
   }
   & .sr-content .cloze-input {
     height: 1.4rem;
+  }
+  & .sr-content .sr-multiple-choice-option {
+    cursor: pointer;
+    padding: 8px 12px;
+    margin: 6px 0;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 6px;
+    background-color: var(--background-primary-alt);
+    transition: all 0.2s;
+    list-style: none;
+    text-decoration: none !important;
+    color: var(--text-normal) !important;
+  }
+  & .sr-content .sr-multiple-choice-option input[type="checkbox"] {
+    display: none;
+  }
+  & .sr-content .sr-multiple-choice-option:hover {
+    background-color: var(--background-modifier-hover);
+    border-color: var(--interactive-accent);
+  }
+  & .sr-content .sr-multiple-choice-selected {
+    background-color: var(--background-modifier-active);
+    border-color: var(--interactive-accent);
+  }
+  & .sr-content .sr-multiple-choice-correct {
+    background-color: var(--text-success, var(--color-green, #4caf50));
+    color: white !important;
+    border-color: var(--text-success, var(--color-green, #4caf50));
+  }
+  & .sr-content .sr-multiple-choice-wrong {
+    background-color: var(--text-error, var(--color-red, #f44336));
+    color: white !important;
+    border-color: var(--text-error, var(--color-red, #f44336));
   }
 }
 @media only screen and (orientation: landscape) {
@@ -387,7 +425,8 @@ body:not(.is-mobile)
 .is-phone .sr-card-toolbar .sr-reset-button,
 .is-phone .sr-card-toolbar .sr-short-menu-button,
 .is-phone .sr-card-toolbar > .sr-divider,
-.is-phone .sr-card-toolbar .sr-skip-button {
+.is-phone .sr-card-toolbar .sr-skip-button,
+.is-phone .sr-card-toolbar .sr-suspend-button {
   display: none;
 }
 .is-phone .sr-card-toolbar .sr-extended-menu-button {
@@ -405,7 +444,8 @@ body:not(.is-mobile)
   .is-mobile .sr-card-toolbar .sr-reset-button,
   .is-mobile .sr-card-toolbar .sr-short-menu-button,
   .is-mobile .sr-card-toolbar > .sr-divider,
-  .is-mobile .sr-card-toolbar .sr-skip-button {
+  .is-mobile .sr-card-toolbar .sr-skip-button,
+  .is-mobile .sr-card-toolbar .sr-suspend-button {
     display: none;
   }
   .is-mobile .sr-card-toolbar .sr-extended-menu-button {
@@ -428,7 +468,8 @@ body:not(.is-mobile)
   .sr-card-toolbar .sr-reset-button,
   .sr-card-toolbar .sr-short-menu-button,
   .sr-card-toolbar > .sr-divider,
-  .sr-card-toolbar .sr-skip-button {
+  .sr-card-toolbar .sr-skip-button,
+  .sr-card-toolbar .sr-suspend-button {
     display: none;
   }
   .sr-card-toolbar .sr-extended-menu-button {
@@ -669,6 +710,7 @@ body:not(.is-mobile)
   padding: 0;
 }
 #sr-modal-view .modal-close-button,
+#sr-modal-view .modal-header-button,
 #sr-modal-view .modal-header {
   display: none;
 }
@@ -1146,6 +1188,41 @@ th.gridjs-th:last-child {
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+  .sr-folder.is-collapsed {
+    &:has(.sr-file--new) > .tree-item-self::after {
+      margin-left: auto;
+      content: "";
+      width: var(--size-4-3);
+      height: var(--size-4-3);
+      border-radius: 50%;
+      background: var(--sr-color-blue);
+    }
+    &:has(.sr-file--due-today) > .tree-item-self::after {
+      margin-left: auto;
+      content: "";
+      width: var(--size-4-3);
+      height: var(--size-4-3);
+      border-radius: 50%;
+      background: var(--sr-color-green);
+    }
+    &:has(.sr-file--due-over) > .tree-item-self::after {
+      margin-left: auto;
+      content: "";
+      width: var(--size-4-3);
+      height: var(--size-4-3);
+      border-radius: 50%;
+      background: var(--sr-color-red);
+    }
+  }
+  .sr-file--new {
+    border-left: var(--size-4-1) solid var(--sr-color-blue);
+  }
+  .sr-file--due-today {
+    border-left: var(--size-4-1) solid var(--sr-color-green);
+  }
+  .sr-file--due-over {
+    border-left: var(--size-4-1) solid var(--sr-color-red);
   }
   .nav-file-title-content {
     display: flex;

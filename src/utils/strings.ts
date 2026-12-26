@@ -243,7 +243,32 @@ export class MultiLineTextFinder {
         return result;
     }
 
+    /**
+     * Returns the line directly below the text that findAndReplace() would replace.
+     *
+     * @param sourceText The text to search in.
+     * @param searchText The text to search for.
+     * @returns The line below, or null if there is none, the search text isn't found, or it is followed by
+     * other text on its last line.
+     */
+    static findLineBelow(sourceText: string, searchText: string): string | null {
+        const matchIdx: number = sourceText.indexOf(searchText);
+        if (matchIdx >= 0) {
+            const [restOfLine, lineBelow] = splitTextIntoLineArray(
+                sourceText.substring(matchIdx + searchText.length),
+            );
+            return restOfLine.trim().length === 0 ? (lineBelow ?? null) : null;
+        }
+
+        const sourceTextArray = splitTextIntoLineArray(sourceText);
+        const searchTextArray = splitTextIntoLineArray(searchText);
+        const lineNo: number | null = MultiLineTextFinder.find(sourceTextArray, searchTextArray);
+        return lineNo === null ? null : (sourceTextArray[lineNo + searchTextArray.length] ?? null);
+    }
+
     static find(sourceText: string[], searchText: string[]): number | null {
+        if (searchText.length === 0) return null;
+
         let result: number = null;
         let searchIdx: number = 0;
         const maxSearchIdx: number = searchText.length - 1;
@@ -258,6 +283,12 @@ export class MultiLineTextFinder {
                 searchIdx++;
             } else {
                 searchIdx = 0;
+                // The mismatching line may itself be the start of a new match,
+                // e.g. searching ["A", "?", "B"] within ["A", "A", "?", "B"],
+                // so re-test it against the first search line
+                if (maxSearchIdx > 0 && searchText[0].trim() === sourceLine) {
+                    searchIdx = 1;
+                }
             }
         }
         return result;

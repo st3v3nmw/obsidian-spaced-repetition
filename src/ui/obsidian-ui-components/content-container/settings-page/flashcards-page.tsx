@@ -108,10 +108,12 @@ export class FlashcardsPage extends SettingsPage {
                     .setDesc(t("FOLDERS_TO_IGNORE_DESC"))
                     .addTextArea((text) =>
                         text
-                            .setValue(this.settingsManager.settings.noteFoldersToIgnore.join("\n"))
+                            .setValue(
+                                this.settingsManager.settings.flashcardFoldersToIgnore.join("\n"),
+                            )
                             .onChange((value) => {
                                 this.applySettingsUpdate(async () => {
-                                    this.settingsManager.settings.noteFoldersToIgnore = value
+                                    this.settingsManager.settings.flashcardFoldersToIgnore = value
                                         .split(/\n+/)
                                         .map((v) => v.trim())
                                         .filter((v) => v);
@@ -124,19 +126,6 @@ export class FlashcardsPage extends SettingsPage {
         new SettingGroup(this.containerEl)
             .setHeading(t("GROUP_FLASHCARD_REVIEW"))
             .addSetting((setting: Setting) => {
-                setting
-                    .setName(t("BURY_SIBLINGS_TILL_NEXT_DAY"))
-                    .setDesc(t("BURY_SIBLINGS_TILL_NEXT_DAY_DESC"))
-                    .addToggle((toggle) =>
-                        toggle
-                            .setValue(this.settingsManager.settings.burySiblingCards)
-                            .onChange(async (value) => {
-                                this.settingsManager.settings.burySiblingCards = value;
-                                await this.settingsManager.save();
-                            }),
-                    );
-            })
-            .addSetting((setting: Setting) => {
                 setting.setName(t("REVIEW_CARD_ORDER_WITHIN_DECK")).addDropdown((dropdown) =>
                     dropdown
                         .addOptions({
@@ -145,6 +134,9 @@ export class FlashcardsPage extends SettingsPage {
                             NewFirstRandom: t("REVIEW_CARD_ORDER_NEW_FIRST_RANDOM"),
                             DueFirstRandom: t("REVIEW_CARD_ORDER_DUE_FIRST_RANDOM"),
                             EveryCardRandomDeckAndCard: t("REVIEW_CARD_ORDER_RANDOM_DECK_AND_CARD"),
+                            DueFirstRandomDeckAndCard: t(
+                                "REVIEW_CARD_ORDER_DUE_FIRST_RANDOM_DECK_AND_CARD",
+                            ),
                         })
                         .setValue(this.settingsManager.settings.flashcardCardOrder)
                         .onChange(async (value) => {
@@ -155,9 +147,11 @@ export class FlashcardsPage extends SettingsPage {
                 );
             })
             .addSetting((setting: Setting) => {
-                const deckOrderEnabled: boolean =
-                    this.settingsManager.settings.flashcardCardOrder !==
-                    "EveryCardRandomDeckAndCard";
+                // The random-deck-and-card orders pick a deck per card, so Deck order is meaningless
+                const deckOrderEnabled: boolean = ![
+                    "EveryCardRandomDeckAndCard",
+                    "DueFirstRandomDeckAndCard",
+                ].includes(this.settingsManager.settings.flashcardCardOrder);
                 setting.setName(t("REVIEW_DECK_ORDER")).addDropdown((dropdown) =>
                     dropdown
                         .addOptions(

@@ -63,8 +63,10 @@ export class NoteQuestionParser {
             tagCacheList.some((item) => SettingsUtil.isFlashcardTag(this.settings, item)) ||
             folderTopicPath.hasPath;
         if (hasTopicPaths) {
-            // Reading the file is relatively an expensive operation, so we only do this when needed
-            const noteText: string = await noteFile.read();
+            // Reading the file is relatively an expensive operation, so we only do this when needed.
+            // Use the cached read: parsing is read-only, and a full vault scan would otherwise do a
+            // fresh disk read for every flashcard note on every review/sync.
+            const noteText: string = await noteFile.cachedRead();
 
             // Now that we know there are relevant flashcard tags in the file, we can get the more detailed info
             // that includes the line numbers of each tag
@@ -140,8 +142,16 @@ export class NoteQuestionParser {
                 cardScheduleInfoList = cardScheduleInfoList.slice(0, correctLength);
             }
 
+            const cardSuspendedList: boolean[] = DataStore.getInstance().createSuspendedList(
+                question.questionText.original,
+            );
+
             // Create the list of card objects, and attach to the question
-            const cardList: Card[] = this.createCardList(cardFrontBackList, cardScheduleInfoList);
+            const cardList: Card[] = this.createCardList(
+                cardFrontBackList,
+                cardScheduleInfoList,
+                cardSuspendedList,
+            );
             question.setCardList(cardList);
             result.push(question);
         }
@@ -183,6 +193,7 @@ export class NoteQuestionParser {
     private createCardList(
         cardFrontBackList: CardFrontBack[],
         cardScheduleInfoList: RepItemScheduleInfo[],
+        cardSuspendedList: boolean[],
     ): Card[] {
         const siblings: Card[] = [];
 
@@ -200,6 +211,7 @@ export class NoteQuestionParser {
             });
 
             cardObj.scheduleInfo = hasScheduleInfo ? schedule : null;
+            cardObj.isSuspended = i < cardSuspendedList.length && cardSuspendedList[i];
 
             siblings.push(cardObj);
         }

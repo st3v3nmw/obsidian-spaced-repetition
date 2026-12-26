@@ -38,6 +38,11 @@ const en: IBaseLocale = {
     DELETE_CARD: "Delete Card",
     DELETE_CARD_CONFIRMATION:
         "This action cannot be undone and might alter your notes in unwanted ways. Are you sure you want to delete this card?",
+    SUSPEND_CARD: "Suspend card",
+    CARD_SUSPENDED:
+        'Card suspended. It won\'t be shown again until you run "Unsuspend flashcards in this note" on its note.',
+    UNSUSPEND_CARDS_IN_NOTE: "Unsuspend flashcards in this note",
+    CARDS_UNSUSPENDED: "Unsuspended ${count} card(s).",
 
     // main.ts
     OPEN_NOTE_FOR_REVIEW: "Review a note",
@@ -101,7 +106,7 @@ const en: IBaseLocale = {
         '<a href="${translationContributionUrl}">Here\'s</a> how to translate the plugin to another language.',
     FOLDERS_TO_IGNORE: "Folders to ignore",
     FOLDERS_TO_IGNORE_DESC:
-        "Enter folder paths or glob patterns on separate lines e.g. Templates/Scripts or **/*.excalidraw.md. This setting is common to both flashcards and notes.",
+        "Enter folder paths or glob patterns on separate lines e.g. Templates/Scripts or **/*.excalidraw.md.",
     OBSIDIAN_INTEGRATION: "Integration into Obsidian",
     FLASHCARDS: "Flashcards",
     FLASHCARD_EASY_LABEL: "Easy Button Text",
@@ -148,6 +153,8 @@ const en: IBaseLocale = {
     REVIEW_CARD_ORDER_NEW_FIRST_RANDOM: "Randomly within a deck (All new cards first)",
     REVIEW_CARD_ORDER_DUE_FIRST_RANDOM: "Randomly within a deck (All due cards first)",
     REVIEW_CARD_ORDER_RANDOM_DECK_AND_CARD: "Random card from random deck",
+    REVIEW_CARD_ORDER_DUE_FIRST_RANDOM_DECK_AND_CARD:
+        "Random card from random deck (All due cards first)",
     REVIEW_DECK_ORDER: "Order decks are displayed during review",
     REVIEW_DECK_ORDER_PREV_DECK_COMPLETE_SEQUENTIAL:
         "Sequentially (once all cards in previous deck reviewed)",

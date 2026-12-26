@@ -129,15 +129,6 @@ export class DataManager {
 
             const notes: TFile[] = this.plugin.app.vault.getMarkdownFiles();
             for (const noteFile of notes) {
-                // Skip files in the note ignore folder
-                if (
-                    SettingsUtil.isPathInFoldersToIgnore(
-                        this.settingsManager.settings,
-                        noteFile.path,
-                    )
-                )
-                    continue;
-
                 const file: SRNoteTFile = this.createSRNoteTFile(noteFile);
                 await this.osrCore.processFile(file);
             }
@@ -239,6 +230,24 @@ export class DataManager {
     }
 
     /**
+     * Unsuspends all suspended flashcards in a note and resyncs, so that they show up for review again.
+     *
+     * @param {TFile} noteFile - The note file.
+     * @returns {Promise<number>} - The number of cards that were unsuspended.
+     */
+    async unsuspendCardsInNote(noteFile: TFile): Promise<number> {
+        const note: Note | null = await this.loadNote(noteFile);
+        if (note === null) throw new Error(`Could not load note: ${noteFile.path}`);
+
+        const unsuspendedCount: number = note.unsuspendAllCards();
+        if (unsuspendedCount > 0) {
+            await note.writeNoteFile(this.settingsManager.settings);
+            await this.sync();
+        }
+        return unsuspendedCount;
+    }
+
+    /**
      * Saves the review response for a note.
      *
      * @param {TFile} note - The note file.
@@ -252,7 +261,7 @@ export class DataManager {
 
         const noteSrTFile: ISRNoteTFile = this.createSRNoteTFile(note);
 
-        if (SettingsUtil.isPathInFoldersToIgnore(this.settingsManager.settings, note.path)) {
+        if (SettingsUtil.isPathInNoteFoldersToIgnore(this.settingsManager.settings, note.path)) {
             new Notice(t("NOTE_IN_IGNORED_FOLDER"));
             return;
         }
