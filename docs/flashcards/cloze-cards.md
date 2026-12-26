@@ -1,250 +1,222 @@
 # Cloze Cards
 
-With [Single & Multiline Cards](../flashcards/q-and-a-cards.md) the text of both the front and back of each card is specified.
+With [Question & Answer cards](q-and-a-cards.md), you write the front and back separately. With **cloze cards**, you write one block of text and mark the words or phrases to hide during review. Each hidden part is a **cloze deletion**.
 
-With `cloze` cards a single text is specified, together with an identification of which parts of the text should be obscured.
+---
 
-The front of the card is displayed as the text with (one or more) `cloze deletions` obscured.
+## Default Syntax
+
+By default, the plugin uses the highlight cloze pattern `==[123;;]answer[;;hint]==`. These forms work without changing any settings:
+
+| Form | Meaning |
+| --- | --- |
+| `==answer==` | Basic cloze deletion (shows `[...]` on the front) |
+| `==answer;;hint==` | Cloze deletion with a hint (shows `[hint]` on the front) |
+| `==1;;answer==` | Numbered cloze deletion (group deletions with the same number on one card) |
+| `==1;;answer;;hint==` | Numbered cloze deletion with a hint |
+| `==ashh;;answer==` | Overlapping cloze deletion (`a` ask, `h` hide, `s` show per card) |
+
+### Built-in Cloze Toggles
+
+In **Settings > Flashcards > Flashcard Separators**, three toggles add or remove standard patterns in **Cloze Patterns**:
+
+- **Convert `==highlights==` to clozes** (`==[123;;]answer[;;hint]==`, enabled by default)
+- **Convert `**bolded text**` to clozes** (`**[123;;]answer[;;hint]**`, off by default)
+- **Convert `{{curly brackets}}` to clozes** (`{{[123;;]answer[;;hint]}}`, off by default)
+
+You can enable more than one toggle at once, or add your own syntax under [Custom Cloze Patterns](#custom-cloze-patterns).
+
+---
 
 ## Cloze Deletions
 
-A part of the card text is identified as a cloze deletion by surrounding it with the `cloze delimiter`.
-
 ### Single Cloze Deletion
 
-By default, the cloze delimiter is `==`, and a simple cloze card would be:
-
-```
-The first female prime minister of Australia was ==Julia Gillard==
+```markdown
+The first female prime minister of Australia was ==Julia Gillard==.
 ```
 
-!!! note "Displayed when reviewed"
-
-    <div class="grid" markdown>
-
-    !!! tip "Initial View"
-
-        The first female prime minister of Australia was [...]
-
-    !!! tip "After `Show Answer` Clicked"
-
-        The first female prime minister of Australia was Julia Gillard
-
-    </div>
+| Card Front | Card Back |
+| --- | --- |
+| The first female prime minister of Australia was [...]. | The first female prime minister of Australia was Julia Gillard. |
 
 ### Multiple Cloze Deletions
 
-If the card text identifies multiple parts as cloze deletions, then multiple cards will be shown for review, each one occluding one deletion, while leaving the other deletions visible.
-
-For instance, the following note:
+When one block has multiple cloze deletions, the plugin generates one sibling card per deletion. Each card hides its target deletion and leaves the others visible:
 
 ```markdown
-The first female ==prime minister== of Australia was ==Julia Gillard==
+The first female ==prime minister== of Australia was ==Julia Gillard==.
 ```
 
-!!! note ""
+| Card | Front | Back |
+| --- | --- | --- |
+| Card 1 | The first female [...] of Australia was Julia Gillard. | The first female prime minister of Australia was Julia Gillard. |
+| Card 2 | The first female prime minister of Australia was [...]. | The first female prime minister of Australia was Julia Gillard. |
 
-    <div class="grid" markdown>
+These cards are [sibling cards](flashcards-overview.md#sibling-cards). Turn on [Bury sibling cards until the next day](../user-options.md#tags-folders) to review at most one sibling card per day.
 
-    !!! tip "Card 1 Initial View"
+Text cloze deletions must stay on a single line. To include blank lines inside a cloze card, see [Cards with Blank Lines](cards-with-blank-lines.md).
 
-        The first female [...] of Australia was Julia Gillard
-
-    !!! tip "Card 2 Initial View"
-
-        The first female prime minister of Australia was [...]
-
-    </div>
-
-!!! tip "After `Show Answer` Clicked (same for both cards)"
-
-    The first female prime minister of Australia was Julia Gillard
-
-These two cards are considered sibling cards. See [sibling cards](flashcards-overview.md#sibling-cards) regarding the
-[Bury sibling cards until the next day](../user-options.md#flashcard-review) scheduling option.
+---
 
 ## Cloze Types
 
+All examples below use the default `==[123;;]answer[;;hint]==` pattern. If you prefer footnote syntax such as `==answer==^[hint][^1]`, see [Custom Cloze Patterns](#custom-cloze-patterns) first.
+
 ### Simplified Clozes
 
-Simplified Clozes are the Cloze Type we have been using so far. They keep working as before, but now you can add hints to them. That means each card will occlude one deletion, showing its hint if available, while leaving the other deletions visible.
+Simplified clozes hide one deletion per card and leave the others visible. Add an optional hint after the answer, separated by `;;`:
 
-For instance, the following note:
-
-```
-This ==note== doesn't need to have ==number==^[hint] on clozes
+```markdown
+This ==note== does not need a ==number;;hint== on clozes.
 ```
 
-Will generate two cards, with the following fronts:
+This generates two cards:
 
-1. `This [...] doesn't need to have number on clozes`
-2. `This note doesn't need to have [hint] on clozes`
+1. Front: `This [...] does not need a number on clozes.`
+2. Front: `This note does not need a [hint] on clozes.`
 
-And both will have the same back:
-
-```
-This note doesn't need to have number on clozes
-```
+Both cards share the same back: `This note does not need a number on clozes.`
 
 ### Classic Clozes
 
-Classic Clozes are the same as Simplified Clozes, but they also have a sequence number used to sort and group deletions.
+Classic clozes add a sequence number before `;;` to order cards and group multiple deletions onto the same card:
 
-For instance, the following note:
-
-```
-This is a ==cloze==^[a hint][^1]. This is ==too, but without hint==[^2]. And this one is asked ==together with the first cloze==[^1].
+```markdown
+This is a ==1;;cloze;;a hint==. This is ==2;;too, but without hint==. And this one is asked ==1;;together with the first cloze==.
 ```
 
-Will generate two cards, with the following fronts:
+This generates two cards:
 
-1. `This is a [a hint]. This is too, but without hint. And this one is asked [...].`
-2. `This is a cloze. This [...]. And this one is asked together with the first cloze.`
+1. Front: `This is a [a hint]. This is too, but without hint. And this one is asked [...].`
+2. Front: `This is a cloze. This is [...]. And this one is asked together with the first cloze.`
 
-And both will have the same back:
-
-```
-This is a cloze. This is too, but without hint. And this one is asked together with the first cloze.
-```
+Both cards share the same back: `This is a cloze. This is too, but without hint. And this one is asked together with the first cloze.`
 
 ### Generalized Cloze Overlapping
 
-The Cloze Overlapping Generalization allows you to dictate the behavior of each deletion individually. Each deletion has its own set of actions that indicate how it will behave on each card:
+Generalized Cloze Overlapping lets you control how each deletion appears on every card in a list or sequence. Write one letter per card before `;;`:
 
-- `a` for ask (hide the deletion answer in the front of the card while showing it in the back).
-- `h` for hide (hide the deletion answer both in the front and back of the card).
-- `s` for show (show the deletion answer both in the front and back of the card).
+- `a` (ask): hide on the front, reveal on the back.
+- `h` (hide): hide on both the front and the back.
+- `s` (show): show on both the front and the back.
 
-For instance, the following note:
-
-```
-==Some context for items 2 and 4, but that could spoil items 1 and 3. Note that this doesn't even need to be asked==[^hshs]
-.
-- ==Item 1==[^ashh]
-- ==Item 2==[^hash]
-- ==Item 3==[^hhas]
-- ==Item 4==[^hhha]
+```markdown
+==hshs;;Some context for items 2 and 4 that would spoil items 1 and 3.==
+- ==ashh;;Item 1==
+- ==hash;;Item 2==
+- ==hhas;;Item 3==
+- ==hhha;;Item 4==
 ```
 
-In this example, 4 cards will be generated, where items 1 to 4 will be asked sequentially. When asking Item 1, all other text will be hidden. When asking Item 2, just the Item 1 and the context will be displayed. When asking Item 3, only the Item 2 will be displayed. Finally, when asking Item 4, both the Item 3 and the context text will be displayed.
+This generates 4 cards, asking items 1 through 4 in order:
+
+- Card 1 asks Item 1 while hiding the context and items 2 to 4.
+- Card 2 asks Item 2 while showing the context and Item 1, and hiding items 3 and 4.
+- Card 3 asks Item 3 while showing Item 2 and hiding the context and items 1 and 4.
+- Card 4 asks Item 4 while showing the context and Item 3, and hiding items 1 and 2.
+
+---
 
 ## Custom Cloze Patterns
 
-You can now create your own Cloze Patterns. For instance, to emulate Anki-like clozes (e.g., `{{1::text::hint}}`), simply add the following pattern to your settings:
+In **Settings > Flashcards > Flashcard Separators > Cloze Patterns**, you can define your own cloze syntax. Put one pattern per line.
 
-```
-{{[123::]answer[::hint]}}
-```
+Inside a pattern:
 
-Brackets `[]` delineate where the sequence number and hint will be placed, along with any additional characters of your choice (e.g., the `::` in the example above). Clozecraft automatically generates a regex pattern based on your custom pattern. Sequence numbers are identified by finding numbers between brackets, hints by finding the word `hint` in brackets, and the deleted text by finding the word `answer`.
+- `answer` marks where the hidden text goes.
+- Square brackets `[...]` mark optional parts for sequence numbers (`123`) and hints (`hint`), along with any delimiter characters you choose.
 
-Here are some examples of custom patterns:
+| Style | Pattern in Settings | Simplified | Numbered (Classic) | Overlapping |
+| --- | --- | --- | --- | --- |
+| Default highlight | `==[123;;]answer[;;hint]==` | `==Portuguese==` or `==Portuguese;;language==` | `==1;;Portuguese==` or `==1;;Portuguese;;language==` | `==a;;Portuguese==` or `==a;;Portuguese;;language==` |
+| Anki-like | `{{[123::]answer[::hint]}}` | `{{Portuguese}}` or `{{Portuguese::language}}` | `{{1::Portuguese}}` or `{{1::Portuguese::language}}` | `{{a::Portuguese}}` or `{{a::Portuguese::language}}` |
+| Footnote style | `==answer==[^\[hint\]][\[^123\]]` | `==Portuguese==` or `==Portuguese==^[language]` | `==Portuguese==[^1]` or `==Portuguese==^[language][^1]` | `==Portuguese==[^a]` or `==Portuguese==^[language][^a]` |
 
-| Explanation                                               | Pattern in the Settings               | Simplified Cloze Usage                                                                                  | Numbered Cloze Usage                                                                                            | Generalized Cloze Overlapping Usage                                                                             |
-| --------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Anki-Like Pattern                                         | `{{[123::]answer[::hint]}}`           | `Brazilians speak {{Portuguese}}`<br><br>Or, with hint:<br>`Brazilians speak {{Portuguese::language}}`  | `Brazilians speak {{1::Portuguese}}`<br><br>Or, with hint:<br>`Brazilians speak {{1::Portuguese::language}}`    | `Brazilians speak {{a::Portuguese}}`<br><br>Or, with hint:<br>`Brazilians speak {{a::Portuguese::language}}`    |
-| Highlighted pattern with hint and sequencer in footnotes. | `==answer==[^\\[hint\\]][\\[^123\\]]` | `Brazilians speak ==Portuguese==`<br><br>Or, with hint:<br>`Brazilians speak ==Portuguese==^[language]` | `Brazilians speak ==Portuguese==[^1]`<br><br>Or, with hint:<br>`Brazilians speak ==Portuguese==^[language][^1]` | `Brazilians speak ==Portuguese==[^a]`<br><br>Or, with hint:<br>`Brazilians speak ==Portuguese==^[language][^a]` |
+Two things to watch for when writing custom patterns:
 
-!!! warning
+- **Avoid conflicts with Q&A separators.** For example, the Anki-like pattern `{{[123::]answer[::hint]}}` uses `::`, which conflicts with the default single-line Q&A separator `::`. Change the single-line separator if you use `::` inside cloze patterns.
+- **Escape literal square brackets with a single backslash.** Settings are read verbatim, so write `\[` and `\]` (not double backslashes), as in `==answer==[^\[hint\]][\[^123\]]`.
 
-    Make sure that your custom cloze patterns do not conflict with other flashcard separators.<br/>
-    For instance, the Anki-Like pattern `{{[123::]answer[::hint]}}` conflicts with the default single line flashcard separator `::`.
+You can combine multiple patterns by placing each one on its own line in **Cloze Patterns**:
 
-!!! warning
-
-    You can use brackets as part of your pattern, but you need to [escape](https://en.wikipedia.org/wiki/Escape_character) them with `\\`.<br/>
-    For instance, in the pattern `==answer==[^\\[hint\\]][\\[^123\\]]`, the brackets _inside_ the outer brackets are escaped (`^\\[hint\\]` & `\\[^123\\]`).
-
-In your settings, you can add multiple patterns at once, separating them with a new line:
-
-```
-{{[123::]answer[::hint]}}
-==answer==[^\\[hint\\]][\\[^123\\]]
+```text
+{{[123;;]answer[;;hint]}}
+==answer==[^\[hint\]][\[^123\]]
 ```
 
-Then, you can use them in your notes:
+Then use them in the same note:
 
-```
-This note has both ==highlighted clozes==[^1] and {{2::anki like clozes}}
-
-And this note has both ==highlighted clozes==^[footnote hint][^1] and {{2::anki like clozes::anki like hint}}
+```markdown
+This card mixes ==highlighted clozes==[^1] and {{2;;curly clozes}}.
 ```
 
-!!! warning
+All deletions within the same flashcard block must use the same Cloze Type (all Simplified, all Classic, or all Overlapping). Separate flashcard blocks in the same note can use different Cloze Types.
 
-    Remember, deletions must be of the same Cloze Type. You can't mix, for instance, a Classic Cloze with a Simplified Cloze in the same note, as they employ different ways to sort and identify the cards.
+---
+
+## Cloze Input Fields
+
+Turn on **Convert cloze patterns to input fields** in **Settings > User Interface > Flashcards** to type your answer directly on the card front. Each text cloze becomes a text box with the first box focused automatically, and pressing `Enter` reveals the back. On the back, your typed answer is compared against the expected answer (case-sensitive): exact matches appear in green, while mismatches show your input in red with strikethrough followed by the correct answer in green.
+
+Cloze input fields apply to text clozes only. Math clozes written with `\cloze` stay rendered as MathJax formulas.
+
+![Cloze card with an input field](../assets/desktop/flashcard-cloze-input-light.png#only-light)
+![Cloze card with an input field](../assets/desktop/flashcard-cloze-input-dark.png#only-dark)
+
+---
 
 ## Clozes in Math (LaTeX)
 
-Inside inline (`$...$`) or block (`$$...$$`) math, mark a cloze deletion with the `\cloze{answer}{hint}` macro.
-The other cloze delimiters are unsuitable inside math: `==` and `**` change the LaTeX rendering, and `{{...}}` collides with LaTeX's own use of braces. So inside `$...$` and `$$...$$` your cloze patterns are not looked for at all: braces there belong to LaTeX (e.g. `\frac{{a}}{b}` or `{{n} \choose {k}}` stay ordinary formulas), and `\cloze` is the only way to make a deletion.
+Inside inline math (`$...$`) or block math (`$$...$$`), mark a cloze deletion with the `\cloze{answer}{hint}` macro.
 
-The hint is the second argument, and it is optional: `\cloze{answer}` works too. A brace group written right after the answer is always read as the hint (as in TeX, spaces in between are skipped), so if a formula continues with a group, give the hint explicitly, even empty: `\cloze{f}{}{(x)}`.
+Standard cloze delimiters do not work inside math because `==` and `**` alter LaTeX output and `{{...}}` collides with LaTeX braces. Inside `$...$` and `$$...$$`, your text cloze patterns are ignored so ordinary formulas such as `\frac{{a}}{b}` or `{{n} \choose {k}}` stay untouched, and `\cloze` is the only way to create a deletion.
 
-When you **read** a note, `\cloze{answer}{hint}` renders as just the `answer`, so the formula looks normal.
-When you **review**, the answer is hidden on the front (shown as `[hint]`, or `[…]` when no hint is given) and revealed on the back.
+The second argument (`hint`) is optional, so `\cloze{answer}` works on its own. Because TeX reads an immediately following brace group as the second argument (skipping spaces in between), pass an empty hint when a formula continues with a brace group, such as `\cloze{f}{}{(x)}`.
 
-For instance, the following note:
+When you read a note, `\cloze{answer}{hint}` renders as just `answer`, so the formula looks normal. When you review, the answer is hidden on the front (shown as `[hint]`, or `[…]` without a hint) and revealed on the back.
 
-```
+```markdown
 $$
 \cloze{c^2}{} = \cloze{a^2 + b^2}{Pythagoras}
 $$
 ```
 
-Generates two sibling cards, with the following fronts:
+This generates two sibling cards:
 
-!!! note ""
+| Card | Front | Back |
+| --- | --- | --- |
+| Card 1 | […] = *a*<sup>2</sup> + *b*<sup>2</sup> | *c*<sup>2</sup> = *a*<sup>2</sup> + *b*<sup>2</sup> |
+| Card 2 | *c*<sup>2</sup> = [Pythagoras] | *c*<sup>2</sup> = *a*<sup>2</sup> + *b*<sup>2</sup> |
 
-    <div class="grid" markdown>
+![Math cloze card in review](../assets/desktop/flashcard-cloze-math-light.png#only-light)
+![Math cloze card in review](../assets/desktop/flashcard-cloze-math-dark.png#only-dark)
 
-    !!! tip "Card 1 Initial View"
+Answers can contain braces, fractions, roots, and nested LaTeX, such as `\cloze{\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}}{}`.
 
-        […] = *a*<sup>2</sup> + *b*<sup>2</sup>
+### Sequence Numbers and Overlapping in Math
 
-    !!! tip "Card 2 Initial View"
+`\cloze` supports [Classic Clozes](#classic-clozes) and [Generalized Cloze Overlapping](#generalized-cloze-overlapping) through an optional first argument in square brackets:
 
-        *c*<sup>2</sup> = [Pythagoras]
+- `\cloze[1]{answer}{hint}`: a sequence number. Deletions with the same number are asked on the same card, in numerical order.
+- `\cloze[ash]{answer}{hint}`: an overlapping string. The *i*-th letter sets what the deletion does on card *i* (`a` ask, `h` hide, `s` show).
 
-    </div>
-
-!!! tip "After `Show Answer` Clicked (same for both cards)"
-
-    *c*<sup>2</sup> = *a*<sup>2</sup> + *b*<sup>2</sup>
-
-The answer may contain braces, fractions, roots, and other nested LaTeX — for example `\cloze{\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}}{}` — and is parsed correctly.
-
-### Sequence numbers and overlapping in math
-
-Like the other cloze syntaxes, `\cloze` supports [Classic Clozes](#classic-clozes) and [Generalized Cloze Overlapping](#generalized-cloze-overlapping), through an optional first argument in square brackets, as in LaTeX:
-
-- `\cloze[1]{answer}{hint}`: a sequence number. Deletions with the same number are asked on the same card, and cards follow the numbers.
-- `\cloze[ash]{answer}{hint}`: an overlapping string. The i-th letter says what the deletion does on card i: `a` ask, `h` hide, `s` show.
-
-For instance:
-
-```
+```markdown
 $$
 \cloze[1]{(a+b)^2}{} = \cloze[2]{a^2 + 2ab + b^2}{} \quad \text{and} \quad \cloze[1]{(a-b)^2}{} = a^2 - 2ab + b^2
 $$
 ```
 
-asks both squares on card 1 and the expansion on card 2. Without the brackets, `\cloze{answer}{hint}` works as before: one card per deletion.
+This asks both squares on card 1 and the expansion on card 2. Without square brackets, `\cloze{answer}{hint}` creates one card per deletion.
 
-!!! note
+`\cloze` works inside math regardless of your configured text cloze patterns, so you do not need to add it to [Custom Cloze Patterns](#custom-cloze-patterns).
 
-    `\cloze` works inside math regardless of the cloze patterns configured in your settings. It does not need to be added to [Custom Cloze Patterns](#custom-cloze-patterns).
+A single card can also mix `\cloze` with text cloze patterns. Without sequence numbers, each deletion becomes its own card (`\cloze` cards first):
 
-!!! note
+```markdown
+$E = \cloze{mc^2}{}$ was published in ==1905==
+```
 
-    A note may mix `\cloze` with the other cloze syntaxes; all its deletions are expanded together, following the same rules. Without sequence numbers each deletion becomes its own card (the `\cloze` ones first):
+This produces two cards: one hiding `mc^2` and one hiding `1905`. Sequence numbers are shared across syntaxes, so `\cloze[1]{mc^2}{}` and `==1;;1905==` are asked on the same card.
 
-    ```
-    $E = \cloze{mc^2}{}$ was published in ==1905==
-    ```
-
-    gives two cards — one hiding `mc^2`, one hiding `1905`. Sequence numbers are shared between the syntaxes, so `\cloze[1]{mc^2}{}` and `==1;;1905==` are asked on the same card.
-
-!!! warning
-
-    A note that is already open when the plugin loads may show `\cloze` unrendered until its view is rebuilt: switch to another note and back, or reopen the note. Notes opened afterwards render correctly straight away.
+If a note is already open when the plugin loads, `\cloze` may appear unrendered until its view refreshes. Switch to another note and back, or reopen the note. Notes opened afterward render right away.

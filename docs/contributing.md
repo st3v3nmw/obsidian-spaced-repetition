@@ -21,14 +21,16 @@ The plugin has been translated into the following languages by the Obsidian comm
 - Dutch / Nederlands
 - French / français
 - German / Deutsch
+- Hebrew / עברית
 - Italian / Italiano
-- Korean / 한국어
 - Japanese / 日本語
+- Korean / 한국어
 - Polish / Polski
 - Portuguese (Brazil) / Português do Brasil
-- Spanish / Español
 - Russian / русский
+- Spanish / Español
 - Turkish / Türkçe
+- Ukrainian / Українська
 
 ### Steps
 

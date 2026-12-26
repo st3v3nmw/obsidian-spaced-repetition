@@ -1,180 +1,84 @@
 # Question & Answer Cards
 
-!!! note
+Question & Answer (Q&A) cards pair a prompt on the front with an answer on the back. Cards must belong to a deck before they appear in reviews, either through a tag such as `#flashcards` or through folder-based decks. See [Decks & Filtering](decks.md) for setup details.
 
-    Cards must be assigned to a deck, either using an Obsidian tag such as `#flashcard` or by using the
-    folder structure within the vault.
-
-    See [Decks](decks.md) for further details.
+---
 
 ## Single-line Basic
 
-The prompt and the answer are separated by `::` (this can be configured in [settings](../user-options.md#flashcard-separators)).
+Separate the prompt and answer with `::` (configurable under [Settings > Flashcards > Flashcard Separators](../user-options.md#flashcard-separators)):
 
 ```markdown
-the question goes on this side::answer goes here!
+What is the capital of Kenya?::Nairobi
 ```
 
-!!! note "Displayed when reviewed"
+| Card Front | Card Back |
+| --- | --- |
+| What is the capital of Kenya? | Nairobi |
 
-    <div class="grid" markdown>
-
-    !!! tip "Card Front"
-
-        the question goes on this side
-
-    !!! tip "Card Back"
-
-        answer goes here!
-
-    </div>
+---
 
 ## Single-line Bidirectional
 
-Two cards are created from the single flashcard text.
-
-The two parts are separated by `:::` (this can be configured in [settings](../user-options.md#flashcard-separators)).
-
-For example:
+Separate two sides with `:::` to generate two sibling cards, one in each direction (configurable under [Settings > Flashcards > Flashcard Separators](../user-options.md#flashcard-separators)):
 
 ```markdown
-info 1:::info 2
+Bonjour:::Hello
 ```
 
-!!! note "Card 1"
+| Card | Front | Back |
+| --- | --- | --- |
+| Card 1 | Bonjour | Hello |
+| Card 2 | Hello | Bonjour |
 
-    <div class="grid" markdown>
-
-    !!! tip "Front"
-
-        info 1
-
-    !!! tip "Back"
-
-        info 2
-
-    </div>
-
-!!! note "Card 2"
-
-    <div class="grid" markdown>
-
-    !!! tip "Front"
-
-        info 2
-
-    !!! tip "Back"
-
-        info 1
-
-    </div>
-
-These two cards are considered sibling cards. See [sibling cards](flashcards-overview.md#sibling-cards) regarding the
-[Bury sibling cards until the next day](../user-options.md#flashcard-review) scheduling option.
+Both cards are [sibling cards](flashcards-overview.md#sibling-cards). Turn on [Bury sibling cards until the next day](../user-options.md#tags-folders) if you only want to review one direction per day.
 
 ---
 
 ## Multi-line Basic
 
-The front and the back of the card are separated by `?` (this can be configured in [settings](../user-options.md#flashcard-separators)).
+Put `?` on its own line between the front and back (configurable under [Settings > Flashcards > Flashcard Separators](../user-options.md#flashcard-separators)):
 
 ```markdown
-As per the definition
-of "multiline" the prompt
-can be on multiple lines
+What are the three primary
+colors of light?
 ?
-same goes for
-the answer
+Red, green, and blue.
 ```
 
-!!! note "Displayed when reviewed"
+| Card Front | Card Back |
+| --- | --- |
+| What are the three primary<br>colors of light? | Red, green, and blue. |
 
-    <div class="grid" markdown>
-
-    !!! tip "Card Front"
-
-        As per the definition <br/>
-        of "multiline" the prompt <br/>
-        can be on multiple lines
-
-    !!! tip "Card Back"
-
-        same goes for <br/>
-        the answer
-
-    </div>
-
-These can also span over multiple lines as long as both sides "touch" the `?`.
-
-See [Cards with Blank Lines](cards-with-blank-lines.md) if blank lines need to be included.
+By default, a blank line ends the card. Both sides must touch the `?` line unless you configure an end marker or use a fenced code block. See [Cards with Blank Lines](cards-with-blank-lines.md).
 
 ---
 
 ## Multi-line Bidirectional
 
-Two cards are created from the single flashcard text.
-
-The two parts are separated by `??` (this can be configured in [settings](../user-options.md#flashcard-separators)).
-
-For example:
+Put `??` on its own line between the two sides to generate two sibling cards (configurable under [Settings > Flashcards > Flashcard Separators](../user-options.md#flashcard-separators)):
 
 ```markdown
-info 1A
-info 1B
-info 1C
+Front line 1
+Front line 2
 ??
-info 2A
-info 2B
+Back line 1
+Back line 2
 ```
 
-These can also span over multiple lines as long as both sides "touch" the `??`:
-To include blank lines, see the section below.
+| Card | Front | Back |
+| --- | --- | --- |
+| Card 1 | Front line 1<br>Front line 2 | Back line 1<br>Back line 2 |
+| Card 2 | Back line 1<br>Back line 2 | Front line 1<br>Front line 2 |
 
-!!! note "Card 1"
-
-    <div class="grid" markdown>
-
-    !!! tip "Front"
-
-        info 1A <br/>
-        info 1B <br/>
-        info 1C
-
-    !!! tip "Back"
-
-        info 2A <br/>
-        info 2B
-
-    </div>
-
-!!! note "Card 2"
-
-    <div class="grid" markdown>
-
-    !!! tip "Front"
-
-        info 2A <br/>
-        info 2B
-
-    !!! tip "Back"
-
-        info 1A <br/>
-        info 1B <br/>
-        info 1C
-
-    </div>
-
-These two cards are considered sibling cards. See [sibling cards](flashcards-overview.md#sibling-cards) regarding the
-[Bury sibling cards until the next day](../user-options.md#flashcard-review) scheduling option.
+To include blank lines inside a multi-line card, see [Cards with Blank Lines](cards-with-blank-lines.md). Both cards are [sibling cards](flashcards-overview.md#sibling-cards), controlled by [Bury sibling cards until the next day](../user-options.md#tags-folders).
 
 ---
 
 ## Multiple Choice Questions
 
-You can create interactive multiple choice questions by combining the Multi-line format with standard Markdown checklists.
-Simply add a checklist on the front side of the card, marking the correct answer(s) with `[x]`.
+Combine a multi-line card (`?`) with a Markdown task list on the front side to create an interactive multiple choice card. Mark the correct option (or options) with `[x]` and incorrect options with `[ ]`:
 
-<!-- prettier-ignore -->
 ```markdown
 What is the capital of France?
 - [ ] London
@@ -184,20 +88,9 @@ What is the capital of France?
 Paris is the capital of France.
 ```
 
-!!! note "Displayed when reviewed"
+During review, the checkboxes are hidden and each item renders as a clickable option button. Clicking any option selects it and immediately flips the card to the back, highlighting correct options (`[x]`) in green and an incorrect choice in red, with the answer text shown below a divider.
 
-    <div class="grid" markdown>
+![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-light.png#only-light)
+![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-dark.png#only-dark)
 
-    !!! tip "Card Front"
-
-        What is the capital of France?<br/><br/>
-        🔘 London<br/>
-        🔘 Paris<br/>
-        🔘 Berlin<br/>
-
-    !!! tip "Card Back"
-
-        The correct option (`Paris`) is highlighted in green. If you selected a wrong option, it will be highlighted in red.<br/><br/>
-        Paris is the capital of France.
-
-    </div>
+Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple choice options.

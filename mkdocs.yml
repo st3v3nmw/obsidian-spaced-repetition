@@ -37,32 +37,34 @@ theme:
         - toc.follow
 
 nav:
-    - Home:
-          - Introduction: index.md
-          - Guides:
-                - Spaced Repetition Guides: resources.md
-          - Contributing:
-                - Contributing: contributing.md
-                - Changelog: changelog.md
-                - License: license.md
+    - Getting Started:
+          - Overview: index.md
+          - Quickstart: quickstart.md
+          - Spaced Repetition Guides: resources.md
     - Flashcards:
-          - Flashcards Overview: flashcards/flashcards-overview.md
+          - Overview: flashcards/flashcards-overview.md
           - Question & Answer Cards: flashcards/q-and-a-cards.md
           - Cloze Cards: flashcards/cloze-cards.md
           - Cards with Blank Lines: flashcards/cards-with-blank-lines.md
-          - Organizing into Decks: flashcards/decks.md
+          - Decks & Filtering: flashcards/decks.md
           - Reviewing & Cramming: flashcards/reviewing.md
           - Statistics: flashcards/statistics.md
     - Notes: notes.md
-    - User Options & Commands:
-          - User Options: user-options.md
-          - Commands: plugin-commands.md
-    - Algorithms & Data Storage:
+    - Scheduling & Storage:
           - Repetition Algorithms: algorithms.md
           - Data Storage: data-storage.md
+    - Reference:
+          - Settings: user-options.md
+          - Commands & Shortcuts: plugin-commands.md
+    - Project:
+          - Contributing: contributing.md
+          - Changelog: changelog.md
+          - License: license.md
 
 plugins:
     - search
+    - glightbox:
+          auto_themed: true
     - redirects:
           redirect_maps:
               zh/index.md: index.md
