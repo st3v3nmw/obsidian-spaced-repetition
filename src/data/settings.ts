@@ -52,7 +52,6 @@ export interface SRSettings {
     showStatusBar: boolean;
     showCardStatusBarItem: boolean;
     showNoteStatusBarItem: boolean;
-    showUpdateAvailableStatusBarItem: boolean;
     initiallyExpandAllSubdecksInTree: boolean;
     showContextInCards: boolean;
     showIntervalInReviewButtons: boolean;
@@ -143,7 +142,6 @@ export const DEFAULT_SETTINGS: SRSettings = {
     showStatusBar: true,
     showCardStatusBarItem: true,
     showNoteStatusBarItem: true,
-    showUpdateAvailableStatusBarItem: true,
     initiallyExpandAllSubdecksInTree: true,
     showContextInCards: true,
     showIntervalInReviewButtons: true,
