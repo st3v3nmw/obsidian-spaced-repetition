@@ -10,6 +10,9 @@ import { REPORTS_BRANCH, updateReportsBranch } from "./reports-branch.mts";
 
 export const MARKER = "<!-- e2e-report -->";
 const MAX_CAPTURES = 20;
+const MAX_STATE_ROWS = 10;
+const MAX_CELL_CHARS = 160;
+const SHORT_SHA = 7;
 const MAX_IMAGE_BYTES = 3_000_000;
 const SIDES = ["base", "branch", "diff"] as const;
 
@@ -30,7 +33,7 @@ interface Summary {
     captures: Capture[];
 }
 
-const code = (text: string | number, max = 160) => {
+const code = (text: string | number, max = MAX_CELL_CHARS) => {
     const clean = String(text).replace(/[`\r\n]+/g, " ");
     const short = clean.length > max ? `${clean.slice(0, max)}...` : clean;
     return `\`${short.replace(/\|/g, "\\|")}\``;
@@ -71,7 +74,7 @@ export function renderComment(
     imageUrl: string,
 ) {
     const lines = [MARKER, "### End-to-end report", ""];
-    const commit = `\`${sha.slice(0, 7)}\``;
+    const commit = `\`${sha.slice(0, SHORT_SHA)}\``;
 
     if (summary.skipped) {
         lines.push(`No e2e specs needed for ${commit}: ${code(summary.selection)}.`);
@@ -100,13 +103,13 @@ export function renderComment(
         lines.push("", `#### ${code(capture.name)} (${capture.status})`);
         if (capture.stateChanges.length > 0) {
             lines.push("", "| state | before | after |", "| --- | --- | --- |");
-            for (const change of capture.stateChanges.slice(0, 10)) {
+            for (const change of capture.stateChanges.slice(0, MAX_STATE_ROWS)) {
                 lines.push(
                     `| ${code(change.path)} | ${code(change.before)} | ${code(change.after)} |`,
                 );
             }
-            if (capture.stateChanges.length > 10) {
-                lines.push(`| ...${capture.stateChanges.length - 10} more | | |`);
+            if (capture.stateChanges.length > MAX_STATE_ROWS) {
+                lines.push(`| ...${capture.stateChanges.length - MAX_STATE_ROWS} more | | |`);
             }
         }
         const sides = SIDES.filter((side) => images.get(capture.name)?.includes(side));
@@ -172,7 +175,8 @@ function publishImages(
     });
 }
 
-function upsertComment(repo: string, pr: string, body: string): void {
+// A comment that already exists is always brought up to date, a new one is created only on request.
+function upsertComment(repo: string, pr: string, body: string, create: boolean): void {
     const existing = gh(
         "api",
         "--paginate",
@@ -194,7 +198,7 @@ function upsertComment(repo: string, pr: string, body: string): void {
             "-F",
             `body=@${file}`,
         );
-    } else {
+    } else if (create) {
         gh("api", `repos/${repo}/issues/${pr}/comments`, "-F", `body=@${file}`);
     }
 }
@@ -235,7 +239,7 @@ function main(): void {
         "\n",
     );
     if (state !== "open" || head !== sha) {
-        console.log(`#${pr} is ${state} at ${head}, not ${sha}; leaving it alone`);
+        console.log(`#${pr} is ${state} at ${head}, not ${sha}, so leaving it alone`);
         return;
     }
 
@@ -244,7 +248,8 @@ function main(): void {
         upsertComment(
             repo,
             pr,
-            `${MARKER}\n### End-to-end report\n\nThe run for \`${sha.slice(0, 7)}\` produced no report. [Run](${runUrl})`,
+            `${MARKER}\n### End-to-end report\n\nThe run for \`${sha.slice(0, SHORT_SHA)}\` produced no report. [Run](${runUrl})`,
+            true,
         );
         return;
     }
@@ -257,7 +262,8 @@ function main(): void {
     publishImages(repo, token, pr, runDir, reportDir, images);
 
     const imageUrl = `https://raw.githubusercontent.com/${repo}/${REPORTS_BRANCH}/pr-${pr}/${runDir}/img`;
-    upsertComment(repo, pr, renderComment(summary, images, sha, runUrl, imageUrl));
+    const worthSaying = summary.branchOk === false || summary.captures.length > 0;
+    upsertComment(repo, pr, renderComment(summary, images, sha, runUrl, imageUrl), worthSaying);
 }
 
 if (import.meta.filename === path.resolve(process.argv[1] ?? "")) main();

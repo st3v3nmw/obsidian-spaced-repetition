@@ -47,7 +47,7 @@ async function reviewFormat(format: Format): Promise<string> {
     await reviewTree();
     await openDeck(format);
     await reviewCards(CARD_COUNT, "good");
-    // One comment per question; the cloze note holds two cards in one comment.
+    // One comment per question. The cloze note holds two cards in one comment.
     await browser.waitUntil(
         async () => ((await read(format)).match(/<!--SR:/g) ?? []).length >= 4,
         {
