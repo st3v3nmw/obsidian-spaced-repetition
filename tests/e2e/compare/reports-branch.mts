@@ -7,7 +7,7 @@ export const REPORTS_BRANCH = "e2e-reports";
 const ATTEMPTS = 5;
 
 // The branch is a single force pushed commit, so deleted screenshots leave no history.
-// `change` returns whether it modified the checkout; a push that loses a race starts over.
+// `change` returns whether it modified the checkout. A push that loses a race starts over.
 export function updateReportsBranch(
     repo: string,
     token: string,

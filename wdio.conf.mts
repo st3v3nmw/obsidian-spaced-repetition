@@ -2,6 +2,7 @@ import { browser } from "@wdio/globals";
 import * as fs from "fs";
 import * as path from "path";
 
+import { currentSpec, saveCoverage } from "./tests/e2e/coverage";
 import { renderVault } from "./tests/e2e/render-vault.mts";
 
 // E2E_SPEC=a,b runs the spec files whose path contains one of the parts. E2E_MOBILE=0 skips mobile.
@@ -87,13 +88,21 @@ export const config: WebdriverIO.Config = {
     cacheDir: path.resolve(".obsidian-cache"),
 
     // Captures need the same window size in both runs. Not every platform can resize.
-    before: async () => {
+    before: async (capabilities, specs) => {
+        const mobile = (capabilities as any)["wdio:obsidianOptions"]?.emulateMobile
+            ? ".mobile"
+            : "";
+        process.env.E2E_COVERAGE_SPEC = `${path.basename(specs[0]).replace(".e2e.ts", "")}${mobile}`;
         if (!process.env.E2E_CAPTURE_DIR) return;
         try {
             await browser.setWindowSize(1280, 900);
         } catch {
-            console.warn("could not resize the window; captures may differ in size");
+            console.warn("could not resize the window, so captures may differ in size");
         }
+    },
+
+    after: async () => {
+        await saveCoverage(currentSpec());
     },
 
     mochaOpts: {
