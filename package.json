@@ -14,7 +14,6 @@
         "e2e:compare": "node tests/e2e/compare/run.mts",
         "e2e:coverage": "node tests/e2e/coverage-report.mts",
         "validate": "concurrently --kill-others-on-fail -g -p \"[{name}]\" -n \"format,lint,test\" \"pnpm:format\" \"pnpm:lint\" \"pnpm:test\"",
-        "precommit-msg": "echo 'Pre-commit checks...'",
         "changelog": "pnpm auto-changelog --template=compact --package --output docs/changelog.md && pnpm prettier --write docs/changelog.md"
     },
     "keywords": [
@@ -30,6 +29,7 @@
     "license": "MIT",
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@jest/globals": "^30.5.2",
         "@types/jest": "^30.0.0",
         "@types/mocha": "^10.0.10",
         "@types/node": "^25.9.12",
@@ -57,7 +57,6 @@
         "obsidian": "^1.14.4",
         "pixelmatch": "^8.0.0",
         "pngjs": "^7.0.0",
-        "pre-commit": "^1.2.2",
         "prettier": "^3.10.1",
         "ts-jest": "^29.4.15",
         "tslib": "^2.9.1",
@@ -69,19 +68,14 @@
         "webdriverio": "^10.2.0"
     },
     "dependencies": {
-        "@jest/globals": "^30.5.2",
         "chart.js": "^4.6.2",
         "clozecraft": "^0.4.0",
         "gridjs": "^6.2.0",
-        "minimatch": "^11.0.9",
+        "minimatch": "^11.0.23",
         "pagerank.js": "^1.0.2",
         "short-uuid": "^6.0.3",
         "ts-fsrs": "5.4.2"
     },
-    "pre-commit": [
-        "precommit-msg",
-        "validate"
-    ],
     "packageManager": "pnpm@11.6.0",
     "engines": {
         "pnpm": ">=11.6.0"
