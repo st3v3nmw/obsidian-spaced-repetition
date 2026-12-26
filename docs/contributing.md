@@ -161,7 +161,7 @@ this.app.emulateMobile(!this.app.isMobile);
 
 ### Unit Tests
 
-Unit tests use [Jest](https://jestjs.io/) with `jsdom` and `TZ=UTC` (configured in `jest.config.js`), and live in `tests/unit/`. Keep parsing and scheduling logic decoupled from Obsidian APIs so it can be unit tested directly. Jest enforces global coverage thresholds of `92%` statements and `88%` branches on tested `src/` modules.
+Unit tests use [Jest](https://jestjs.io/) with `jsdom` and `TZ=UTC` (configured in `jest.config.js`), and are in `tests/unit/`. Keep parsing and scheduling logic decoupled from Obsidian APIs so it can be unit tested directly. Jest enforces global coverage thresholds of `92%` statements and `88%` branches on tested `src/` modules.
 
 ### End-to-End Tests
 
@@ -180,9 +180,9 @@ Specs are in `tests/e2e/specs`, one file per feature area. Each spec runs agains
 
 ## Documentation
 
-The documentation is written in Markdown under `docs/` and built with [MkDocs](https://www.mkdocs.org/) and [MkDocs Material](https://squidfunk.github.io/mkdocs-material/getting-started/). Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.
+The documentation is written in Markdown under `docs/` and built with [ProperDocs](https://properdocs.org/) and [MkDocs Material](https://squidfunk.github.io/mkdocs-material/getting-started/). Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.
 
-Changes to `docs/` or `mkdocs.yml` are checked with `mkdocs build --strict` on pull requests and deployed automatically to [https://stephenmwangi.com/obsidian-spaced-repetition/](https://stephenmwangi.com/obsidian-spaced-repetition/) when merged into `main`.
+Changes to `docs/` or `properdocs.yml` are checked with `properdocs build --strict` on pull requests and deployed automatically to [https://stephenmwangi.com/obsidian-spaced-repetition/](https://stephenmwangi.com/obsidian-spaced-repetition/) when merged into `main`.
 
 ### Viewing Docs Locally
 
@@ -195,8 +195,8 @@ Initial setup:
 Preview and validate:
 
 1. Activate the virtual environment.
-2. Run `mkdocs serve` and open [http://127.0.0.1:8000/obsidian-spaced-repetition/](http://127.0.0.1:8000/obsidian-spaced-repetition/).
-3. Run `mkdocs build --strict` before opening a PR to catch broken links or anchors.
+2. Run `properdocs serve` and open [http://127.0.0.1:8000/obsidian-spaced-repetition/](http://127.0.0.1:8000/obsidian-spaced-repetition/).
+3. Run `properdocs build --strict` before opening a PR to catch broken links or anchors. Set `NO_MKDOCS_2_WARNING=1` to hide the MkDocs 2.0 notice from `mkdocs-material`.
 
 ### Regenerating Documentation Screenshots
 

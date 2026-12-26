@@ -274,48 +274,52 @@ describe("Documentation screenshots", () => {
     it("captures statistics charts and notes table", async () => {
         const mainHandle = await browser.getWindowHandle();
 
+        await browser.switchToWindow(mainHandle);
+        await setTheme("light");
+        await openSettingsTab();
+        await browser.execute(() => {
+            const root: HTMLElement = (window as any).app.setting.activeTab.containerEl;
+            const row = [...root.querySelectorAll(".setting-item")].find((e) =>
+                e.textContent?.includes("Statistics"),
+            );
+            row?.querySelector("button")?.click();
+        });
+        await browser.waitUntil(
+            async () =>
+                browser.execute(() => {
+                    const page = (window as any).app.setting.activeTab.containerEl.querySelector(
+                        ".sr-statistics-page",
+                    );
+                    return (
+                        !!page &&
+                        page.querySelectorAll("canvas").length >= 4 &&
+                        page.textContent?.includes("How Tides Work")
+                    );
+                }),
+            { timeoutMsg: "statistics page did not finish rendering" },
+        );
+
+        await browser.pause(400);
+
+        const handles = await browser.getWindowHandles();
+        let settingsHandle = mainHandle;
+        for (const handle of handles) {
+            await browser.switchToWindow(handle);
+            const hasStats = await browser.execute(
+                () => !!document.querySelector(".sr-statistics-page"),
+            );
+            if (hasStats) {
+                settingsHandle = handle;
+                break;
+            }
+        }
+
         for (const theme of ["light", "dark"] as const) {
             await browser.switchToWindow(mainHandle);
             await setTheme(theme);
-            await openSettingsTab();
-            await browser.execute(() => {
-                const root: HTMLElement = (window as any).app.setting.activeTab.containerEl;
-                const row = [...root.querySelectorAll(".setting-item")].find((e) =>
-                    e.textContent?.includes("Statistics"),
-                );
-                row?.querySelector("button")?.click();
-            });
-            await browser.waitUntil(
-                async () =>
-                    browser.execute(() => {
-                        const page = (
-                            window as any
-                        ).app.setting.activeTab.containerEl.querySelector(".sr-statistics-page");
-                        return (
-                            !!page &&
-                            page.querySelectorAll("canvas").length >= 4 &&
-                            page.textContent?.includes("How Tides Work")
-                        );
-                    }),
-                { timeoutMsg: "statistics page did not finish rendering" },
-            );
-
-            await browser.pause(400);
-
-            const handles = await browser.getWindowHandles();
-            let settingsHandle = mainHandle;
-            for (const handle of handles) {
-                await browser.switchToWindow(handle);
-                const hasStats = await browser.execute(
-                    () => !!document.querySelector(".sr-statistics-page"),
-                );
-                if (hasStats) {
-                    settingsHandle = handle;
-                    break;
-                }
-            }
-
             await browser.switchToWindow(settingsHandle);
+            await browser.pause(300);
+
             await browser.execute(() => {
                 const page = document.querySelector<HTMLElement>(".sr-statistics-page");
                 if (page) page.scrollTop = 0;
@@ -348,9 +352,9 @@ describe("Documentation screenshots", () => {
                 last?.scrollIntoView({ block: "end" });
             });
             await saveElement(".vertical-tab-content", `statistics-notes-${theme}.png`);
-
-            await browser.switchToWindow(mainHandle);
-            await browser.execute(() => (window as any).app.setting.close());
         }
+
+        await browser.switchToWindow(mainHandle);
+        await browser.execute(() => (window as any).app.setting.close());
     });
 });

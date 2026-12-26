@@ -4,20 +4,23 @@ on:
     pull_request:
         paths:
             - "docs/**"
-            - "mkdocs.yml"
+            - "properdocs.yml"
             - "requirements.txt"
             - ".github/workflows/docs.yml"
     push:
         branches: [main]
         paths:
             - "docs/**"
-            - "mkdocs.yml"
+            - "properdocs.yml"
             - "requirements.txt"
             - ".github/workflows/docs.yml"
     workflow_dispatch:
 
 permissions:
     contents: read
+
+env:
+    NO_MKDOCS_2_WARNING: "1"
 
 jobs:
     build:
@@ -37,7 +40,7 @@ jobs:
               run: pip install -r requirements.txt
 
             - name: Build documentation (strict)
-              run: mkdocs build --strict
+              run: properdocs build --strict
 
     deploy:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -65,6 +68,6 @@ jobs:
               run: pip install -r requirements.txt
 
             - name: Deploy documentation
-              run: mkdocs gh-deploy --force --clean --strict --verbose
+              run: properdocs gh-deploy --force --clean --strict --verbose
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

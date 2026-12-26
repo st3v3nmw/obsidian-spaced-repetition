@@ -38,7 +38,7 @@ jobs:
                   BASE_REF: ${{ github.base_ref }}
               run: |
                   # Nothing here reaches the plugin or the specs.
-                  none='^(docs/|tests/unit/|\.github/ISSUE_TEMPLATE/|\.github/dependabot\.yml|\.github/workflows/(docs|e2e|e2e-cleanup|e2e-report|pr|release|test)\.yml|styles\.css|versions\.json|mkdocs\.yml|requirements\.txt|jest\.config\.js|eslint\.config\.mjs|\.prettier|\.gitignore|LICENSE|codecov\.yml)'
+                  none='^(docs/|tests/unit/|tests/e2e/screenshots/|\.github/ISSUE_TEMPLATE/|\.github/dependabot\.yml|\.github/workflows/(docs|e2e|e2e-cleanup|e2e-report|pr|release|test)\.yml|styles\.css|versions\.json|properdocs\.yml|requirements\.txt|jest\.config\.js|eslint\.config\.mjs|\.prettier|\.gitignore|LICENSE|codecov\.yml)'
                   # Dependencies and build settings only need the smoke specs.
                   smoke='^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|manifest\.json|esbuild\.config\.mjs|tsconfig\.json)$'
                   specs='^tests/e2e/specs/.+\.e2e\.ts$'

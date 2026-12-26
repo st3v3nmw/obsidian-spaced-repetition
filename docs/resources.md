@@ -38,7 +38,7 @@ Notes work best for review when you engage with them actively instead of just re
 
 You can also use whole-note review for a writing inbox, inspired by [Andy Matuschak's spaced repetition writing inbox](https://notes.andymatuschak.org/z7iCjRziX6V6unNWL81yc2dJicpRw2Cpp9MfQ) (originally suggested for this plugin in [issue #15](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/15)).
 
-Videos walking through this workflow in Obsidian:
+Videos showing this workflow in Obsidian:
 
 - English: [Obsidian: inbox review with spaced repetition by @aviskase :fontawesome-brands-youtube:{ .youtube }](https://youtu.be/zG5r7QIY_TM)
 - Russian (русский): [Разгребатель инбокса заметок как у Andy Matuschak в Obsidian by @YuliyaBagriy_ru :fontawesome-brands-youtube:{ .youtube }](https://youtu.be/CF6SSHB74cs)
