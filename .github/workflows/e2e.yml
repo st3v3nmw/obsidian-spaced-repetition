@@ -22,8 +22,13 @@ permissions:
 
 jobs:
     e2e:
+        name: e2e (${{ matrix.obsidian_version }})
         runs-on: ubuntu-latest
         timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                obsidian_version: ${{ fromJSON(github.event_name == 'schedule' && '["latest", "earliest"]' || format('["{0}"]', inputs.obsidian_version || 'latest')) }}
 
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,5 +47,6 @@ jobs:
 
             - name: Run e2e tests
               env:
-                  OBSIDIAN_VERSION: ${{ inputs.obsidian_version }}
+                  OBSIDIAN_VERSION: ${{ matrix.obsidian_version }}
+                  E2E_SMOKE: ${{ github.event_name == 'push' && '1' || '' }}
               run: xvfb-run --auto-servernum pnpm test:e2e

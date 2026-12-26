@@ -245,7 +245,7 @@ describe("Scheduling", function () {
         });
 
         it("moves a new interval off a crowded day when load balancing is on", async function () {
-            // Good on a 30 day card with ease 250 gives 75 days; two other cards are already due that day.
+            // Good on a 30 day card with ease 250 gives 75 days, and two other cards are already due that day.
             const crowd = `<!--SR:!${isoDate(75)},30,250-->`;
             await writeNote(
                 "Scheduling/Crowd.md",

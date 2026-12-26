@@ -1,3 +1,4 @@
+// @e2e smoke
 import { browser, expect } from "@wdio/globals";
 
 import { capture } from "../capture";
