@@ -48,4 +48,5 @@ jobs:
             - name: Run e2e tests
               env:
                   OBSIDIAN_VERSION: ${{ matrix.obsidian_version }}
+                  E2E_SMOKE: ${{ github.event_name == 'push' && '1' || '' }}
               run: xvfb-run --auto-servernum pnpm test:e2e
