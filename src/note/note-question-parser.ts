@@ -181,7 +181,6 @@ export class NoteQuestionParser {
             parsedQuestionInfo.firstLineNum,
         );
         const result = Question.Create(
-            this.settings,
             parsedQuestionInfo,
             null, // We haven't worked out the TopicPathList yet
             textDirection,
