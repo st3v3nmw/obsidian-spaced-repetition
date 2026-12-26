@@ -1,30 +1,20 @@
-import { request } from "obsidian";
-
-import { SettingsManager } from "src/data/settings-manager";
 import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
 import { FlashcardReviewMode } from "src/scheduling/flashcard-review-sequencer";
 import CounterStatusBarItem from "src/ui/obsidian-ui-components/statusbar-items/counter-statusbar-item";
-import TextStatusBarItem from "src/ui/obsidian-ui-components/statusbar-items/text-statusbar-item";
 
-export type StatusBarItemPurpose = "card-review" | "note-review" | "update-available";
+export type StatusBarItemPurpose = "card-review" | "note-review";
 export const StatusBarItemTypesArray: ReadonlyArray<StatusBarItemPurpose> = [
     "card-review",
     "note-review",
-    "update-available",
 ];
 
-const UPDATE_CHECK_TIMEOUT_MS = 10_000;
-
 export default class StatusBarManager {
-    private statusBarItems: TextStatusBarItem[];
-    private updateCheck: Promise<void> | null = null;
+    private statusBarItems: CounterStatusBarItem[];
     protected plugin: SRPlugin;
-    private settingsManager: SettingsManager;
 
-    constructor(plugin: SRPlugin, settingsManager: SettingsManager) {
+    constructor(plugin: SRPlugin) {
         this.plugin = plugin;
-        this.settingsManager = settingsManager;
         this.statusBarItems = [];
     }
 
@@ -35,7 +25,7 @@ export default class StatusBarManager {
 
         if (statusBarItem === undefined) return;
 
-        (statusBarItem as CounterStatusBarItem).setCounter(count);
+        statusBarItem.setCounter(count);
         if (showItems && count > 0) {
             statusBarItem.show();
         } else {
@@ -47,7 +37,6 @@ export default class StatusBarManager {
         showItems: boolean, // Overrides all other settings
         showCardStatusBarItem?: boolean,
         showNoteStatusBarItem?: boolean,
-        showUpdateAvailableStatusBarItem?: boolean,
     ): Promise<void> {
         if (this.statusBarItems.length === 0) {
             await this.createStatusBarItems();
@@ -57,22 +46,9 @@ export default class StatusBarManager {
             showCardStatusBarItem === undefined ? showItems : showCardStatusBarItem;
         const showNoteItem =
             showNoteStatusBarItem === undefined ? showItems : showNoteStatusBarItem;
-        const showUpdateAvailableItem =
-            showUpdateAvailableStatusBarItem === undefined
-                ? showItems
-                : showUpdateAvailableStatusBarItem;
 
         for (const statusBarItem of this.statusBarItems) {
             if (showItems) {
-                if (
-                    statusBarItem.getStatusBarItemType() === "update-available" &&
-                    statusBarItem.getText() === ""
-                ) {
-                    if (showUpdateAvailableItem) this.checkForUpdate();
-                    statusBarItem.hide();
-                    return;
-                }
-
                 switch (statusBarItem.getStatusBarItemType()) {
                     case "card-review":
                         if (showItems && showCardItem) {
@@ -83,13 +59,6 @@ export default class StatusBarManager {
                         break;
                     case "note-review":
                         if (showItems && showNoteItem) {
-                            statusBarItem.show();
-                        } else {
-                            statusBarItem.hide();
-                        }
-                        break;
-                    case "update-available":
-                        if (showItems && showUpdateAvailableItem) {
                             statusBarItem.show();
                         } else {
                             statusBarItem.hide();
@@ -154,75 +123,9 @@ export default class StatusBarManager {
                         },
                     });
                     break;
-                case "update-available":
-                    statusBarItem = new TextStatusBarItem(this.plugin, statusBarItemType, {
-                        icon: "lucide-circle-arrow-up",
-                        show: false,
-                        hideIcon: false,
-                        text: "",
-                        tooltip: t("UPDATE_AVAILABLE"),
-                        tooltipPosition: "top",
-                    });
-                    break;
             }
 
             this.statusBarItems.push(statusBarItem);
-        }
-
-        // Disable the fetching of the version number if the statusbar items are disabled
-        if (
-            this.settingsManager.settings.showStatusBar &&
-            this.settingsManager.settings.showUpdateAvailableStatusBarItem
-        ) {
-            this.checkForUpdate();
-        }
-    }
-
-    // Runs in the background and only once, so a slow network never holds up startup or a sync.
-    private checkForUpdate(): void {
-        this.updateCheck ??= this.showUpdateWhenAvailable();
-    }
-
-    private async showUpdateWhenAvailable(): Promise<void> {
-        const newestVersion: string = await this.getNewestVersion();
-
-        if (this.plugin.manifest.version === newestVersion) return;
-
-        const updateItem = this.statusBarItems.find(
-            (statusBarItem) => statusBarItem.getStatusBarItemType() === "update-available",
-        );
-
-        if (updateItem !== undefined) {
-            updateItem.setText("Spaced Repetition: new Update!");
-            const settings = this.settingsManager.settings;
-            if (settings.showStatusBar && settings.showUpdateAvailableStatusBarItem) {
-                updateItem.show();
-            }
-        }
-    }
-
-    private async getNewestVersion(): Promise<string> {
-        let timer: number | undefined;
-        try {
-            const timeout = new Promise<never>((_, reject) => {
-                timer = window.setTimeout(
-                    () => reject(new Error("The update check timed out")),
-                    UPDATE_CHECK_TIMEOUT_MS,
-                );
-            });
-            const response: string = await Promise.race([
-                request({
-                    url: "https://api.github.com/repos/st3v3nmw/obsidian-spaced-repetition/releases/latest",
-                }),
-                timeout,
-            ]);
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-            return (await JSON.parse(response)).tag_name as string;
-        } catch (e) {
-            console.warn(e);
-            return this.plugin.manifest.version;
-        } finally {
-            window.clearTimeout(timer);
         }
     }
 }

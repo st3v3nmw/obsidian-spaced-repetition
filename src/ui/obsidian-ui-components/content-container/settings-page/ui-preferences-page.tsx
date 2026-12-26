@@ -271,23 +271,6 @@ export class UIPreferencesPage extends SettingsPage {
                                 await this.uiManager.updateStatusBar();
                             }),
                     );
-            })
-            .addSetting((setting: Setting) => {
-                setting
-                    .setName(t("SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM"))
-                    .setDesc(t("SHOW_UPDATE_AVAILABLE_STATUS_BAR_ITEM_DESC"))
-                    .addToggle((toggle) =>
-                        toggle
-                            .setValue(
-                                this.settingsManager.settings.showUpdateAvailableStatusBarItem,
-                            )
-                            .onChange(async (value) => {
-                                this.settingsManager.settings.showUpdateAvailableStatusBarItem =
-                                    value;
-                                await this.settingsManager.save();
-                                await this.uiManager.updateStatusBar();
-                            }),
-                    );
             });
 
         new SettingGroup(this.containerEl)

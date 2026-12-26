@@ -102,8 +102,6 @@ To restore all plugin options to defaults without touching scheduling data in yo
 
 ---
 
-## Network Access and Update Checks
+## Network Access
 
-Your notes, flashcards, and scheduling data stay on your device and are never sent anywhere.
-
-By default, when both **Show status bar** and **Show update available status bar item** are enabled under **Settings > User Interface > Status Bar**, the plugin checks GitHub (`https://api.github.com/repos/st3v3nmw/obsidian-spaced-repetition/releases/latest`) to see if a newer plugin version is available. Turn off **Show update available status bar item** to disable this check and keep the plugin completely offline.
+Your notes, flashcards, and scheduling data stay on your device and are never sent anywhere. The plugin makes no network requests of its own.

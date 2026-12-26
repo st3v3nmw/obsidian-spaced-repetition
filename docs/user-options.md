@@ -132,7 +132,6 @@ See [Repetition Algorithms](algorithms.md) for formulas and switching details.
 | **Show status bar** | On | Master toggle for all plugin items in Obsidian's status bar. |
 | **Show card status bar item** | On | Shows `<N> card(s) due` in the status bar (hidden automatically when `0`). |
 | **Show note status bar item** | On | Shows `<N> note(s) due` in the status bar (hidden automatically when `0`). |
-| **Show update available status bar item** | On | Checks GitHub for newer plugin releases and shows an update notice in the status bar. Turn off to disable all network requests. |
 
 ### Flashcards { #ui-flashcards }
 

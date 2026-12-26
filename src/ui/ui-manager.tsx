@@ -71,7 +71,7 @@ export class UIManager {
 
         this.sidebarManager = new SidebarManager(this.plugin, this.settingsManager);
 
-        this.statusBarManager = new StatusBarManager(this.plugin, this.settingsManager);
+        this.statusBarManager = new StatusBarManager(this.plugin);
 
         this.ribbonIcon = this.plugin.addRibbonIcon(
             "SpacedRepIcon",
@@ -138,7 +138,6 @@ export class UIManager {
             settings.showStatusBar,
             settings.showCardStatusBarItem,
             settings.showNoteStatusBarItem,
-            settings.showUpdateAvailableStatusBarItem,
         );
 
         if (settings.showStatusBar) {

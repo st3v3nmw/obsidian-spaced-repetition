@@ -24,17 +24,12 @@ async function pluginCommands(): Promise<string[]> {
 async function statusBarItems(): Promise<string[]> {
     return browser.execute(() =>
         [...document.querySelectorAll(".status-bar-item.plugin-obsidian-spaced-repetition")]
-            .map(
-                (e) =>
-                    ["card-review", "note-review", "update-available"].find((c) =>
-                        e.classList.contains(c),
-                    ) ?? "?",
-            )
+            .map((e) => ["card-review", "note-review"].find((c) => e.classList.contains(c)) ?? "?")
             .sort(),
     );
 }
 
-const ALL_ITEMS = ["card-review", "note-review", "update-available"];
+const ALL_ITEMS = ["card-review", "note-review"];
 
 describe("Lifecycle", function () {
     before(async function () {
