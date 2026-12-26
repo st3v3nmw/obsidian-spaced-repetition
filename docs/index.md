@@ -1,72 +1,67 @@
 # Obsidian Spaced Repetition
 
-<img src="https://img.shields.io/github/downloads/st3v3nmw/obsidian-spaced-repetition/total" /> <img src="https://img.shields.io/github/downloads/st3v3nmw/obsidian-spaced-repetition/latest/total?style=flat-square" /> <img src="https://img.shields.io/github/manifest-json/v/st3v3nmw/obsidian-spaced-repetition?style=flat-square" />
+<img class="off-glb" src="https://img.shields.io/github/downloads/st3v3nmw/obsidian-spaced-repetition/total" alt="Total downloads" /> <img class="off-glb" src="https://img.shields.io/github/downloads/st3v3nmw/obsidian-spaced-repetition/latest/total?style=flat-square" alt="Latest release downloads" /> <img class="off-glb" src="https://img.shields.io/github/manifest-json/v/st3v3nmw/obsidian-spaced-repetition?style=flat-square" alt="Plugin version" />
 
-Fight the forgetting curve by reviewing flashcards & notes using spaced repetition on Obsidian.md
+Fight the forgetting curve by reviewing flashcards and whole notes directly inside Obsidian.
+
+Flashcards are written directly in your Markdown notes. The plugin supports question and answer cards, multiple choice cards, cloze deletions (including inside LaTeX math), and both the SM-2-OSR and FSRS scheduling algorithms. Whole-note review uses SM-2-OSR and links in your vault to schedule notes for ongoing study or incremental writing.
 
 <div class="grid" markdown>
 
-!!! tip "Getting started"
+!!! tip "Getting Started"
 
-    :material-circle-medium: View the [quick demo](index.md#quick-demo) below<br/>
-    :material-circle-medium: [Plugin installation](index.md#installation)<br/>
-    :material-circle-medium: General [guidelines & tips](resources.md) about spaced repetition learning.
+    - Follow the 5-minute [Quickstart](quickstart.md)
+    - See [Installation](index.md#installation) below
+    - Read [Spaced Repetition Guides](resources.md) for study tips
 
-!!! tip "Features"
+!!! tip "Core Features"
 
-    :material-circle-medium: [Flashcards](flashcards/flashcards-overview.md) &nbsp; &nbsp; :material-circle-medium: [Notes](notes.md) <br/>
-    :material-circle-medium: [User Options](user-options.md) &nbsp; &nbsp; :material-circle-medium: [Commands](plugin-commands.md)
-    <hr class="thin">
-    :material-circle-medium: [Repetition Algorithms](algorithms.md) &nbsp; &nbsp; :material-circle-medium: [Data Storage](data-storage.md)
+    - [Flashcards](flashcards/flashcards-overview.md) and [Reviewing & Cramming](flashcards/reviewing.md)
+    - [Reviewing Notes](notes.md)
+    - [Repetition Algorithms](algorithms.md) and [Data Storage](data-storage.md)
+    - [Settings](user-options.md) and [Commands & Shortcuts](plugin-commands.md)
 
 !!! tip "Help & Support"
 
-    :material-circle-medium: Visit the [discussions](https://github.com/st3v3nmw/obsidian-spaced-repetition/discussions/) section for Q&A help, feedback, and general discussion.<br/>
-    :material-circle-medium: Raise an issue [here](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/) if you have a feature request or a bug report.
+    - Ask questions or share feedback in [GitHub Discussions](https://github.com/st3v3nmw/obsidian-spaced-repetition/discussions/)
+    - Report bugs or request features in [GitHub Issues](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/)
 
 !!! tip "Contributing"
 
-    :material-circle-medium: The plugin has been translated into over [10 languages](contributing.md#translating) by the Obsidian community 😄. To help translate this plugin to your language, check the [translation guide here](contributing.md#translating).<br/>
-    :material-circle-medium: Software developers can contribute [feature enhancements and bug fixes](contributing.md#code)
+    - The plugin interface has been translated into Arabic, Chinese (Simplified and Traditional), Czech, Dutch, French, German, Hebrew, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, and Ukrainian by the Obsidian community. See the [translation guide](contributing.md#translating) to add or improve a translation.
+    - Developers can contribute features and fixes using the [code contribution guide](contributing.md#code).
 
 </div>
 
-#### Info
-
-_The documentation is a bit out of date. So take everything with a grain of salt. We are working on updating the documentation bit by bit._
-
 ---
 
-## Quick Demo
+## Interface Overview
 
-![user-interface-overview](assets/user-interface-overview.jpg)
+![Obsidian Spaced Repetition interface overview](assets/desktop/workspace-overview-light.png#only-light)
+![Obsidian Spaced Repetition interface overview](assets/desktop/workspace-overview-dark.png#only-dark)
 
-!!! note ""
-
-    1. Display the [Note Review Queue](notes.md#note-review-queue) <br/>
-    2. Note review queue<br/>
-    3. Display the Obsidian command dialog to access the plugin [commands](plugin-commands.md)<br/>
-    4. `Flashcard Review Icon` Select a flashcard [deck](flashcards/reviewing.md#deck-selection) to [review](flashcards/reviewing.md#reviewing) <br/>
-    5. Identify that flashcards within this note are in the `#flashcards/science/physics` [deck](flashcards/decks.md#using-obsidian-tags)<br/>
-    6. A [single line question](flashcards/q-and-a-cards.md#single-line-basic) (identified by the `::` separating the question and answer)<br/>
-    7. The plugin stores scheduling info within this [HTML comment](data-storage.md#individual-markdown-files) <br/>
-    8. `Spaced Repetition Status Area` The number of notes and flashcards currently due for review. Click to [open a note for review](notes.md#selecting-a-note-for-review).
-
-<video controls>
-  <source src="https://user-images.githubusercontent.com/43380836/115256965-5d455f00-a138-11eb-988f-27ba29f328a0.mp4" type="video/mp4">
-</video>
+- **Left ribbon:** open the [Notes Review Queue](notes.md#note-review-queue) or click the **Review flashcards** icon to pick a [deck](flashcards/reviewing.md#deck-selection) and start [reviewing](flashcards/reviewing.md#reviewing).
+- **Note editor:** tag a note (such as `#flashcards/geography/africa`) to assign its flashcards to a [deck](flashcards/decks.md#using-obsidian-tags), write cards like [single-line questions](flashcards/q-and-a-cards.md#single-line-basic) separated by `::`, and store scheduling info in [HTML comments](data-storage.md#individual-markdown-files) (or hidden metadata callouts).
+- **Right sidebar:** browse due and upcoming notes in the [Notes Review Queue](notes.md#note-review-queue).
+- **Status bar (bottom right):** view separate due-card and due-note counters. Each counter hides automatically when its count reaches zero, and you can toggle each item in **Settings > User Interface > Status Bar**.
+- **Command Palette:** run any [plugin command](plugin-commands.md) from Obsidian's Command Palette.
 
 ---
 
 ## Installation
 
-You can easily install the plugin from Obsidian's community plugin section in the Obsidian app (Search for `Spaced Repetition`).
+### From Obsidian Community Plugins
+
+1. Open **Settings > Community plugins** in Obsidian.
+2. Select **Browse** and search for `Spaced Repetition`.
+3. Select **Install**, then **Enable**.
 
 ### Manual Installation
 
-!!! note "Advanced"
-
-    Create an `obsidian-spaced-repetition` folder under `.obsidian/plugins` in your vault. Add the `main.js`, `manifest.json`, and the `styles.css` files from the [latest release](https://github.com/st3v3nmw/obsidian-spaced-repetition/releases) to the folder.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub release](https://github.com/st3v3nmw/obsidian-spaced-repetition/releases).
+2. Create a folder named `obsidian-spaced-repetition` inside `<your-vault>/.obsidian/plugins/`.
+3. Copy the three files into that folder.
+4. Reload Obsidian and enable **Spaced Repetition** under **Settings > Community plugins**.
 
 ---
 

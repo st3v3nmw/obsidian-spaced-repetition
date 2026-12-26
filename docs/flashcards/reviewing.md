@@ -1,52 +1,76 @@
 # Reviewing & Cramming
 
-A key part of spaced repetition learning is being shown the front of cards to test whether or not you recall the information on the back. There are two similar functions that perform this – [reviewing](#reviewing) & [cramming](#cramming).
+You can study flashcards in two modes:
 
-<div class="grid" markdown>
+- **[Review Mode](#reviewing):** shows only new cards (never reviewed) and due cards (ready according to your [algorithm](../algorithms.md)). Each rating updates the card's schedule.
+- **[Cram Mode](#cramming):** shows every non-suspended card in the chosen deck or note, even cards not yet due, without modifying their scheduling data.
 
-!!! tip "Reviewing"
+---
 
-    For the selected deck, you are only shown<br/>
-    :material-circle-medium: new cards (i.e. ones that have never been reviewed before) as well as <br/>
-    :material-circle-medium: due cards (those that the [algorithm](../algorithms.md) has decided it's time to review)
+## Deck Selection
 
-!!! tip "Cramming"
+Click the **Review flashcards** icon on the left ribbon, or run `Spaced Repetition: Review flashcards from all notes`, to open the deck list.
 
-    You are shown every single card in the selected deck/note, even those that have recently been reviewed.
+![Deck list view](../assets/desktop/deck-list-light.png#only-light)
+![Deck list view](../assets/desktop/deck-list-dark.png#only-dark)
 
-</div>
+In the deck list:
 
-## Common Features of Reviewing & Cramming
+- **Mode switcher:** use the dropdown in the top right to switch between **Review Mode** and **Cram Mode**.
+- **All Decks:** click **All Decks** at the top to study across every deck in one session.
+- **Deck tree:** decks and subdecks are listed alphabetically. Clicking a parent deck includes all of its subdecks. Toggle **Deck trees should be initially displayed as expanded** in **Settings > User Interface > Flashcards** to start collapsed instead.
+- **Count badges:** each row shows four color-coded counts: **Due** (green), **New** (blue), **Seen** (yellow), and **Total** (red).
 
-### Deck Selection
+When a card belongs to multiple decks, it is shown only once per session.
 
-Although you may want to review or cram all cards across all decks, you often may wish to do so on only a subset of decks.
+---
 
-![flashcard-decks-1](../assets/flashcard-decks-1.jpg)
+## Modal View vs. Tab View
 
-!!! note "All subdecks included"
+By default, flashcard sessions open in a modal window over your workspace (`60%` width and height on desktop, `100%` on mobile). Resizing the modal on desktop saves the new size automatically.
 
-    For example, clicking on the `course` deck will also include all cards within the `aws`
-    and `developer-associate` decks.
+To review inside a regular Obsidian tab instead, enable **Open in new tab** under **Settings > User Interface > Integration into Obsidian**. Desktop and mobile each have their own toggle and modal size settings.
 
-### Operation
+![Mobile flashcard review view](../assets/mobile/flashcard-qa-light.png#only-light){ width="300" }
+![Mobile flashcard review view](../assets/mobile/flashcard-qa-dark.png#only-dark){ width="300" }
 
-![review-operation](../assets/review-operation.jpg)
+---
 
-!!! note "" # | Name | Description - | - | -
-1 | Edit | Edit the flashcard text
-2 | Reset | Reset the review schedule information - the review interval is set to 1 day, and the ease is set to the default value
-3 | Info | Shows the scheduling information for the card
-4 | Skip | Skip the current card without reviewing
-5 | Delete | Delete the card from the note
+## Card Toolbar and Menu
 
-The toolbar also has a **Suspend** button (pause icon; on narrow screens it is in the `⋮` card menu) that [suspends](#suspending-cards) the current card.
+While viewing a card, the toolbar across the top provides quick actions:
 
-### Context
+| Control | Action |
+| --- | --- |
+| **Back** | Return to the deck list. |
+| **Deck progress** | Shows the current deck name and remaining card counts. |
+| **Edit** | Open the [Edit Card](#editing-cards) modal to change the card's text. |
+| **Reset** | Reset the card's scheduling data (disabled until the answer is shown, asks for confirmation). |
+| **Skip** | Skip this card (and its siblings) for the rest of the current session without changing its schedule. |
+| **Suspend** | [Suspend](#suspending-cards) the current card so it stops appearing in reviews and cram sessions. |
+| **`⋮` menu** | Opens additional card actions (see below). |
 
-If the parent note has heading(s), the flashcard will have a title containing the context.
+Inside the **`⋮` menu**:
 
-Taking the following note:
+- **In modal view:** `Open card in background` (opens the source note behind the modal), `Close and jump to card` (closes the modal and jumps to the card's line), and `View Card Info` (shows current ease, interval, and source file).
+- **In tab view:** `Jump to card` and `View Card Info`.
+- **Optional Delete Card:** if you enable **Show Delete button** under **Settings > User Interface > Integration into Obsidian**, `Delete Card` also appears in `⋮` (with a confirmation prompt).
+- **Narrow and mobile screens:** `Edit Card`, `Reset card's progress`, `Skip`, and `Suspend card` collapse into the `⋮` menu automatically to save space.
+
+---
+
+## Editing Cards
+
+Click **Edit** in the toolbar to modify a card without leaving your session. Q&A cards open with separate **Front** and **Back** fields, while cloze cards open in a single text box. Press `Ctrl+Enter` (Windows/Linux) or `Cmd+Enter` (macOS) to save your changes.
+
+![Edit Card modal](../assets/desktop/flashcard-edit-modal-light.png#only-light)
+![Edit Card modal](../assets/desktop/flashcard-edit-modal-dark.png#only-dark)
+
+---
+
+## Card Context
+
+When **Show context in cards** is enabled under [Settings > User Interface > Flashcards](../user-options.md#ui-preferences), the card displays its note title and heading trail above the prompt (for example, `Trivia > Capitals > Africa`):
 
 ```markdown
 #flashcards
@@ -58,80 +82,99 @@ Taking the following note:
 ### Africa
 
 Kenya::Nairobi
-
-### North America
-
-Canada::Ottawa
 ```
 
-!!! tip "Context displayed"
-![reviewing-context](../assets/reviewing-context.jpg)
+![Card context displayed above a flashcard](../assets/desktop/flashcard-context-light.png#only-light)
+![Card context displayed above a flashcard](../assets/desktop/flashcard-context-dark.png#only-dark)
 
-!!! note
-Context is only shown if enabled in [UI Preferences](../user-options.md#ui-preferences)
+---
 
-### Keyboard shortcuts
+## Keyboard Shortcuts
 
-To review faster, use the following keyboard shortcuts:
+Default keyboard shortcuts work on **desktop** (ignored while typing inside a text input or textarea, and disabled on mobile):
 
-- `Space/Enter` => Show answer
-- `0` => Reset card's progress (Sorta like `Again` in Anki)
-- `1` => Review as `Hard`
-- `2` => Review as `Good`
-- `3` => Review as `Easy`
-- `S` => Skip the card
-- `@` => [Suspend](#suspending-cards) the card
+| Key | Card Front | Card Back |
+| --- | --- | --- |
+| `Space` or `Enter` | Show Answer | Rate **Good** |
+| `1` (or Numpad `1`) | | Rate **Hard** |
+| `2` (or Numpad `2`) | | Rate **Good** |
+| `3` (or Numpad `3`) | | Rate **Easy** |
+| `0` (or Numpad `0`) | | Reset card's progress (immediate) |
+| `S` | Skip card | Skip card |
+| `J` | Jump to card / open in background | Jump to card / open in background |
+| `@` | Suspend card | Suspend card |
 
-If you enabled custom hotkeys in the settings, assign them to the `Spaced Repetition: Suspend card` command (and the other review commands) instead.
+**Again** has no built-in shortcut key by default. Click the **Again** button, or enable custom hotkeys below to assign a key to `Spaced Repetition: Review card as Again`.
 
-### Suspending cards
+### Custom Hotkeys
 
-Suspending a card stops it from being shown, in both review and cram sessions, until you unsuspend it. It works like suspending a card in Anki. Use it for cards you want to keep in your notes but don't want to study for now.
+To rebind card review shortcuts (including **Again**):
 
-To suspend the card you are looking at, press `@` or click the **Suspend** button in the toolbar.
-Only that card is suspended. For example, the other cards of a cloze or a reversed card keep showing up.
+1. Enable **Open in new tab** under **Settings > User Interface > Integration into Obsidian**.
+2. Enable **Use custom hotkeys** right below it (desktop only, requires **Open in new tab**).
+3. Open Obsidian's **Settings > Hotkeys**, search for `Spaced Repetition`, and assign hotkeys to the card review commands (such as `Review card as Again`, `Review card as Good`, `Show Answer`, `Skip`, and `Suspend card`).
 
-The card is marked as suspended in its scheduling comment, and its schedule is kept:
+When **Use custom hotkeys** is on, the default keys above are turned off so they do not conflict with your custom bindings.
 
+---
+
+## Suspending Cards
+
+Suspending a card hides it from both review and cram sessions until you unsuspend it. Use it for cards you want to keep in your notes without studying them right now.
+
+- Press `@` or click **Suspend** in the toolbar to suspend the current card.
+- Only that specific card is suspended. Other sibling cards from the same cloze or bidirectional flashcard continue to appear.
+- The card keeps its schedule with `,suspended` appended to its scheduling entry:
+
+```markdown
+<!--SR:!2026-04-15,13,290,suspended-->
 ```
-<!--SR:!2021-08-20,13,290,suspended-->
-```
 
-To unsuspend cards, do one of these:
+To unsuspend cards:
 
-- Open the note and run the command `Spaced Repetition: Unsuspend flashcards in this note`. This unsuspends every suspended card in that note.
-- Remove `,suspended` from the card's scheduling comment by hand.
+- Open the note and run `Spaced Repetition: Unsuspend flashcards in this note` to unsuspend every suspended card in that note.
+- Or remove `,suspended` manually from the card's scheduling comment.
 
-Suspended cards are not counted in the deck counts or statistics.
+Suspended cards are excluded from deck counts, review sessions, cram sessions, and statistics.
 
 ---
 
 ## Reviewing
 
-Once done creating cards, click on the flashcards button on the left ribbon to start reviewing the flashcards. After a card is reviewed, a HTML comment is added containing the next review day, the interval, and the card's ease.
+During a normal review session, reveal the answer and rate your recall with **Again**, **Hard**, **Good**, or **Easy**. By default, each button previews the next review interval (toggleable in **Settings > User Interface > Flashcards**). You can also customize the button labels and set a **Button Press Delay (ms)** to prevent accidental double-presses.
 
+To start over on a card, click **Reset** in the toolbar (or press `0` on the card back). Under SM-2-OSR, resetting sets the interval to 1 day and default ease. Under FSRS, resetting returns the card to a new state. In both cases, the card is requeued in the current session.
+
+### How Reviews Are Saved
+
+After you rate a card, the plugin saves its scheduling data in an HTML comment right below the card:
+
+```markdown
+<!--SR:!2026-04-15,13,290-->
 ```
-<!--SR:!2021-08-20,13,290-->
-```
 
-Wrapping in a HTML comment makes the scheduling information not visible in the notes preview. For single-line cards, you can choose whether you want the HTML comment on the same line or on a separate line in the settings. Putting them on the same line prevents breaking of list structures in the preview or after auto-formatting.
+HTML comments stay hidden in Reading view. Under **Settings > Data**, you can also:
 
-Note that you can skip a card by simply pressing `S` (case doesn't matter).
+- Enable **Save scheduling comment on the same line as the flashcard's last line?** to keep comments inline. This applies to **all card types** except cards ending in a fenced code block, and prevents comments from breaking Markdown lists.
+- Enable **Use callouts for scheduling comments** to store schedules inside collapsible `> [!sr|card-metadata]` callouts that stay hidden in Live Preview as well.
 
-!!! tip
-
-    If you're experiencing issues with the size of the modal on mobile devices,
-    go to [settings](../user-options.md#ui-preferences) and set the _Flashcard Height Percentage_ and _Flashcard Width Percentage_
-    to 100% to maximize it.
+See [Data Storage](../data-storage.md) for the exact SM-2, FSRS, and callout formats.
 
 ---
 
 ## Cramming
 
-You are shown every single card, even those that have recently been reviewed.
-By using the appropriate [command](../plugin-commands.md) have the choice of cramming cards:
+Cram Mode shows every non-suspended card in the chosen deck or note without changing its scheduling data. On the back of each card, Cram Mode shows two buttons:
 
-| Cards                                  | Command                                           |
-| -------------------------------------- | ------------------------------------------------- |
-| Within a single note                   | `Spaced Repetition: Cram flashcards in this note` |
-| Within a deck (including all subdecks) | `Spaced Repetition: Select a deck to cram note`   |
+- **Again:** keeps the card in the queue so you see it again later in the same cram session.
+- **Easy:** marks the card done for this cram session.
+
+![Cram Mode card back](../assets/desktop/flashcard-cram-light.png#only-light)
+![Cram Mode card back](../assets/desktop/flashcard-cram-dark.png#only-dark)
+
+You can start cramming in three ways:
+
+| Scope | How to Start |
+| --- | --- |
+| Any deck (including subdecks) | Run `Spaced Repetition: Select a deck to cram`, or open the deck list and switch the top-right dropdown to **Cram Mode**. |
+| Active note only | Run `Spaced Repetition: Cram flashcards in this note`. |

@@ -1,61 +1,65 @@
-# Including Blank Lines in Flashcards
+# Cards with Blank Lines
 
-By default, [Multi-line Basic](q-and-a-cards.md#multi-line-basic), [Multi-line Bidirectional](q-and-a-cards.md#multi-line-bidirectional)
-and [Cloze](cloze-cards.md) type flashcards recognize a blank line as the end of the flashcard text.
-This means that blank lines can not be included within the text.
+By default, [Multi-line Basic](q-and-a-cards.md#multi-line-basic), [Multi-line Bidirectional](q-and-a-cards.md#multi-line-bidirectional), and [Cloze](cloze-cards.md) flashcards end at the first blank line.
 
-If blank lines need to be included (e.g. on a card containing a markdown table), the
-`Characters denoting the end of clozes and multiline flashcards` [setting](../user-options.md#flashcard-separators)
-needs to be changed.
+There is one built-in exception: **fenced code blocks** (` ``` ` or `~~~`) can contain blank lines without changing any settings. The parser reads everything until the matching closing fence.
 
-For example, it could be changed to `+++`.
+If you need blank lines outside a fenced code block (for example, before a Markdown table or between paragraphs), set an explicit end marker under **Settings > Flashcards > Flashcard Separators**.
 
-!!! warning "Global Edit Required"
+---
 
-    Note that after changing this you have to manually edit any flashcards you already have.
+## Setting a Custom End Marker
 
-## Including a Table in the Flashcard Answer
+1. Open **Settings > Flashcards > Flashcard Separators**.
+2. Find **Characters denoting the end of clozes and multiline flashcards** and click **Unlock Setting**.
+3. Read and confirm the warning modal.
+4. Enter the marker you want to use on its own line at the end of every multi-line and cloze card (for example, `+++`).
 
-!!! note "Obsidian requires a blank line before a table for it to be displayed correctly."
+!!! warning "Update existing cards before changing this setting"
 
-    Without it, Obsidian displays it just as text and not correctly formatted.
+    Changing this setting applies to your entire vault. Every existing multi-line and cloze card must end with your chosen marker, or the plugin will not split cards where you expect and could lose scheduling data. Add the marker to existing cards (and back up your vault) before enabling it.
 
-    ![table-with-no-preceding-blank-line](../assets/table-with-no-preceding-blank-line.jpg)
+---
 
-    And with a blank line after the `?` and before the table, it is displays correctly.
-    ![table-with-preceding-blank-line](../assets/table-with-preceding-blank-line.jpg)
+## Including a Table in a Multi-line Answer
 
-However, by default a blank line signifies the end of the multiline card.
+Obsidian requires a blank line before a Markdown table for the table to render instead of displaying as plain text. With `+++` set as your end marker, put a blank line after `?` and close the card with `+++`:
 
-To include the blank line, the
-`Characters denoting the end of clozes and multiline flashcards` [setting](../user-options.md#flashcard-separators)
-needs to be changed. Then that character sequence added as a line after the end of the flashcard text. For example:
+```markdown
+#flashcards
 
-![table-with-preceding-blank-line+++](../assets/table-with-preceding-blank-line+++.jpg)
+List the first two elements of the periodic table.
+?
 
-Now the card is displayed correctly during a review.
+| Atomic Number | Element | Symbol |
+| --- | --- | --- |
+| 1 | Hydrogen | H |
+| 2 | Helium | He |
++++
+```
 
-![table-with-preceding-blank-line-review](../assets/table-with-preceding-blank-line-review.jpg)
+---
 
-## Including Blank Lines in a Cloze Flashcard
+## Including Blank Lines in a Cloze Card
 
-With `Convert ==highlights== to clozes` enabled in [settings](../user-options.md#flashcard-separators)
-and the `Characters denoting the end of clozes and multiline flashcards` set to `+++`,
-we can have blank lines in a cloze flashcard. E.g.
+With **Convert `==highlights==` to clozes** enabled and **Characters denoting the end of clozes and multiline flashcards** set to `+++`, a cloze card can span multiple paragraphs:
 
-![cloze-with-blank-lines](../assets/cloze-with-blank-lines.jpg)
+```markdown
+#flashcards
 
-As there are 3 clozes defined, three separate cards will be generated for review.
-One card, for example is:
+The ==mitochondrion== generates most of the cell's supply of ==ATP==.
 
-![cloze-with-blank-lines-front1](../assets/cloze-with-blank-lines-front1.jpg)
+It is commonly called the ==powerhouse== of the cell.
++++
+```
 
-And after `Show Answer` is clicked, the following is displayed:
+This generates three sibling cards, one per cloze deletion.
 
-![cloze-with-blank-lines-answer](../assets/cloze-with-blank-lines-answer.jpg)
+---
 
-## Limitation
+## Limitations
 
-### Blank Lines in Answer Side Only
+Blank lines are only allowed **after** the parser knows what kind of card it is reading:
 
-Blank lines are only supported in the answer side of a multiline flashcard, and not in the question side.
+- **Multi-line Q&A cards:** blank lines work only on the **answer** side (after `?` or `??`), not on the question side.
+- **Cloze cards:** blank lines work only **after the first line that contains a cloze deletion**. Any blank line before the first cloze starts a new block.

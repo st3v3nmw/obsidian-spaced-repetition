@@ -1,9 +1,12 @@
-# Flashcard Introduction
+# Flashcards Overview
 
-Flashcards are defined within standard Obsidian markdown files.
+Flashcards are written in standard Obsidian Markdown notes. You do not need a separate database or special file format.
 
-A markdown file containing flashcards must identify the [deck](decks.md) (or decks) into which the flashcards are placed.
-However, the file does not need to be tagged as a [note](../notes.md) for it to have flashcards defined.
+To include a note's flashcards in review sessions, assign them to a [deck](decks.md) using tags (such as `#flashcards`) or folder-based decks. A note does not need a whole-note `#review` tag to contain flashcards.
+
+---
+
+## Flashcard Types
 
 Two types of flashcards are supported:
 
@@ -11,90 +14,96 @@ Two types of flashcards are supported:
 
 !!! note "Question & Answer"
 
-    [Question & Answer](q-and-a-cards.md) flashcards are ones where the flashcard text contains both the question text and answer text.
+    [Question & Answer](q-and-a-cards.md) cards split a prompt and an answer with a separator (`::`, `:::`, `?`, or `??`). Multi-line cards also support interactive multiple choice checklists.
 
     <hr class="thin">
-    ![flashcard-qanda-example](../assets/flashcard-qanda-example.jpg)
+    ![Question and answer flashcard example](../assets/desktop/flashcard-qa-light.png#only-light)
+    ![Question and answer flashcard example](../assets/desktop/flashcard-qa-dark.png#only-dark)
 
 !!! note "Cloze"
 
-    [Cloze](cloze-cards.md) flashcards are ones where the flashcard text identifies parts of the text (e.g. a word or phrase) that is hidden
-    when the front of the card is shown. <br/>
-    The hidden text is known as a `cloze deletion`.
+    [Cloze](cloze-cards.md) cards hide one or more parts of a sentence or formula on the front and reveal them on the back. Each hidden part is a **cloze deletion**. Math formulas use the `\cloze` macro.
+
     <hr class="thin">
-    ![flashcard-cloze-example](../assets/flashcard-cloze-example.jpg)
+    ![Cloze flashcard example](../assets/desktop/flashcard-cloze-light.png#only-light)
+    ![Cloze flashcard example](../assets/desktop/flashcard-cloze-dark.png#only-dark)
 
 </div>
 
-!!! tip
-
-    For guidelines on how to write and structure flashcards, see [Spaced Repetition Guides](../resources.md#flashcards)
+For guidelines on writing and structuring flashcards, see [Spaced Repetition Guides](../resources.md#flashcards).
 
 ---
 
-## Flashcard Text, Flashcards and Cards
+## Flashcards, Cards, and Siblings
 
-!!! note
+One flashcard in a note can generate a single card or multiple related cards.
 
-    For simplicity `flashcard text` is sometimes written just as `flashcard`
-
-The `flashcard text` is text that defines the type and content of a card (or a set of related, `sibling` cards).
-
-### Single flashcard, multiple cards
-
-For some flashcard types, the flashcard text defines a single card. For other flashcard types, multiple
-cards are defined.
-
-| Flashcard Type                                                          | Cards Defined                                                                                 |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [Single-line Basic](q-and-a-cards.md#single-line-basic)                 | flashcard defines the front and back of a single card.                                        |
-| [Single-line Bidirectional](q-and-a-cards.md#single-line-bidirectional) | flashcard defines two cards.                                                                  |
-| [Multi-line Basic](q-and-a-cards.md#multi-line-basic)                   | flashcard defines the front and back of a single card.                                        |
-| [Multi-line Bidirectional](q-and-a-cards.md#multi-line-bidirectional)   | flashcard defines two cards.                                                                  |
-| [Cloze](cloze-cards.md)                                                 | flashcard defines multiple cards, the number of cards based on the number of cloze deletions. |
+| Flashcard Type | Cards Generated |
+| --- | --- |
+| [Single-line Basic](q-and-a-cards.md#single-line-basic) | 1 card (front and back) |
+| [Single-line Bidirectional](q-and-a-cards.md#single-line-bidirectional) | 2 cards (each side tested as front and back) |
+| [Multi-line Basic](q-and-a-cards.md#multi-line-basic) | 1 card (front and back) |
+| [Multi-line Bidirectional](q-and-a-cards.md#multi-line-bidirectional) | 2 cards (each side tested as front and back) |
+| [Multiple Choice](q-and-a-cards.md#multiple-choice-questions) | 1 card with clickable checklist options |
+| [Cloze](cloze-cards.md) | 1 or more cards, based on the cloze deletions and sequence numbers |
 
 ### Sibling Cards
 
-If there are multiple cards defined by a single flashcard, those cards are known as `sibling` cards.
+When one flashcard block generates multiple cards (for example, a bidirectional card or a multi-deletion cloze card), those cards are **sibling cards**.
 
-A special scheduling option is available for the review of sibling cards. If the [Bury sibling cards until the next day](../user-options.md#flashcard-review) setting is turned on,
-only one sibling card is available for review on a single day.
-
-### Including Blank Lines within Multiline and Cloze Flashcards
-
-By default, the end of a multiline flashcard is denoted by a blank line at the end of the flashcard text.
-This means that blank lines can not be included within the text.
-
-See [Cards with Blank Lines](cards-with-blank-lines.md) if blank lines need to be included.
+If you turn on **Bury sibling cards until the next day** in [Settings > Flashcards > Tags & Folders](../user-options.md#tags-folders), reviewing a card hides its remaining sibling cards until the next day. Reviewing a whole note (through [Notes review](../notes.md)) also buries all flashcards in that note until the next day.
 
 ---
 
-## RTL Support
+## Formatting Inside Cards
 
-There are two ways that the plugin can be used with RTL languages, such as Arabic, Hebrew, Persian (Farsi).
+Flashcards use Obsidian's Markdown renderer, so lists, tables, callouts, images, embeds, LaTeX math, and internal links all work inside prompts and answers.
 
-If all cards are in a RTL language, then simply enable the global Obsidian option `Editor → Right-to-left (RTL)`.
+By default, a blank line ends a multi-line or cloze card, except inside a fenced code block (` ``` ` or `~~~`). To include blank lines elsewhere in a card, see [Cards with Blank Lines](cards-with-blank-lines.md).
 
-If all cards within a single note have the same LTR/RTL direction, then frontmatter can be used to specify the text direction. For example:
+---
 
-```
+## Right-to-Left (RTL) Support
+
+The plugin supports RTL languages such as Arabic, Hebrew, and Persian (Farsi) in two ways:
+
+- **Vault-wide:** enable **Editor > Right-to-left (RTL)** in Obsidian's settings.
+- **Per note:** add a `direction` property to the note's YAML frontmatter (matching the convention used by the `RTL Support` plugin):
+
+```yaml
 ---
 direction: rtl
 ---
 ```
 
-This is the same way text direction is specified to the `RTL Support` plugin.
-
-Note that there is no current support for cards with different text directions within the same note.
+Use `direction: ltr` to force left-to-right rendering on a specific note. Mixing LTR and RTL directions across different cards inside the same note is not currently supported.
 
 ---
 
 ## Card Maintenance
 
-### Deleting cards
+### Editing Cards
 
-To delete a card, simply delete the scheduling information & the card text.
+You can edit card text directly in your note or click the **Edit** button during a review session. See [Editing Cards](reviewing.md#editing-cards) for details.
 
-### Ignoring cards
+### Deleting Cards
 
-You can wrap flashcards in HTML comments e.g. `<!--Card text <!--SR:2021-08-20,13,290--> -->` to prevent it from showing up in your review queues. You can always remove the wrapping comment later.
+- **Delete a card in your note:** delete both the card text and its `<!--SR:...-->` scheduling comment (or metadata callout).
+- **Delete from the review UI:** turn on **Show Delete button** in **Settings > User Interface > Integration into Obsidian** to add a **Delete Card** action to the card `⋮` menu.
+- **Keep the text, remove only scheduling data:** use the file menu delete options (enabled via **Enable file menu delete button** in **Settings > User Interface**) or bulk deletion in **Settings > Data**.
+
+### Pausing or Ignoring Cards
+
+- **Pause a single card:** [suspend the card](reviewing.md#suspending-cards) during review (`@` or the toolbar button). This hides the card from both review and cram sessions while keeping its schedule.
+- **Ignore an entire note or folder:** add a tag to **Tags to ignore** or a path/glob pattern to **Folders to ignore** under **Settings > Flashcards > Tags & Folders**. See [Excluding Notes and Folders](decks.md#excluding-notes-and-folders).
+- **Comment out an unscheduled card:** wrap the card in an HTML comment:
+
+```markdown
+<!--
+Draft question::Draft answer
+-->
+```
+
+!!! warning "Do not wrap already-scheduled cards in HTML comments"
+
+    HTML comments cannot be nested. If a card already has a `<!--SR:...-->` scheduling comment, wrapping it in another `<!-- ... -->` comment stops at the inner `-->` and breaks parsing. Suspend the card instead, or remove its `<!--SR:...-->` comment before commenting it out.

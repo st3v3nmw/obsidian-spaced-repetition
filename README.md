@@ -1,6 +1,6 @@
 # Obsidian Spaced Repetition Plugin
 
-![SR_Banner](./docs/assets/SR_Banner.jpg)
+![SR Banner](./docs/assets/sr-banner.jpg)
 
 <img src="https://img.shields.io/github/downloads/st3v3nmw/obsidian-spaced-repetition/total" /> <img src="https://img.shields.io/github/downloads/st3v3nmw/obsidian-spaced-repetition/latest/total" /> <img src="https://img.shields.io/github/manifest-json/v/st3v3nmw/obsidian-spaced-repetition" /> <img alt="Codecov" src="https://img.shields.io/codecov/c/gh/st3v3nmw/obsidian-spaced-repetition">
 
@@ -9,8 +9,8 @@ Fight the forgetting curve by reviewing flashcards & notes using the FSRS or the
 - For more information on how to use the plugin, check either the TL;DR on this page or the [documentation](https://stephenmwangi.com/obsidian-spaced-repetition/).
 - Raise an [issue](https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/) if you have a feature request or a bug report.
 - Visit the [discussions](https://github.com/st3v3nmw/obsidian-spaced-repetition/discussions/) section for Q&A help, feedback, and general discussion.
-- The plugin has been translated into _Arabic, Chinese, Czech, Dutch, French, German, Italian, Korean, Japanese, Polish, Portuguese, Spanish, Russian, Turkish, and Ukrainian_ by the Obsidian community 😄.
-    - To help translate this plugin to your language, check the [translation guide here](https://stephenmwangi.com/obsidian-spaced-repetition/contributing/#translating_1).
+- The plugin has been translated into _Arabic, Chinese (Simplified & Traditional), Czech, Dutch, French, German, Hebrew, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, and Ukrainian_ by the Obsidian community 😄.
+    - To help translate this plugin to your language, check the [translation guide here](https://stephenmwangi.com/obsidian-spaced-repetition/contributing/#translating).
 
 <br/>
 
@@ -95,7 +95,10 @@ Fight the forgetting curve by reviewing flashcards & notes using the FSRS or the
 - _Cram flashcards in this note_
   -> All decks and all cards from this note are reviewable and the algorithm is fully ignored
 
-![Deck view](./docs/assets/deck-view.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/desktop/deck-list-dark.png">
+  <img alt="Deck view" src="./docs/assets/desktop/deck-list-light.png">
+</picture>
 
 ##### 2. Select a deck via the list and click on the deck name
 
@@ -103,7 +106,10 @@ Fight the forgetting curve by reviewing flashcards & notes using the FSRS or the
 
 - This tells the algorithm what you know well and what you don't
 
-![Card view](./docs/assets/card-view.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/desktop/flashcard-qa-dark.png">
+  <img alt="Card view" src="./docs/assets/desktop/flashcard-qa-light.png">
+</picture>
 
 <br/>
 

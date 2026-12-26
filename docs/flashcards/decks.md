@@ -1,76 +1,115 @@
-# Organizing into Decks
+# Decks & Filtering
 
-![flashcard-decks-1](../assets/flashcard-decks-1.jpg)
+Flashcards are grouped into decks and nested subdecks so you can study one topic at a time or review everything together.
+
+![Deck list example](../assets/desktop/deck-list-light.png#only-light)
+![Deck list example](../assets/desktop/deck-list-dark.png#only-dark)
+
+You can organize decks in one of two ways: **Obsidian tags** (the default) or **vault folders**.
+
+---
 
 ## Using Obsidian Tags
 
-1. Specify flashcard tags in settings (`#flashcards` is the default).
-2. Tag any notes that you'd like to put flashcards using said tags.
+By default, the plugin looks for notes containing `#flashcards` (or any nested subtag such as `#flashcards/science/physics`).
 
-### Hierarchical Tags
+You can configure one or more root tags under **Settings > Flashcards > Tags & Folders > Flashcard tags**, separated by spaces or newlines:
 
-Note that `#flashcards` will match nested tags like `#flashcards/subdeck/subdeck`.
+```text
+#flashcards #anki #vocab
+```
 
-### Multiple Tags Within a Single File
+### Nested Subdecks
 
-A single file can contain cards for multiple different decks.
+Slashes in tags create nested subdecks. For example, `#flashcards/science/physics` places cards in `flashcards > science > physics`.
 
-This is possible because a tag pertains to all subsequent cards in a file until any subsequent tag.
+### Frontmatter Tags
 
-For example:
+You can declare flashcard tags in a note's YAML frontmatter `tags` property instead of the note body. Omit the leading `#` (or wrap the tag in quotes) as required by YAML:
+
+```yaml
+---
+tags:
+  - flashcards/history
+  - flashcards/exam-prep
+---
+```
+
+All flashcard tags in frontmatter are grouped together and act as the default deck (or decks) for cards in that note.
+
+### Multiple Decks in a Single File
+
+A body tag applies to all flashcards that follow it until the next body tag:
 
 ```markdown
 #flashcards/deckA
-Question1 (in deckA)::Answer1
-Question2 (also in deckA)::Answer2
-Question3 (also in deckA)::Answer3
+Question 1 (in deckA)::Answer 1
+Question 2 (in deckA)::Answer 2
 
 #flashcards/deckB
-Question4 (in deckB)::Answer4
-Question5 (also in deckB)::Answer5
+Question 3 (in deckB)::Answer 3
 
 #flashcards/deckC
-Question6 (in deckC)::Answer6
+Question 4 (in deckC)::Answer 4
 ```
 
-### A Single Card Within Multiple Decks
+If a note has flashcards written *before* the first body tag, those cards fall back to the note's frontmatter flashcard tags (or to the first body flashcard tag in the note if frontmatter has none).
 
-Usually the content of a card is only relevant to a single deck. However, sometimes content doesn't fall neatly into a single deck of the hierarchy.
+### Putting One Card in Multiple Decks
 
-In these cases, a card can be tagged as being part of multiple decks. The following card is specified as being in the three different decks listed.
+Place multiple tags on the same line, separated by spaces, to assign the following cards to all listed decks at once:
 
 ```markdown
-#flashcards/language/words #flashcards/trivia #flashcards/learned-from-tv
+#flashcards/language/words #flashcards/trivia #flashcards/tv
 A group of cats is called a::clowder
 ```
 
-Note that as shown in the above example, all tags must be placed on the same line, separated by spaces.
+### Question-Specific Tags
 
-### Question Specific Tags
-
-A tag that is present at the start of the first line of a card is "question specific", and applies only to that card.
-
-For example:
+Put a single flashcard tag at the very start of a card's first line to assign **only that card** to a different deck. The tag is stripped from the card front during review:
 
 ```markdown
 #flashcards/deckA
-Question1 (in deckA)::Answer1
-Question2 (also in deckA)::Answer2
-Question3 (also in deckA)::Answer3
+Question 1 (in deckA)::Answer 1
 
-#flashcards/deckB Question4 (in deckB)::Answer4
+#flashcards/deckB Question 2 (in deckB only)::Answer 2
 
-Question6 (in deckA)::Answer6
+Question 3 (back in deckA)::Answer 3
 ```
 
-Here `Question6` will be part of `deckA` and not `deckB` as `deckB` is specific to `Question4` only.
+Here, `Question 2` belongs only to `deckB`, while `Question 3` stays in `deckA`.
 
 ---
 
 ## Using Folder Structure
 
-The plugin will automatically search for folders that contain flashcards & use their paths to create decks & sub-decks
+Turn on **Convert folders to decks and subdecks** in [Settings > Flashcards > Tags & Folders](../user-options.md#tags-folders) to derive deck names from your vault's folder hierarchy instead of tags:
 
-e.g. `Folder/sub-folder/sub-sub-folder` ⇔ `Deck/sub-deck/sub-sub-deck`.
+`Folder/sub-folder/sub-sub-folder` becomes `Folder > sub-folder > sub-sub-folder`.
 
-This is an alternative to the tagging option and can be enabled in [settings](../user-options.md#tags-folders).
+Folder mode replaces tag-based decks completely rather than combining with them:
+
+- **Flashcard tags are ignored for deck assignment:** a card inside `Biology/` tagged `#flashcards/Other` still goes into the `Biology` deck. Question-specific tags at the start of a card are still stripped from display, but do not change the deck.
+- **Every note in a folder is scanned:** any note inside a folder contributes all of its flashcards, whether or not it has a flashcard tag.
+- **Vault root notes are skipped:** notes at the root of your vault produce no flashcards in folder mode, even if they contain `#flashcards`. Place flashcard notes inside at least one folder.
+- **Ignore rules still apply:** `Tags to ignore` and `Folders to ignore` still exclude notes as usual.
+- **Note review is unaffected:** whole-note review still uses its own `#review` tags.
+
+---
+
+## Excluding Notes and Folders
+
+Two filters under **Settings > Flashcards > Tags & Folders** let you exclude notes from flashcard scanning (in both tag mode and folder mode):
+
+- **Tags to ignore:** enter tags separated by spaces or newlines (for example, `#draft #archive`). Any note containing a matching tag (or subtag) is excluded from flashcard review.
+- **Folders to ignore:** enter folder paths or glob patterns, one per line. By default, `**/*.excalidraw.md` is ignored so Excalidraw files are not parsed as flashcards.
+
+Example **Folders to ignore** entries:
+
+```text
+Templates/Scripts
+Archive
+**/*.excalidraw.md
+```
+
+Flashcards and whole-note review each have their own **Tags to ignore** and **Folders to ignore** settings (on the **Flashcards** and **Notes** settings pages respectively).
