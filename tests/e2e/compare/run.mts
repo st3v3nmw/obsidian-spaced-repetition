@@ -6,7 +6,8 @@ import { buildReport } from "./report.mts";
 
 // pnpm e2e:compare [--base <ref>] [--report-only]
 // Builds the plugin from the merge base and from the working tree, runs the branch's specs
-// against both builds, and writes build/e2e-compare/report/index.html with what changed.
+// against both builds, and writes build/e2e-compare/report with what changed. E2E_SPEC narrows
+// the specs. Exits with 1 when a spec fails on the branch build.
 const args = process.argv.slice(2);
 const baseRef = args.includes("--base") ? args[args.indexOf("--base") + 1] : "origin/main";
 const reportOnly = args.includes("--report-only");
@@ -41,6 +42,9 @@ function runSuite(side: "base" | "branch"): boolean {
     return result.status === 0;
 }
 
+let baseOk: boolean | undefined;
+let branchOk: boolean | undefined;
+
 if (!reportOnly) {
     const mergeBase = execFileSync("git", ["merge-base", baseRef, "HEAD"], { cwd: root })
         .toString()
@@ -55,8 +59,8 @@ if (!reportOnly) {
     run("node", ["tests/e2e/stage-plugin.mjs", ".", path.join(work, "plugin-branch")]);
 
     // Specs written for the branch may fail on the base, so a failing base run is not an error.
-    const baseOk = runSuite("base");
-    const branchOk = runSuite("branch");
+    baseOk = runSuite("base");
+    branchOk = runSuite("branch");
     if (!baseOk) console.log("Some specs failed on the base build; their captures may be missing.");
     if (!branchOk) console.log("Some specs failed on the branch build.");
 }
@@ -72,3 +76,19 @@ for (const c of changed) {
     console.log(`  ${c.status.padEnd(8)} ${c.name}`);
 }
 console.log(`Report: ${path.join(work, "report", "index.html")}`);
+
+fs.writeFileSync(
+    path.join(work, "report", "summary.json"),
+    JSON.stringify(
+        {
+            specs: process.env.E2E_SPEC ?? "",
+            baseOk,
+            branchOk,
+            total: captures.length,
+            captures: changed,
+        },
+        null,
+        2,
+    ),
+);
+if (branchOk === false) process.exit(1);
