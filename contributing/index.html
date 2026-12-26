@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -2049,7 +2049,7 @@
 <li>Test UI changes across desktop, mobile portrait and landscape, tablet portrait and landscape, both Modal View and Tab View, and different modal width/height percentages.</li>
 </ul>
 <h3 id="unit-tests">Unit Tests<a class="headerlink" href="#unit-tests" title="Permanent link">¶</a></h3>
-<p>Unit tests use <a href="https://jestjs.io/">Jest</a> with <code>jsdom</code> and <code>TZ=UTC</code> (configured in <code>jest.config.js</code>), and live in <code>tests/unit/</code>. Keep parsing and scheduling logic decoupled from Obsidian APIs so it can be unit tested directly. Jest enforces global coverage thresholds of <code>92%</code> statements and <code>88%</code> branches on tested <code>src/</code> modules.</p>
+<p>Unit tests use <a href="https://jestjs.io/">Jest</a> with <code>jsdom</code> and <code>TZ=UTC</code> (configured in <code>jest.config.js</code>), and are in <code>tests/unit/</code>. Keep parsing and scheduling logic decoupled from Obsidian APIs so it can be unit tested directly. Jest enforces global coverage thresholds of <code>92%</code> statements and <code>88%</code> branches on tested <code>src/</code> modules.</p>
 <h3 id="end-to-end-tests">End-to-End Tests<a class="headerlink" href="#end-to-end-tests" title="Permanent link">¶</a></h3>
 <p>Anything that needs a real Obsidian (rendered review UI, vault events, files written to disk) is covered by end-to-end tests, run with <a href="https://webdriver.io">WebdriverIO</a> and <a href="https://github.com/jesse-r-s-hines/wdio-obsidian-service">wdio-obsidian-service</a>. They download and launch Obsidian, so they are slower than the unit tests and are not part of <code>pnpm test</code>.</p>
 <ul>
@@ -2061,8 +2061,8 @@
 <p><code>pnpm e2e:compare</code> builds the plugin from the merge base with <code>origin/main</code> (<code>--base &lt;ref&gt;</code> picks another ref) and from your working tree, then runs the specs against both builds. It writes <code>build/e2e-compare/report/index.html</code>, which lists only the captures that changed, with the state differences and before, after, and pixel-diff screenshots. It takes a couple of minutes and is useful for UI changes. Captures are the <code>capture("name", { selector, state })</code> calls in the specs, and they do nothing unless <code>E2E_CAPTURE_DIR</code> is set. Specs and the vault come from your branch for both builds, so a spec that fails on the base only means that capture shows as new.</p>
 <hr>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">¶</a></h2>
-<p>The documentation is written in Markdown under <code>docs/</code> and built with <a href="https://www.mkdocs.org/">MkDocs</a> and <a href="https://squidfunk.github.io/mkdocs-material/getting-started/">MkDocs Material</a>. Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.</p>
-<p>Changes to <code>docs/</code> or <code>mkdocs.yml</code> are checked with <code>mkdocs build --strict</code> on pull requests and deployed automatically to <a href="https://stephenmwangi.com/obsidian-spaced-repetition/">https://stephenmwangi.com/obsidian-spaced-repetition/</a> when merged into <code>main</code>.</p>
+<p>The documentation is written in Markdown under <code>docs/</code> and built with <a href="https://properdocs.org/">ProperDocs</a> and <a href="https://squidfunk.github.io/mkdocs-material/getting-started/">MkDocs Material</a>. Documentation is maintained in English only so it stays accurate and easy to keep in sync with the codebase.</p>
+<p>Changes to <code>docs/</code> or <code>properdocs.yml</code> are checked with <code>properdocs build --strict</code> on pull requests and deployed automatically to <a href="https://stephenmwangi.com/obsidian-spaced-repetition/">https://stephenmwangi.com/obsidian-spaced-repetition/</a> when merged into <code>main</code>.</p>
 <h3 id="viewing-docs-locally">Viewing Docs Locally<a class="headerlink" href="#viewing-docs-locally" title="Permanent link">¶</a></h3>
 <p>Initial setup:</p>
 <ol>
@@ -2073,8 +2073,8 @@
 <p>Preview and validate:</p>
 <ol>
 <li>Activate the virtual environment.</li>
-<li>Run <code>mkdocs serve</code> and open <a href="http://127.0.0.1:8000/obsidian-spaced-repetition/">http://127.0.0.1:8000/obsidian-spaced-repetition/</a>.</li>
-<li>Run <code>mkdocs build --strict</code> before opening a PR to catch broken links or anchors.</li>
+<li>Run <code>properdocs serve</code> and open <a href="http://127.0.0.1:8000/obsidian-spaced-repetition/">http://127.0.0.1:8000/obsidian-spaced-repetition/</a>.</li>
+<li>Run <code>properdocs build --strict</code> before opening a PR to catch broken links or anchors. Set <code>NO_MKDOCS_2_WARNING=1</code> to hide the MkDocs 2.0 notice from <code>mkdocs-material</code>.</li>
 </ol>
 <h3 id="regenerating-documentation-screenshots">Regenerating Documentation Screenshots<a class="headerlink" href="#regenerating-documentation-screenshots" title="Permanent link">¶</a></h3>
 <p>Screenshots in <code>docs/assets/desktop/</code> and <code>docs/assets/mobile/</code> are generated automatically in both light and dark Obsidian themes using the E2E harness:</p>
