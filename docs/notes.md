@@ -1,100 +1,87 @@
-# Notes
+# Reviewing Notes
 
-!!! tip
+In addition to flashcards, you can schedule entire Markdown notes for spaced repetition. This works well for concept notes, reading notes, or an incremental writing inbox. For tips on structuring notes for review, see [Spaced Repetition Guides](resources.md#notes).
 
-    For guidelines on how to write and structure notes, see [Spaced Repetition Guides](resources.md#notes)
+---
 
-## Getting started
+## Getting Started
 
-Tag any markdown files for review with the `note review` tag, which by default is `#review`.
+Add `#review` anywhere in a note (or `review` in its YAML frontmatter `tags` list). The note appears under **New** in the **Notes Review Queue** sidebar.
 
-The note will appear under `New` in the `Note Review Queue` in the right pane.
+You can customize the review tag or add multiple review tags under [Settings > Notes > Tags & Folders](user-options.md#note-settings) (for example, `#review #reading #inbox`). Nested tags like `#review/books` also create separate review decks in the queue.
 
-!!! note
+To exclude specific notes or folders from note review, configure **Tags to ignore** and **Folders to ignore** (which supports folder paths and glob patterns such as `**/*.excalidraw.md`) on the **Notes** settings page. These filters are independent from your flashcard ignore settings.
 
-    When you tag a note with `#review` the note doesn't immediately appear in the review queue.
-    You will need to first click on the `Flashcard Review Icon` or the `Spaced Repetition Status Area` for the queue to update
+---
 
 ## Note Review Queue
 
-![note-review-queue](assets/note-review-queue.jpg)
+![Notes Review Queue sidebar](assets/desktop/note-review-queue-light.png#only-light){ width="300" }
+![Notes Review Queue sidebar](assets/desktop/note-review-queue-dark.png#only-dark){ width="300" }
 
-!!! note ""
+The Notes Review Queue groups tagged notes under each review deck into **New**, overdue dates, **Today**, and upcoming dates (up to **Maximum number of days to display on note review panel**, which defaults to `365`). You can customize how dates are formatted using Moment.js tokens in **Date format for note review queue** (default `MMM DD YYYY`).
 
-    1. The Note Review Queue <br/>
-    2. The `Note Review Deck` for tag `#review` <br/>
-    3. The new notes - i.e. those tagged with `#review` but have yet to be reviewed <br/>
-    4. The notes scheduled for review on August 1 <br/>
-    5. The notes scheduled for review on August 31 <br/>
+### Note Schedule Indicators
 
-### Note Schedule Indicator
+Each note in the queue has a colored bar along its left edge:
 
-Notes in the queue have a colored bar on their left edge that shows where they stand:
+- **Blue:** new, not reviewed yet
+- **Green:** due today
+- **Red:** overdue
 
-- Blue: new, not reviewed yet
-- Green: due today
-- Red: overdue
+Collapsed date folders show a colored dot on the right reflecting the most urgent note inside (overdue beats due today, and due today beats new). Notes scheduled for a future day have no bar, and folders with nothing new or due have no dot.
 
-Collapsed folders get a colored dot on the right. It shows the most urgent status of any note
-inside, where overdue beats due today and due today beats new. A folder with ten new notes and one
-overdue note gets a red dot.
+To change these colors, override `--sr-color-blue`, `--sr-color-green`, and `--sr-color-red` in an Obsidian [CSS snippet](https://help.obsidian.md/snippets).
 
-Notes scheduled for a later day have no bar, and a folder with nothing new or due has no dot.
+### Opening the Queue
 
-To change the colors, override `--sr-color-blue`, `--sr-color-green` and `--sr-color-red` in a
-[CSS snippet](https://help.obsidian.md/snippets).
+By default, the Notes Review Queue opens in the right sidebar on startup (controlled by **Enable note review pane on startup** in **Settings > Notes**). You can also open it at any time from the left ribbon or by running `Spaced Repetition: Open Notes Review Queue in sidebar`.
 
-### Displaying the Note Review Queue
+---
 
-By default, the Note Review Queue is displayed when the plugin starts. This can be changed with
-the `Enable note review pane on startup` [setting](user-options.md#note-settings).
+## Reviewing a Note
 
-The Note Review Queue can also be shown by using the `Open Notes Review Queue in sidebar`
-[command](plugin-commands.md).
+To open a note for review, use any of these methods:
 
-## Reviewing
+- Single-click a note title in the **Notes Review Queue**.
+- Click the `<N> note(s) due` counter in Obsidian's status bar at the bottom right.
+- Run the command `Spaced Repetition: Review a note` from the Command Palette.
 
-Open a file, read & review it. Once done, choose either the `Review: Easy`, `Review: Good`, or the `Review: Hard` option on the file menu (the three dots). Select `Easy`, `Good`, or `Hard` depend on how well you comprehend the material being reviewed.
+If you have more than one note review deck, clicking the status bar or running `Review a note` asks which deck to open from.
 
-![file-three-dots-menu](assets/file-three-dots-menu.jpg)
+After reading or working on the note, rate it as **Easy**, **Good**, or **Hard** depending on how well you know the material:
 
-Alternatively, you can right click on the file within the note review queue, and access the same options:
+- Click the `⋮` button next to the note in the **Notes Review Queue**.
+- Open Obsidian's file menu (**More options**) on the active note and choose `Review: Easy`, `Review: Good`, or `Review: Hard` (toggleable under **Settings > User Interface > Integration into Obsidian**).
+- Run `Spaced Repetition: Review note as Easy`, `Review note as Good`, or `Spaced Repetition: Review note as Hard` from the Command Palette. You can bind custom hotkeys to these three commands in Obsidian's **Settings > Hotkeys**.
 
-![note-review-queue-context-menu](assets/note-review-queue-context-menu.jpg)
+![Note rating menu](assets/desktop/note-review-menu-light.png#only-light){ width="220" }
+![Note rating menu](assets/desktop/note-review-menu-dark.png#only-dark){ width="220" }
 
-The note will then be scheduled appropriately by the [learning algorithm](algorithms.md), and the markdown file updated:
+After you rate the note, the plugin writes its schedule to the note's YAML frontmatter:
 
-![note-frontmatter](assets/note-frontmatter.jpg)
+```yaml
+---
+sr-due: 2026-04-15
+sr-interval: 4
+sr-ease: 270
+---
+```
 
-### Keyboard Shortcuts
+Turn on **Open next note automatically after a review** under **Settings > Notes** to advance straight to the next due note in the same deck after rating.
 
-The `Easy`, `Good`, and `Hard` review result can also be selected from the plugin's [command list](plugin-commands.md).
+---
 
-This is less practical than the methods described above, but does enable the definition of keyboard shortcuts.
-You can create custom hotkeys for the review result in `Settings -> HotKeys`.
+## How Notes Are Ordered and Scheduled
 
-### Selecting a Note for Review
+Whole-note review always uses the [SM-2-OSR](algorithms.md#sm-2-osr) algorithm, even if you use FSRS for flashcards.
 
-There are a few ways to open a note for review:
+- **Review order:** due notes are always prioritized before new notes. By default, notes are ordered by importance using PageRank across the links in your vault (earliest due date first for scheduled notes, then PageRank). Turn on **Open a random note for review** in **Settings > Notes** to pick randomly instead.
+- **Initial ease:** when a note is reviewed for the first time, its starting ease blends your **Base ease**, the ease of linked notes (weighted by **Maximum link contribution**), and the average ease of any scheduled flashcards inside the note.
+- **Burying flashcards on note review:** if **Bury sibling cards until the next day** is enabled in **Settings > Flashcards**, reviewing a whole note also buries the flashcards inside that note until the next day.
 
-- Open a note via the standard Obsidian features
-- Double click on a note title from the Note Review Queue
-- Click on the `Spaced Repetition Status Area` in the status bar at the bottom of the screen
-- Select the command [Open a note to review review](plugin-commands.md)
+---
 
-There are also the following relevant options:
+## Status Bar Counter
 
-- [Open a random note for review](user-options.md)
-- [Open next note automatically after a review](user-options.md)
-
-## Multiple Note Review Decks
-
-By default, there is a single review deck called `#review`.
-
-This default tag can be changed in the [settings](user-options.md#note-settings). Multiple review decks can also be specified.
-
-## Spaced Repetition Status Area
-
-`Review: N note(s)` on the status bar at the bottom of the screen shows how many notes one has to review today (Today's notes + overdue notes).
-
-Clicking on that opens one of the notes for review.
+Obsidian's status bar shows `<N> note(s) due` for notes due today or overdue. The counter hides automatically when no notes are due, and can be toggled under **Settings > User Interface > Status Bar**. Clicking it opens the next note to review.

@@ -1,4 +1,4 @@
-name: End-to-end report cleanup
+name: End-to-end testing report cleanup
 
 on:
     pull_request_target:

@@ -48,11 +48,12 @@ nav:
           - Cards with Blank Lines: flashcards/cards-with-blank-lines.md
           - Decks & Filtering: flashcards/decks.md
           - Reviewing & Cramming: flashcards/reviewing.md
-          - Statistics: flashcards/statistics.md
     - Notes: notes.md
     - Scheduling & Storage:
           - Repetition Algorithms: algorithms.md
           - Data Storage: data-storage.md
+          - Review Reminders: reminders.md
+          - Statistics: statistics.md
     - Reference:
           - Settings: user-options.md
           - Commands & Shortcuts: plugin-commands.md
@@ -67,6 +68,7 @@ plugins:
           auto_themed: true
     - redirects:
           redirect_maps:
+              flashcards/statistics.md: statistics.md
               zh/index.md: index.md
               zh/algorithms.md: algorithms.md
               zh/changelog.md: changelog.md
@@ -79,7 +81,7 @@ plugins:
               zh/flashcards/flashcards-overview.md: flashcards/flashcards-overview.md
               zh/flashcards/q-and-a-cards.md: flashcards/q-and-a-cards.md
               zh/flashcards/reviewing.md: flashcards/reviewing.md
-              zh/flashcards/statistics.md: flashcards/statistics.md
+              zh/flashcards/statistics.md: statistics.md
               zh/license.md: license.md
               zh/notes.md: notes.md
               zh/plugin-commands.md: plugin-commands.md

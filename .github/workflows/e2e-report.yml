@@ -1,4 +1,4 @@
-name: End-to-end report
+name: End-to-end testing report
 
 on:
     workflow_run:
