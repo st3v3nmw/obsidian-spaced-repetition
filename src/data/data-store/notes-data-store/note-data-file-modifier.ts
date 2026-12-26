@@ -34,14 +34,19 @@ export class NoteDataFileModifier implements IFileModifier {
         await vault.process(file, (data) => {
             let newData = "";
 
-            const srCommentWithinMetadataRegex = /.*<!--SR:!.*-->/gm;
+            const srCommentWithinMetadataRegex = /^(.*?)\s*(<!--SR:!.*?-->)(.*)$/gm;
             const matches = data.matchAll(srCommentWithinMetadataRegex);
             let index = 0;
 
             for (const match of matches) {
-                if (!match[0].startsWith("> <!--SR:")) {
-                    const srComment = match[0];
-                    const newText = `${match.index !== 0 && data[match.index - 1] === "\n" ? "" : "\n"}${SR_METADATA_CALLOUT}\n> ${srComment}`;
+                const [line, textBefore, srComment, textAfter] = match;
+                const isInCallout = /^>\s*$/.test(textBefore);
+
+                if (!isInCallout) {
+                    const cardText = textBefore + textAfter;
+                    const separator = cardText === "" ? "" : "\n";
+                    const leadingNewline = match.index === 0 && cardText === "" ? "\n" : "";
+                    const newText = `${leadingNewline}${cardText}${separator}${SR_METADATA_CALLOUT}\n> ${srComment}`;
 
                     if (match.index > index) {
                         newData += data.substring(index, match.index);
@@ -49,7 +54,7 @@ export class NoteDataFileModifier implements IFileModifier {
 
                     newData += newText;
 
-                    index = match.index + srComment.length;
+                    index = match.index + line.length;
                 }
             }
 

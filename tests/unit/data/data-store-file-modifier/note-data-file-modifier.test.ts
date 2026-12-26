@@ -127,3 +127,59 @@ describe("NoteDataFileModifier tag removal", () => {
         expect(notes).toEqual([note("Q::A\n"), note("", { tags: [] })]);
     });
 });
+
+const COMMENT = "<!--SR:!2026-01-01,3,250-->";
+const CALLOUT = "> [!sr|card-metadata]";
+
+async function migrate(note: string): Promise<string> {
+    let content = note;
+    const vault = {
+        process: (_: TFile, change: (data: string) => string) => {
+            content = change(content);
+            return Promise.resolve(content);
+        },
+    } as unknown as Vault;
+    await new NoteDataFileModifier({} as SRPlugin).migrateCommentsToCalloutsInFile(
+        {} as TFile,
+        vault,
+    );
+    return content;
+}
+
+describe("migrating scheduling comments to callouts", () => {
+    test("moves a comment on the line after a card into a callout", async () => {
+        expect(await migrate(`Q::A\n${COMMENT}\n\nNext::Card\n`)).toBe(
+            `Q::A\n${CALLOUT}\n> ${COMMENT}\n\nNext::Card\n`,
+        );
+    });
+
+    test("keeps the card text of a same-line comment outside the callout", async () => {
+        expect(await migrate(`Q::A ${COMMENT}\n`)).toBe(`Q::A\n${CALLOUT}\n> ${COMMENT}\n`);
+    });
+
+    test("keeps a block id on the card line", async () => {
+        expect(await migrate(`Q::A ${COMMENT} ^blk1\n`)).toBe(
+            `Q::A ^blk1\n${CALLOUT}\n> ${COMMENT}\n`,
+        );
+    });
+
+    test("keeps the question of a multiline card with its answer", async () => {
+        expect(await migrate(`Question\n?\nAnswer ${COMMENT}\n`)).toBe(
+            `Question\n?\nAnswer\n${CALLOUT}\n> ${COMMENT}\n`,
+        );
+    });
+
+    test.each(["> ", ">  "])("leaves a comment already in a callout (%j) alone", async (quote) => {
+        const note = `Q::A\n${CALLOUT} \n${quote}${COMMENT}\n`;
+        expect(await migrate(note)).toBe(note);
+    });
+
+    test("changes nothing the second time", async () => {
+        const once = await migrate(`Q::A ${COMMENT}\n\nOther::Card\n${COMMENT}\n`);
+        expect(await migrate(once)).toBe(once);
+    });
+
+    test("leaves a note without comments alone", async () => {
+        expect(await migrate("Just a note.\n")).toBe("Just a note.\n");
+    });
+});

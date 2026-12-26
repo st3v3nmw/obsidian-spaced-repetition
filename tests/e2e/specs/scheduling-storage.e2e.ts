@@ -4,13 +4,11 @@ import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
 import {
-    cancelModal,
     clickFileMenuItem,
     clickSettingButton,
     closeMenus,
     closeReview,
     confirmModal,
-    knownBug,
     openDeck,
     openFileMenu,
     openSettingsTab,
@@ -188,18 +186,16 @@ describe("Scheduling storage", function () {
             );
         });
 
-        knownBug("migrating wraps comments that are already in a callout again", async function () {
+        it("leaves comments that are already in a callout alone when migrating", async function () {
             expect(await read("callout")).toBe(calloutBefore);
         });
 
-        knownBug(
-            "migrating a same-line comment moves the card text into the callout",
-            async function () {
-                const note = await read("same-line");
-                expect(note).toContain("\nSingle question::Single answer\n");
-                expect(note).not.toMatch(/^> .*Single question/m);
-            },
-        );
+        it("keeps the card text outside the callout when migrating a same-line comment", async function () {
+            const note = await read("same-line");
+            expect(note).toContain("\nSingle question::Single answer\n");
+            expect(note).toContain("\nBlock question::Block answer ^blk1\n");
+            expect(note).not.toMatch(/^> .*(Single|Block) question/m);
+        });
     });
 
     describe("deleting scheduling data", function () {
@@ -270,21 +266,17 @@ describe("Scheduling storage", function () {
             expect(note).toContain("Scratch question::Scratch answer");
         });
 
-        knownBug("deleting tags fails for a note with inline tags only", async function () {
+        it("deletes the tags of a note with inline tags only", async function () {
             await useSettings({ deleteTagsOnSchedulingDataDeletion: true });
             const path = await scratch();
             await clickFileMenuItem(path, CARD_ITEM);
-            // The plugin throws before it closes the modal, so it stays open.
-            await confirmModal(false);
-            try {
-                await browser.waitUntil(
-                    async () => !hasCardSchedule(await obsidianPage.read(path)),
-                );
-                await browser.pause(500);
-                expect(await obsidianPage.read(path)).not.toContain("#flashcards/scratch");
-            } finally {
-                await cancelModal();
-            }
+            await confirmModal();
+            await browser.waitUntil(async () => !hasCardSchedule(await obsidianPage.read(path)), {
+                timeoutMsg: "the card schedule was not deleted",
+            });
+            const note = await obsidianPage.read(path);
+            expect(note).not.toContain("#flashcards/scratch");
+            expect(note).toContain("Scratch question::Scratch answer");
         });
 
         it("deletes only card schedules from the settings button for cards", async function () {
