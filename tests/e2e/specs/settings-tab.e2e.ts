@@ -28,7 +28,7 @@ const itemShown = async (type: "card-review" | "note-review") =>
         return !!item && item.offsetParent !== null;
     }, type);
 
-describe("Settings", function () {
+describe("Settings tab", function () {
     before(async function () {
         await waitForPluginReady();
         await openSettingsTab();

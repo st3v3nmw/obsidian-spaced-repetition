@@ -41,7 +41,7 @@ export class CardContainer {
 
     private clozeInputs: NodeListOf<HTMLInputElement> | null = null;
     private clozeAnswers: NodeListOf<Element> | null = null;
-    private selectedMcqIndex: number | null = null;
+    private selectedMultipleChoiceIndex: number | null = null;
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
     private skipCardHandler: () => void;
@@ -168,7 +168,7 @@ export class CardContainer {
     }
 
     public async drawCardFront(sessionData: SessionData, settings: SRSettings) {
-        this.selectedMcqIndex = null;
+        this.selectedMultipleChoiceIndex = null;
         this.toolbar.setResetButtonDisabled(true);
         // Update current deck info
         this.cardState = sessionData.cardData.currentCardState;
@@ -230,18 +230,18 @@ export class CardContainer {
         // Set scroll position back to top
         this.content.scrollTop = 0;
 
-        // Process MCQ (Multiple Choice Questions) checkboxes
+        // Process multiple choice checkboxes
         const listItems = this.content.findAll("li.task-list-item");
         listItems.forEach((li, index) => {
-            li.addClass("sr-mcq-option");
+            li.addClass("sr-multiple-choice-option");
 
             const checkbox = li.querySelector<HTMLInputElement>("input[type='checkbox']");
             if (checkbox) {
                 if (this.cardState === CardState.Back) {
                     if (checkbox.checked) {
-                        li.addClass("sr-mcq-correct");
-                    } else if (this.selectedMcqIndex === index) {
-                        li.addClass("sr-mcq-wrong");
+                        li.addClass("sr-multiple-choice-correct");
+                    } else if (this.selectedMultipleChoiceIndex === index) {
+                        li.addClass("sr-multiple-choice-wrong");
                     }
                 }
             }
@@ -250,8 +250,8 @@ export class CardContainer {
                 li.addEventListener("click", (e: Event) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    this.selectedMcqIndex = index;
-                    li.addClass("sr-mcq-selected");
+                    this.selectedMultipleChoiceIndex = index;
+                    li.addClass("sr-multiple-choice-selected");
                     this.showAnswerHandler();
                 });
             }

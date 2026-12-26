@@ -63,6 +63,26 @@ nav:
 
 plugins:
     - search
+    - redirects:
+          redirect_maps:
+              zh/index.md: index.md
+              zh/algorithms.md: algorithms.md
+              zh/changelog.md: changelog.md
+              zh/contributing.md: contributing.md
+              zh/data-storage.md: data-storage.md
+              zh/flashcards.md: flashcards/flashcards-overview.md
+              zh/flashcards/cards-with-blank-lines.md: flashcards/cards-with-blank-lines.md
+              zh/flashcards/cloze-cards.md: flashcards/cloze-cards.md
+              zh/flashcards/decks.md: flashcards/decks.md
+              zh/flashcards/flashcards-overview.md: flashcards/flashcards-overview.md
+              zh/flashcards/q-and-a-cards.md: flashcards/q-and-a-cards.md
+              zh/flashcards/reviewing.md: flashcards/reviewing.md
+              zh/flashcards/statistics.md: flashcards/statistics.md
+              zh/license.md: license.md
+              zh/notes.md: notes.md
+              zh/plugin-commands.md: plugin-commands.md
+              zh/resources.md: resources.md
+              zh/user-options.md: user-options.md
 
 markdown_extensions:
     - toc:

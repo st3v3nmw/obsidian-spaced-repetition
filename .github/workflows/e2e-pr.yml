@@ -1,0 +1,98 @@
+name: End-to-end tests (pull request)
+
+on:
+    pull_request:
+        branches-ignore: [gh-pages]
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: e2e-pr-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    e2e:
+        if: github.event.pull_request.draft == false
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+            - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+              with:
+                  run_install: false
+
+            - name: Setup Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version: "24"
+                  cache: "pnpm"
+
+            - name: Pick the specs this change needs
+              id: select
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+              run: |
+                  # Nothing here reaches the plugin or the specs.
+                  none='^(docs/|tests/unit/|\.github/ISSUE_TEMPLATE/|\.github/dependabot\.yml|\.github/workflows/(docs|e2e|e2e-cleanup|e2e-report|pr|release|test)\.yml|styles\.css|versions\.json|mkdocs\.yml|requirements\.txt|jest\.config\.js|eslint\.config\.mjs|\.prettier|\.gitignore|LICENSE|codecov\.yml)'
+                  # Dependencies and build settings only need the smoke specs.
+                  smoke='^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|manifest\.json|esbuild\.config\.mjs|tsconfig\.json)$'
+                  specs='^tests/e2e/specs/.+\.e2e\.ts$'
+
+                  changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
+                  relevant=$(grep -Ev -e "$none" -e '\.md$' <<< "$changed" || true)
+                  rest=$(grep -Ev -e "$smoke" -e "$specs" <<< "$relevant" || true)
+                  total=$(ls tests/e2e/specs/*.e2e.ts | wc -l | tr -d " ")
+
+                  if [ -z "$relevant" ]; then
+                      run=false smoke= spec= summary="no specs"
+                  elif [ -n "$rest" ]; then
+                      run=true smoke= spec= summary="all $total specs"
+                  else
+                      edited=$(grep -E "$specs" <<< "$relevant" | paste -sd, - || true)
+                      run=true smoke=1 spec="$edited" summary="the smoke specs${edited:+ and the changed ones}"
+                  fi
+                  printf 'run=%s\nsmoke=%s\nspec=%s\nsummary=%s\n' "$run" "$smoke" "$spec" "$summary" >> "$GITHUB_OUTPUT"
+
+            - name: Install dependencies
+              if: steps.select.outputs.run == 'true'
+              run: pnpm install --frozen-lockfile
+
+            - name: Run the specs against the base and this branch
+              if: steps.select.outputs.run == 'true'
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  E2E_SMOKE: ${{ steps.select.outputs.smoke }}
+                  E2E_SPEC: ${{ steps.select.outputs.spec }}
+                  E2E_SELECTION: ${{ steps.select.outputs.summary }}
+              run: xvfb-run --auto-servernum pnpm e2e:compare --base "origin/$BASE_REF"
+
+            - name: Record that no spec was needed
+              if: steps.select.outputs.run != 'true'
+              env:
+                  SELECTION: ${{ steps.select.outputs.summary }}
+              run: |
+                  mkdir -p build/e2e-compare/report
+                  jq -n --arg selection "$SELECTION" '{skipped: true, selection: $selection}' > build/e2e-compare/report/summary.json
+
+            - name: Record the pull request number
+              if: ${{ !cancelled() }}
+              env:
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  mkdir -p build/e2e-compare
+                  echo "$PR_NUMBER" > build/e2e-compare/pr-number
+
+            - name: Upload the report
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: e2e-report
+                  path: |
+                      build/e2e-compare/report
+                      build/e2e-compare/pr-number
+                  retention-days: 14

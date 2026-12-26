@@ -1,3 +1,4 @@
 mkdocs==1.6.1
 mkdocs-material==9.8.2
+mkdocs-redirects==1.2.3
 pymdown-extensions==11.0.2

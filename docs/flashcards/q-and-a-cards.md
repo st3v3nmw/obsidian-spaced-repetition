@@ -171,7 +171,7 @@ These two cards are considered sibling cards. See [sibling cards](flashcards-ove
 
 ## Multiple Choice Questions
 
-You can create interactive Multiple Choice Questions (MCQ) by combining the Multi-line format with standard Markdown checklists.
+You can create interactive multiple choice questions by combining the Multi-line format with standard Markdown checklists.
 Simply add a checklist on the front side of the card, marking the correct answer(s) with `[x]`.
 
 <!-- prettier-ignore -->
