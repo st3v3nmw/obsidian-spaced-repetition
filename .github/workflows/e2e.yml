@@ -45,6 +45,18 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
+            - name: Find the week for the Obsidian versions cache
+              id: week
+              run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+            # The launcher falls back to this file when raw.githubusercontent.com returns an error.
+            - name: Restore the Obsidian versions list
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: .obsidian-cache/obsidian-versions.json
+                  key: obsidian-versions-${{ runner.os }}-${{ steps.week.outputs.week }}
+                  restore-keys: obsidian-versions-${{ runner.os }}-
+
             - name: Run e2e tests
               env:
                   OBSIDIAN_VERSION: ${{ matrix.obsidian_version }}
