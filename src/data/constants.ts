@@ -13,6 +13,8 @@ export const OBSIDIAN_TAG_AT_STARTOFLINE_REGEX = /^#[^\s#]+/gi;
 // Character class source for one character of a tag name, "/" included
 export const OBSIDIAN_TAG_CHAR =
     "[^\\s\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#$%&()*+,.:;<=>?@^`{|}~\\[\\]\\\\]";
+// A complete tag, so not e.g. the "#tag" of "#tag::answer"
+export const OBSIDIAN_NEXT_TAG_ON_LINE_REGEX = new RegExp(`^#${OBSIDIAN_TAG_CHAR}+(?=\\s)`);
 
 // https://help.obsidian.md/Linking+notes+and+files/Internal+links#Link+to+a+block+in+a+note
 // Block identifiers can only consist of letters, numbers, and dashes.

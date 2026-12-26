@@ -1,5 +1,6 @@
 import {
     OBSIDIAN_BLOCK_ID_ENDOFLINE_REGEX,
+    OBSIDIAN_NEXT_TAG_ON_LINE_REGEX,
     OBSIDIAN_TAG_AT_STARTOFLINE_REGEX,
     SR_METADATA_CALLOUT as SR_METADATA_CALLOUT,
 } from "src/data/constants";
@@ -11,7 +12,7 @@ import {
     TopicPathList,
     TopicPathWithWs,
 } from "src/data/data-structures/deck/topic-path";
-import { SRSettings } from "src/data/settings";
+import { SettingsUtil, SRSettings } from "src/data/settings";
 import { Note } from "src/note/note";
 import { ParsedQuestionInfo } from "src/parser";
 import { cyrb53, MultiLineTextFinder, stringTrimStart, TextDirection } from "src/utils/strings";
@@ -26,6 +27,7 @@ export enum CardType {
 
 // QuestionText comprises the following components:
 //      1. QuestionTopicPath (optional, and if present there may be whitespace before)
+//          There can be several on the same line, the card is then in all of those decks
 //
 //      2. Actual question text (mandatory)
 //
@@ -69,6 +71,9 @@ export enum CardType {
 //  Question text with topic path:
 //      #flashcards/science  Q2::A2
 //
+//  Question text with multiple topic paths:
+//      #flashcards/science #flashcards/physics  Q2::A2
+//
 //  Question text with card schedule info:
 //      #flashcards/science  Q2::A2 <!--SR:!2023-10-16,34,290-->
 //
@@ -81,9 +86,9 @@ export class QuestionText {
     // Complete text including all components, as read from file
     original: string;
 
-    // The question topic path (only present if topic path included in original text)
-    // If present, it also includes whitespace before and after the topic path itself
-    topicPathWithWs: TopicPathWithWs;
+    // The question topic paths (empty if no topic path included in original text)
+    // Each also includes whitespace before and after the topic path itself
+    topicPathsWithWs: TopicPathWithWs[];
 
     // The question text, e.g. "Q1::A1" with leading/trailing whitespace as described above
     actualQuestion: string;
@@ -104,13 +109,13 @@ export class QuestionText {
 
     constructor(
         original: string,
-        topicPathWithWs: TopicPathWithWs,
+        topicPathsWithWs: TopicPathWithWs[],
         actualQuestion: string,
         textDirection: TextDirection,
         blockId: string,
     ) {
         this.original = original;
-        this.topicPathWithWs = topicPathWithWs;
+        this.topicPathsWithWs = topicPathsWithWs;
         this.actualQuestion = actualQuestion;
         this.textDirection = textDirection;
         this.obsidianBlockId = blockId;
@@ -128,19 +133,16 @@ export class QuestionText {
         textDirection: TextDirection,
         settings: SRSettings,
     ): QuestionText {
-        const [topicPathWithWs, actualQuestion, blockId] = this.splitText(original, settings);
+        const [topicPathsWithWs, actualQuestion, blockId] = this.splitText(original, settings);
 
-        return new QuestionText(original, topicPathWithWs, actualQuestion, textDirection, blockId);
+        return new QuestionText(original, topicPathsWithWs, actualQuestion, textDirection, blockId);
     }
 
-    static splitText(
-        original: string,
-        settings: SRSettings,
-    ): [TopicPathWithWs | null, string, string] {
+    static splitText(original: string, settings: SRSettings): [TopicPathWithWs[], string, string] {
         const originalWithoutSR = DataStore.getInstance().removeScheduleInfo(original);
         let actualQuestion: string = originalWithoutSR.trimEnd();
 
-        let topicPathWithWs: TopicPathWithWs | null = null;
+        const topicPathsWithWs: TopicPathWithWs[] = [];
 
         // originalWithoutSR - [[preTopicPathWs] TopicPath [postTopicPathWs]] Question [whitespace blockId]
         const topicPath = TopicPath.getTopicPathFromCardText(originalWithoutSR);
@@ -155,13 +157,32 @@ export class QuestionText {
             let postTopicPathWs: string;
             [postTopicPathWs, actualQuestion] = stringTrimStart(cardText3);
             if (!settings.convertFoldersToDecks) {
-                topicPathWithWs = new TopicPathWithWs(topicPath, preTopicPathWs, postTopicPathWs);
+                topicPathsWithWs.push(
+                    new TopicPathWithWs(topicPath, preTopicPathWs, postTopicPathWs),
+                );
+
+                // Any other flashcard tags on the same line are topic paths of this question as well
+                while (!postTopicPathWs.includes("\n")) {
+                    const tag = actualQuestion.match(OBSIDIAN_NEXT_TAG_ON_LINE_REGEX)?.[0];
+                    if (!tag || !SettingsUtil.isFlashcardTag(settings, tag)) break;
+
+                    [postTopicPathWs, actualQuestion] = stringTrimStart(
+                        actualQuestion.substring(tag.length),
+                    );
+                    topicPathsWithWs.push(
+                        new TopicPathWithWs(
+                            TopicPath.getTopicPathFromTag(tag),
+                            "",
+                            postTopicPathWs,
+                        ),
+                    );
+                }
             }
         }
 
         // actualQuestion - Question [whitespace blockId]
         const [strippedQuestion, blockId] = this.extractObsidianBlockId(actualQuestion);
-        return [topicPathWithWs, strippedQuestion, blockId];
+        return [topicPathsWithWs, strippedQuestion, blockId];
     }
 
     static extractObsidianBlockId(text: string): [string, string] {
@@ -178,13 +199,8 @@ export class QuestionText {
     }
 
     formatTopicAndQuestion(): string {
-        let result: string = "";
-        if (this.topicPathWithWs) {
-            result += this.topicPathWithWs.formatWithWs();
-        }
-
-        result += this.actualQuestion;
-        return result;
+        const topicPaths = this.topicPathsWithWs.map((item) => item.formatWithWs()).join("");
+        return topicPaths + this.actualQuestion;
     }
 }
 
@@ -359,8 +375,10 @@ export class Question {
         );
 
         let topicPathList: TopicPathList = noteTopicPathList;
-        if (questionText.topicPathWithWs) {
-            topicPathList = new TopicPathList([questionText.topicPathWithWs.topicPath]);
+        if (questionText.topicPathsWithWs.length > 0) {
+            topicPathList = new TopicPathList(
+                questionText.topicPathsWithWs.map((item) => item.topicPath),
+            );
         }
 
         const result: Question = new Question({
