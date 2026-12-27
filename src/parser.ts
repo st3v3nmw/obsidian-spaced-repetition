@@ -4,6 +4,7 @@ import { SR_METADATA_CALLOUT } from "src/data/constants";
 import { containsMathCloze } from "src/data/data-structures/card/questions/math-cloze";
 import { CardType } from "src/data/data-structures/card/questions/question";
 import { splitMath } from "src/utils/math-spans";
+import { hasMultipleChoiceOptions } from "src/utils/multiple-choice";
 
 export let debugParser = false;
 
@@ -88,7 +89,17 @@ function hasEmptyAnswer(cardType: CardType, cardText: string, options: ParserOpt
             : options.multilineReversedCardSeparator;
     const textLines: string[] = cardText.split("\n");
     const separatorIdx: number = textLines.findIndex((line) => line.trim() === separator);
-    return textLines.slice(separatorIdx + 1).every((line) => line.trim().length === 0);
+    const backIsEmpty = textLines.slice(separatorIdx + 1).every((line) => line.trim().length === 0);
+    if (!backIsEmpty) {
+        return false;
+    }
+    if (cardType === CardType.MultiLineBasic) {
+        const frontText = textLines.slice(0, separatorIdx).join("\n");
+        if (hasMultipleChoiceOptions(frontText)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**

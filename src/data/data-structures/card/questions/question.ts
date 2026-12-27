@@ -220,6 +220,11 @@ export class Question {
         if (this.questionText.endsWithCodeBlock()) {
             result = false;
         }
+        // Keep empty-back multiline separators on their own line so re-parsing succeeds
+        const lastLine = this.questionText.actualQuestion.trimEnd().split("\n").pop()?.trim();
+        if (lastLine === settings.multilineCardSeparator) {
+            result = false;
+        }
         return result;
     }
 

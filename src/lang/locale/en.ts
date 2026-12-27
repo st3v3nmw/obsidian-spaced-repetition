@@ -345,6 +345,9 @@ const en: IBaseLocale = {
     CONVERT_CLOZE_PATTERNS_TO_INPUTS: "Convert cloze patterns to input fields",
     CONVERT_CLOZE_PATTERNS_TO_INPUTS_DESC:
         "Replace cloze patterns with input fields when reviewing cloze cards.",
+    SHUFFLE_MULTIPLE_CHOICE_OPTIONS: "Shuffle multiple-choice options",
+    SHUFFLE_MULTIPLE_CHOICE_OPTIONS_DESC:
+        "Randomize the order of multiple-choice options each time a card is reviewed.",
     OPEN_IN_TAB: "Open in new tab",
     OPEN_IN_TAB_DESC: "Turn this off to open the plugin in a modal window",
     STATUS_BAR_SETTINGS: "Status Bar",

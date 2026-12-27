@@ -88,9 +88,21 @@ What is the capital of France?
 Paris is the capital of France.
 ```
 
-During review, the checkboxes are hidden and each item renders as a clickable option button. Clicking any option selects it and immediately flips the card to the back, highlighting correct options (`[x]`) in green and an incorrect choice in red, with the answer text shown below a divider.
+During review, the checkboxes are hidden and each item renders as a clickable option button. For a single correct option (`[x]`), clicking any option (or pressing `1`–`9` on desktop) selects it and immediately flips the card to the back, highlighting the correct option in green and an incorrect choice in red, with the answer text shown below a divider. When a card has multiple `[x]` options, clicking or pressing `1`–`9` toggles your selections, and clicking **Show Answer** (or pressing `Ctrl/Cmd+Enter` while focused on an option, or `Enter`/`Space` outside an option) reveals the answer with missed correct options outlined in dashed green. You can also move between options with `Tab` and select with `Enter` or `Space`.
 
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-light.png#only-light)
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-dark.png#only-dark)
 
-Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple-choice options.
+Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple-choice options. The explanation below `?` is optional for multiple-choice cards with at least two options and one `[x]`. To randomize option order each time a card is reviewed, turn on **Shuffle multiple-choice options** under **Settings > Spaced Repetition > User Interface**.
+
+If you want to avoid creating real tasks in plugins like Obsidian Tasks or Dataview, you can use parentheses instead of square brackets:
+
+```markdown
+What is the capital of France?
+- ( ) London
+- (x) Paris
+- ( ) Berlin
+?
+```
+
+Task-free options are converted to interactive choices only when reviewed, so your notes stay free of task entries.

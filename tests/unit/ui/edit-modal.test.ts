@@ -125,4 +125,24 @@ describe("FlashcardEditModal", () => {
         modal.contentEl.querySelector<HTMLButtonElement>(".sr-cancel-button").click();
         await expect(result).rejects.toBeDefined();
     });
+
+    test("Allows saving an empty-back multiple-choice card", async () => {
+        const mcqNote = "#flashcards\n\nCapital?\n- [ ] London\n- [x] Paris\n?\n";
+        const parser = createTestNoteQuestionParser(DEFAULT_SETTINGS);
+        const [mcqQuestion] = await parser.createQuestionList(
+            new UnitTestSRFile(mcqNote),
+            TextDirection.Ltr,
+            TopicPath.emptyPath,
+            true,
+        );
+        const { modal, result } = openModal(mcqQuestion);
+
+        expect(modal.textAreaBack.value).toBe("");
+        modal.textAreaBack.dispatchEvent(new Event("input"));
+        const saveButton = modal.contentEl.querySelector<HTMLButtonElement>(".sr-save-button");
+        expect(saveButton.disabled).toBe(false);
+
+        clickSave(modal);
+        await expect(result).resolves.toEqual("Capital?\n- [ ] London\n- [x] Paris\n?");
+    });
 });

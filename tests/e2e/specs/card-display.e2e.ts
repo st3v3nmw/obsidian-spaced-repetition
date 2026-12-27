@@ -5,6 +5,7 @@ import { CARD_TYPES } from "../fixtures";
 import {
     closeReview,
     currentCardText,
+    isMobileRun,
     openDeck,
     rate,
     restartObsidian,
@@ -32,6 +33,7 @@ const MULTIPLE_CHOICE_CARD = [
 const DEFAULTS = {
     showContextInCards: true,
     convertClozePatternsToInputs: false,
+    shuffleMultipleChoiceOptions: false,
     showIntervalInReviewButtons: true,
     flashcardGoodText: "Good",
 };
@@ -51,9 +53,11 @@ const contextText = () =>
 
 const answerShowing = () =>
     browser.execute(() =>
-        [...document.querySelectorAll<HTMLElement>(".sr-response-button")].some(
-            (e) => e.offsetParent !== null,
-        ),
+        [
+            ...document.querySelectorAll<HTMLElement>(
+                ".sr-response-button:not(.sr-show-answer-button)",
+            ),
+        ].some((e) => e.offsetParent !== null),
     );
 
 // Each button holds a long label for wide windows and a short one for narrow windows.
@@ -79,6 +83,22 @@ async function optionMarks(): Promise<{ correct: string[]; wrong: string[]; sele
             selected: texts("sr-multiple-choice-selected"),
         };
     });
+}
+
+async function visibleOptionTexts(): Promise<string[]> {
+    return browser.execute(() =>
+        [...document.querySelectorAll<HTMLElement>("li.sr-multiple-choice-option")]
+            .filter((e) => e.offsetParent !== null)
+            .map((e) => e.textContent?.trim() ?? ""),
+    );
+}
+
+async function missedOptions(): Promise<string[]> {
+    return browser.execute(() =>
+        [...document.querySelectorAll<HTMLElement>(".sr-content li.sr-multiple-choice-missed")]
+            .filter((e) => e.offsetParent !== null)
+            .map((e) => e.textContent?.trim() ?? ""),
+    );
 }
 
 async function clickOption(label: string): Promise<void> {
@@ -141,6 +161,63 @@ describe("Card display", function () {
             await useSettings();
             await writeNote("Display/Right.md", `#flashcards/right\n\n${MULTIPLE_CHOICE_CARD}\n`);
             await writeNote("Display/Wrong.md", `#flashcards/wrong\n\n${MULTIPLE_CHOICE_CARD}\n`);
+            await writeNote(
+                "Display/Sanitize.md",
+                `#flashcards/mcq-sanitize\n\n${MULTIPLE_CHOICE_CARD}\n`,
+            );
+            await writeNote(
+                "Display/KeySelect.md",
+                `#flashcards/mcq-key\n\n${MULTIPLE_CHOICE_CARD}\n`,
+            );
+            await writeNote(
+                "Display/MultiSelect.md",
+                [
+                    "#flashcards/mcq-multi",
+                    "",
+                    "Which numbers are prime?",
+                    "- [x] 2",
+                    "- [ ] 4",
+                    "- [x] 5",
+                    "?",
+                    "2 and 5 are prime.",
+                    "",
+                ].join("\n"),
+            );
+            await writeNote(
+                "Display/EmptyBack.md",
+                ["#flashcards/mcq-empty-back", "", "2 + 2 = ?", "- [ ] 3", "- [x] 4", "?", ""].join(
+                    "\n",
+                ),
+            );
+            await writeNote(
+                "Display/TaskFree.md",
+                [
+                    "#flashcards/mcq-task-free",
+                    "",
+                    "Capital of Japan?",
+                    "- ( ) Osaka",
+                    "- (x) Tokyo",
+                    "- ( ) Kyoto",
+                    "?",
+                    "",
+                ].join("\n"),
+            );
+            await writeNote(
+                "Display/Shuffle.md",
+                [
+                    "#flashcards/mcq-shuffle",
+                    "",
+                    "Pick C",
+                    "- [ ] A",
+                    "- [ ] B",
+                    "- [x] C",
+                    "- [ ] D",
+                    "- [ ] E",
+                    "?",
+                    "C is correct.",
+                    "",
+                ].join("\n"),
+            );
         });
 
         it("marks the right option green when it is clicked", async function () {
@@ -167,6 +244,125 @@ describe("Card display", function () {
             expect(await optionMarks()).toEqual({
                 correct: ["Mercury"],
                 wrong: ["Venus"],
+                selected: [],
+            });
+        });
+
+        it("sanitizes checked state on the front so the answer is not leaked", async function () {
+            await reviewTree();
+            await openDeck("mcq-sanitize");
+            await browser.waitUntil(async () => (await visibleOptionTexts()).length === 3, {
+                timeoutMsg: "options did not render",
+            });
+            const leaked = await browser.execute(() =>
+                [...document.querySelectorAll<HTMLElement>("li.sr-multiple-choice-option")]
+                    .filter((e) => e.offsetParent !== null)
+                    .map((li) => ({
+                        isCheckedClass: li.classList.contains("is-checked"),
+                        dataTask: li.getAttribute("data-task"),
+                        checkboxChecked:
+                            li.querySelector<HTMLInputElement>("input[type='checkbox']")?.checked ??
+                            false,
+                    })),
+            );
+            expect(leaked).toEqual([
+                { isCheckedClass: false, dataTask: null, checkboxChecked: false },
+                { isCheckedClass: false, dataTask: null, checkboxChecked: false },
+                { isCheckedClass: false, dataTask: null, checkboxChecked: false },
+            ]);
+        });
+
+        it("selects an option with number keys 1-9 on desktop", async function () {
+            if (isMobileRun()) return this.skip();
+            await reviewTree();
+            await openDeck("mcq-key");
+            await browser.waitUntil(async () => (await visibleOptionTexts()).length === 3, {
+                timeoutMsg: "options did not render",
+            });
+            await browser.keys("2");
+            await browser.waitUntil(answerShowing, {
+                timeoutMsg: "pressing number key 2 did not answer",
+            });
+            expect(await optionMarks()).toEqual({
+                correct: ["Mercury"],
+                wrong: [],
+                selected: [],
+            });
+        });
+
+        it("supports toggling multiple choices when a card has multiple correct answers", async function () {
+            await reviewTree();
+            await openDeck("mcq-multi");
+            await clickOption("2");
+            await clickOption("4");
+            expect(await answerShowing()).toBe(false);
+            expect((await optionMarks()).selected).toEqual(["2", "4"]);
+
+            await showAnswer();
+            await browser.waitUntil(answerShowing, {
+                timeoutMsg: "show answer did not reveal multi-select feedback",
+            });
+            expect(await optionMarks()).toEqual({
+                correct: ["2", "5"],
+                wrong: ["4"],
+                selected: [],
+            });
+            expect(await missedOptions()).toEqual(["5"]);
+        });
+
+        it("renders empty-back multiple-choice cards without a trailing divider", async function () {
+            await reviewTree();
+            await openDeck("mcq-empty-back");
+            await clickOption("4");
+            await browser.waitUntil(answerShowing, {
+                timeoutMsg: "clicking option on empty-back MCQ did not answer",
+            });
+            expect(await optionMarks()).toEqual({
+                correct: ["4"],
+                wrong: [],
+                selected: [],
+            });
+            const hasVisibleDivider = await browser.execute(() =>
+                [...document.querySelectorAll<HTMLElement>(".sr-content hr")].some(
+                    (e) => e.offsetParent !== null,
+                ),
+            );
+            expect(hasVisibleDivider).toBe(false);
+        });
+
+        it("supports task-free (- ( ) / - (x)) multiple-choice syntax", async function () {
+            await reviewTree();
+            await openDeck("mcq-task-free");
+            await clickOption("Tokyo");
+            await browser.waitUntil(answerShowing, {
+                timeoutMsg: "clicking option on task-free MCQ did not answer",
+            });
+            expect(await optionMarks()).toEqual({
+                correct: ["Tokyo"],
+                wrong: [],
+                selected: [],
+            });
+        });
+
+        it("preserves shuffled option order between front and back when shuffle is enabled", async function () {
+            await useSettings({ shuffleMultipleChoiceOptions: true });
+            await reviewTree();
+            await openDeck("mcq-shuffle");
+            await browser.waitUntil(async () => (await visibleOptionTexts()).length === 5, {
+                timeoutMsg: "shuffled options did not render",
+            });
+            const frontOrder = await visibleOptionTexts();
+            expect([...frontOrder].sort()).toEqual(["A", "B", "C", "D", "E"]);
+
+            await clickOption("C");
+            await browser.waitUntil(answerShowing, {
+                timeoutMsg: "clicking option on shuffled MCQ did not answer",
+            });
+            const backOrder = await visibleOptionTexts();
+            expect(backOrder).toEqual(frontOrder);
+            expect(await optionMarks()).toEqual({
+                correct: ["C"],
+                wrong: [],
                 selected: [],
             });
         });

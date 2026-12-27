@@ -321,6 +321,19 @@ export class UIPreferencesPage extends SettingsPage {
             })
             .addSetting((setting: Setting) => {
                 setting
+                    .setName(t("SHUFFLE_MULTIPLE_CHOICE_OPTIONS"))
+                    .setDesc(t("SHUFFLE_MULTIPLE_CHOICE_OPTIONS_DESC"))
+                    .addToggle((toggle) =>
+                        toggle
+                            .setValue(this.settingsManager.settings.shuffleMultipleChoiceOptions)
+                            .onChange(async (value) => {
+                                this.settingsManager.settings.shuffleMultipleChoiceOptions = value;
+                                await this.settingsManager.save();
+                            }),
+                    );
+            })
+            .addSetting((setting: Setting) => {
+                setting
                     .setName(t("SHOW_INTERVAL_IN_REVIEW_BUTTONS"))
                     .setDesc(t("SHOW_INTERVAL_IN_REVIEW_BUTTONS_DESC"))
                     .addToggle((toggle) =>

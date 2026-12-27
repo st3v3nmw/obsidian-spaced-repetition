@@ -870,6 +870,33 @@ describe("Multiline cards with empty answers", () => {
     test("Separator as the last line of the file is ignored", () => {
         expect(parseT("Question\n?", parserOptions)).toEqual([]);
     });
+
+    test("MCQ card with empty answer at EOF is parsed", () => {
+        const text = "Capital of France?\n- [ ] London\n- [x] Paris\n?";
+        expect(parseT(text, parserOptions)).toEqual([[CardType.MultiLineBasic, text, 0, 3]]);
+    });
+
+    test("Task-free MCQ card with empty answer is parsed", () => {
+        const text = "Capital of France?\n- ( ) London\n- (x) Paris\n?";
+        expect(parseT(text, parserOptions)).toEqual([[CardType.MultiLineBasic, text, 0, 3]]);
+    });
+
+    test("MCQ card with empty answer followed by another card is parsed", () => {
+        const text = "Q1\n- [ ] A\n- [x] B\n?\n\nQ2\n?\nAnswer 2";
+        expect(parseT(text, parserOptions)).toEqual([
+            [CardType.MultiLineBasic, "Q1\n- [ ] A\n- [x] B\n?", 0, 3],
+            [CardType.MultiLineBasic, "Q2\n?\nAnswer 2", 5, 7],
+        ]);
+    });
+
+    test("Checklist with only one item or no [x] and empty answer is still ignored", () => {
+        expect(parseT("Q1\n- [x] Only one\n?", parserOptions)).toEqual([]);
+        expect(parseT("Q2\n- [ ] A\n- [ ] B\n?", parserOptions)).toEqual([]);
+    });
+
+    test("Reversed card with checklist and empty answer is still ignored", () => {
+        expect(parseT("Q1\n- [ ] A\n- [x] B\n??", parserOptions)).toEqual([]);
+    });
 });
 
 describe("Parser debug messages", () => {

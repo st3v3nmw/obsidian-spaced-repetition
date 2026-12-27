@@ -41,6 +41,19 @@ describe("Question", () => {
                 " ",
             );
         });
+
+        test("Ends with a multiline card separator (empty-back MCQ)", () => {
+            const text: string = "Q1\n- [ ] A\n- [x] B\n?";
+
+            const question: Question = new Question({
+                questionText: new QuestionText(text, null, text, TextDirection.Ltr, null),
+            });
+
+            expect(question.getHtmlCommentSeparator(DEFAULT_SETTINGS, false)).toEqual("\n");
+            expect(question.getHtmlCommentSeparator(settingsCardCommentOnSameLine, false)).toEqual(
+                "\n",
+            );
+        });
     });
 
     describe("formatForNote", () => {
