@@ -143,6 +143,8 @@ Suspended cards are excluded from deck counts, review sessions, cram sessions, a
 
 During a normal review session, reveal the answer and rate your recall with **Again**, **Hard**, **Good**, or **Easy**. By default, each button previews the next review interval (toggleable in **Settings > User Interface > Flashcards**). You can also customize the button labels and set a **Button Press Delay (ms)** to prevent accidental double-presses.
 
+With SM-2-OSR, **Again** makes a card due today. If you choose **Again** on a new card, it returns in the same session. With either due-first order *within a deck*, you finish the remaining new cards in that deck before returning to the card.
+
 To start over on a card, click **Reset** in the toolbar (or press `0` on the card back). Under SM-2-OSR, resetting sets the interval to 1 day and default ease. Under FSRS, resetting returns the card to a new state. In both cases, the card is requeued in the current session.
 
 ### How Reviews Are Saved

@@ -159,14 +159,10 @@ class SingleDeckIterator {
             }
 
             if (!this.nextCardWithinCurrentList()) {
-                if (this.cardListType === this.preferredCardListType) {
-                    // Nothing left in the preferred list, so try the non-preferred list type
-                    this.setCardListType(Deck.otherListType(this.cardListType));
-                    if (!this.nextCardWithinCurrentList()) {
-                        this.setCardListType(null);
-                    }
-                } else {
-                    this.cardIdx = null;
+                // A requeued card can move to a list we already emptied (e.g. Again on a new card).
+                this.setCardListType(Deck.otherListType(this.cardListType));
+                if (!this.nextCardWithinCurrentList()) {
+                    this.setCardListType(null);
                 }
             }
         }

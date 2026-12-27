@@ -604,6 +604,29 @@ describe("processReview", () => {
         });
 
         describe("ReviewResponse.Again", () => {
+            test("A new card returns after the other new cards in a due-first review", async () => {
+                const c = TestContext.Create(
+                    orderDueFirstSequential,
+                    FlashcardReviewMode.Review,
+                    DEFAULT_SETTINGS,
+                    `#flashcards Q1::A1
+#flashcards Q2::A2`,
+                );
+                await c.setSequencerDeckTreeFromOriginalText();
+                const first = c.reviewSequencer.currentCard;
+                expect(first.hasSchedule).toBe(false);
+
+                await c.reviewSequencer.processReview(ReviewResponse.Again);
+                expect(c.reviewSequencer.currentCard.front).toBe("Q2");
+
+                await c.reviewSequencer.processReview(ReviewResponse.Good);
+                expect(c.reviewSequencer.currentCard).toBe(first);
+                expect(first.scheduleInfo.interval).toBe(0);
+
+                await c.reviewSequencer.processReview(ReviewResponse.Good);
+                expect(c.reviewSequencer.hasCurrentCard).toBe(false);
+            });
+
             test("Simple test - 3 cards all due in same deck", async () => {
                 // the unit testing fixed date of 2023-09-06
                 const text: string = `
