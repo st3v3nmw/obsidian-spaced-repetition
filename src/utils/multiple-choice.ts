@@ -1,3 +1,42 @@
+const STANDARD_TASK_OPTION_REGEX = /^\s*[-*+]\s+\[([ xX])\]\s+\S/;
+const FENCE_LINE_REGEX = /^\s*(`{3,}|~{3,})/;
+
+/**
+ * Returns true when `frontText` contains at least two Markdown task list items
+ * outside fenced code blocks, with at least one marked correct (`[x]` or `[X]`).
+ */
+export function hasMultipleChoiceOptions(frontText: string): boolean {
+    let totalOptions = 0;
+    let correctOptions = 0;
+    let activeFence: string | null = null;
+
+    for (const line of frontText.split("\n")) {
+        const fenceMatch = line.match(FENCE_LINE_REGEX);
+        if (fenceMatch) {
+            const fence = fenceMatch[1];
+            if (activeFence === null) {
+                activeFence = fence;
+            } else if (fence[0] === activeFence[0] && fence.length >= activeFence.length) {
+                activeFence = null;
+            }
+            continue;
+        }
+        if (activeFence !== null) {
+            continue;
+        }
+
+        const optionMatch = line.match(STANDARD_TASK_OPTION_REGEX);
+        if (optionMatch) {
+            totalOptions++;
+            if (optionMatch[1] === "x" || optionMatch[1] === "X") {
+                correctOptions++;
+            }
+        }
+    }
+
+    return totalOptions >= 2 && correctOptions >= 1;
+}
+
 const OWN_CHECKBOX_SELECTOR =
     ":scope > input[type='checkbox'], :scope > p > input[type='checkbox']";
 const INTERACTIVE_TARGET_SELECTOR =

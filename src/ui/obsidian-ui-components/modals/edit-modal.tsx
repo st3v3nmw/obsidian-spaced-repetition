@@ -6,6 +6,7 @@ import { CardType } from "src/data/data-structures/card/questions/question";
 import { CardFrontBackUtil } from "src/data/data-structures/card/questions/question-type";
 import { SRSettings } from "src/data/settings";
 import { t } from "src/lang/helpers";
+import { hasMultipleChoiceOptions } from "src/utils/multiple-choice";
 import { TextDirection } from "src/utils/strings";
 
 // from https://github.com/chhoumann/quickadd/blob/bce0b4cdac44b867854d6233796e3406dfd163c6/src/gui/GenericInputPrompt/GenericInputPrompt.ts#L5
@@ -173,8 +174,11 @@ export class FlashcardEditModal extends Modal {
     private cancelClickCallback = (_: MouseEvent) => this.close();
 
     private emptyListenerCallback = (_: Event) => {
+        const allowEmptyBack =
+            this.cardType === CardType.MultiLineBasic &&
+            hasMultipleChoiceOptions(this.textAreaFront.value);
         const isBackEmpty =
-            this.textAreaBack === null || this.separator === null
+            this.textAreaBack === null || this.separator === null || allowEmptyBack
                 ? false
                 : this.textAreaBack.value.length === 0;
         const isFrontEmpty = this.textAreaFront !== null && this.textAreaFront.value.length === 0;
@@ -218,6 +222,7 @@ export class FlashcardEditModal extends Modal {
             if (
                 (this.cardType === CardType.MultiLineBasic ||
                     this.cardType === CardType.MultiLineReversed) &&
+                this.textAreaBack.value.length > 0 &&
                 !this.textAreaBack.value.startsWith("\n")
             ) {
                 this.changedText += "\n";

@@ -6,6 +6,7 @@ import {
     getMultipleChoiceBackClasses,
     getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
+    hasMultipleChoiceOptions,
     isMultiSelectQuestion,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
@@ -280,6 +281,19 @@ describe("multiple-choice utilities", () => {
             const ordered = applyMultipleChoiceOrder([detached, solo], [1, 0]);
             expect(ordered.map((entry) => entry.originalIndex)).toEqual([1, 0]);
             expect(Array.from(ul.children)).toEqual([solo]);
+        });
+    });
+
+    describe("hasMultipleChoiceOptions", () => {
+        test("returns true for valid checklist MCQ fronts", () => {
+            expect(hasMultipleChoiceOptions("Question?\n- [ ] A\n- [x] B")).toBe(true);
+            expect(hasMultipleChoiceOptions("Question?\n* [ ] A\n+ [X] B")).toBe(true);
+        });
+
+        test("returns false for incomplete checklists or fenced code blocks", () => {
+            expect(hasMultipleChoiceOptions("Question?\n- [x] Only one")).toBe(false);
+            expect(hasMultipleChoiceOptions("Question?\n- [ ] A\n- [ ] B")).toBe(false);
+            expect(hasMultipleChoiceOptions("```\n- [ ] A\n- [x] B\n```")).toBe(false);
         });
     });
 });
