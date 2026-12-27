@@ -20,8 +20,10 @@ import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirma
 import { escapeHtml } from "src/utils/escape-html";
 import {
     extractCorrectOptionFlags,
+    getMultipleChoiceBackClasses,
     getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
+    isMultiSelectQuestion,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
 } from "src/utils/multiple-choice";
@@ -48,7 +50,8 @@ export class CardContainer {
 
     private clozeInputs: NodeListOf<HTMLInputElement> | null = null;
     private clozeAnswers: NodeListOf<Element> | null = null;
-    private selectedMultipleChoiceIndex: number | null = null;
+    private selectedMultipleChoiceIndices: Set<number> = new Set();
+    private isMultiSelectMultipleChoice = false;
     private multipleChoiceOptions: HTMLElement[] = [];
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
@@ -176,7 +179,8 @@ export class CardContainer {
     }
 
     public async drawCardFront(sessionData: SessionData, settings: SRSettings) {
-        this.selectedMultipleChoiceIndex = null;
+        this.selectedMultipleChoiceIndices.clear();
+        this.isMultiSelectMultipleChoice = false;
         this.toolbar.setResetButtonDisabled(true);
         // Update current deck info
         this.cardState = sessionData.cardData.currentCardState;
@@ -216,7 +220,20 @@ export class CardContainer {
     }
 
     private selectMultipleChoiceOption(li: HTMLElement, optionIndex: number): void {
-        this.selectedMultipleChoiceIndex = optionIndex;
+        if (this.isMultiSelectMultipleChoice) {
+            if (this.selectedMultipleChoiceIndices.has(optionIndex)) {
+                this.selectedMultipleChoiceIndices.delete(optionIndex);
+            } else {
+                this.selectedMultipleChoiceIndices.add(optionIndex);
+            }
+            const isSelected = this.selectedMultipleChoiceIndices.has(optionIndex);
+            li.classList.toggle("sr-multiple-choice-selected", isSelected);
+            li.setAttribute("aria-checked", String(isSelected));
+            return;
+        }
+
+        this.selectedMultipleChoiceIndices.clear();
+        this.selectedMultipleChoiceIndices.add(optionIndex);
         li.addClass("sr-multiple-choice-selected");
         li.setAttribute("aria-pressed", "true");
         this.showAnswerHandler();
@@ -250,6 +267,7 @@ export class CardContainer {
         if (sessionData.currentQuestion.questionType !== CardType.Cloze) {
             const listItems = getTopLevelTaskListItems(this.content);
             const correctFlags = extractCorrectOptionFlags(listItems);
+            this.isMultiSelectMultipleChoice = isMultiSelectQuestion(correctFlags);
 
             listItems.forEach((li, index) => {
                 li.addClass("sr-multiple-choice-option");
@@ -260,16 +278,24 @@ export class CardContainer {
 
                 if (this.cardState === CardState.Back) {
                     li.setAttribute("aria-disabled", "true");
-                    if (correctFlags[index]) {
-                        li.addClass("sr-multiple-choice-correct");
-                    } else if (this.selectedMultipleChoiceIndex === index) {
-                        li.addClass("sr-multiple-choice-wrong");
+                    const backClasses = getMultipleChoiceBackClasses(
+                        correctFlags[index],
+                        this.selectedMultipleChoiceIndices.has(index),
+                        this.isMultiSelectMultipleChoice,
+                    );
+                    if (backClasses.length > 0) {
+                        li.addClasses(backClasses);
                     }
                 } else if (this.cardState === CardState.Front) {
                     sanitizeFrontOptionElement(li);
-                    li.setAttribute("role", "button");
                     li.setAttribute("tabindex", "0");
-                    li.setAttribute("aria-pressed", "false");
+                    if (this.isMultiSelectMultipleChoice) {
+                        li.setAttribute("role", "checkbox");
+                        li.setAttribute("aria-checked", "false");
+                    } else {
+                        li.setAttribute("role", "button");
+                        li.setAttribute("aria-pressed", "false");
+                    }
                     li.addEventListener("click", (e: Event) => {
                         const selectionText = activeDocument.getSelection()?.toString() ?? "";
                         if (shouldIgnoreMultipleChoiceClick(e.target, selectionText)) {
@@ -280,6 +306,16 @@ export class CardContainer {
                         this.selectMultipleChoiceOption(li, index);
                     });
                     li.addEventListener("keydown", (e: KeyboardEvent) => {
+                        if (
+                            this.isMultiSelectMultipleChoice &&
+                            (e.ctrlKey || e.metaKey) &&
+                            e.key === "Enter"
+                        ) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            this.showAnswerHandler();
+                            return;
+                        }
                         if (
                             !e.ctrlKey &&
                             !e.metaKey &&

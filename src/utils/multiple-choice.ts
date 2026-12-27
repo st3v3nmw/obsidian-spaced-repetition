@@ -58,6 +58,34 @@ export function sanitizeFrontOptionElement(li: HTMLElement): void {
 }
 
 /**
+ * Returns true when a question has more than one correct option and should
+ * allow toggling multiple selections before revealing the answer.
+ */
+export function isMultiSelectQuestion(correctFlags: boolean[]): boolean {
+    return correctFlags.filter(Boolean).length > 1;
+}
+
+/**
+ * Computes the feedback CSS classes applied to an option on the card back.
+ * Never includes `sr-multiple-choice-selected` so the back state only shows feedback classes.
+ */
+export function getMultipleChoiceBackClasses(
+    isCorrect: boolean,
+    isSelected: boolean,
+    isMultiSelect: boolean,
+): string[] {
+    if (isCorrect) {
+        return isMultiSelect && !isSelected
+            ? ["sr-multiple-choice-correct", "sr-multiple-choice-missed"]
+            : ["sr-multiple-choice-correct"];
+    }
+    if (isSelected) {
+        return ["sr-multiple-choice-wrong"];
+    }
+    return [];
+}
+
+/**
  * Maps a keyboard event `code` (`Digit1`-`Digit9` or `Numpad1`-`Numpad9`)
  * to a zero-based multiple-choice option index, or `null` otherwise.
  */

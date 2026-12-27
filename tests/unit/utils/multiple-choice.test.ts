@@ -1,7 +1,9 @@
 import {
     extractCorrectOptionFlags,
+    getMultipleChoiceBackClasses,
     getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
+    isMultiSelectQuestion,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
 } from "src/utils/multiple-choice";
@@ -163,6 +165,45 @@ describe("multiple-choice utilities", () => {
             expect(getMultipleChoiceOptionIndexFromKey("Numpad0")).toBeNull();
             expect(getMultipleChoiceOptionIndexFromKey("KeyA")).toBeNull();
             expect(getMultipleChoiceOptionIndexFromKey("Enter")).toBeNull();
+        });
+    });
+
+    describe("isMultiSelectQuestion", () => {
+        test("returns true only when two or more options are correct", () => {
+            expect(isMultiSelectQuestion([])).toBe(false);
+            expect(isMultiSelectQuestion([false, false])).toBe(false);
+            expect(isMultiSelectQuestion([false, true, false])).toBe(false);
+            expect(isMultiSelectQuestion([true, false, true])).toBe(true);
+            expect(isMultiSelectQuestion([true, true, true])).toBe(true);
+        });
+    });
+
+    describe("getMultipleChoiceBackClasses", () => {
+        test("handles single-select feedback classes", () => {
+            expect(getMultipleChoiceBackClasses(true, true, false)).toEqual([
+                "sr-multiple-choice-correct",
+            ]);
+            expect(getMultipleChoiceBackClasses(true, false, false)).toEqual([
+                "sr-multiple-choice-correct",
+            ]);
+            expect(getMultipleChoiceBackClasses(false, true, false)).toEqual([
+                "sr-multiple-choice-wrong",
+            ]);
+            expect(getMultipleChoiceBackClasses(false, false, false)).toEqual([]);
+        });
+
+        test("marks missed correct options on multi-select questions", () => {
+            expect(getMultipleChoiceBackClasses(true, true, true)).toEqual([
+                "sr-multiple-choice-correct",
+            ]);
+            expect(getMultipleChoiceBackClasses(true, false, true)).toEqual([
+                "sr-multiple-choice-correct",
+                "sr-multiple-choice-missed",
+            ]);
+            expect(getMultipleChoiceBackClasses(false, true, true)).toEqual([
+                "sr-multiple-choice-wrong",
+            ]);
+            expect(getMultipleChoiceBackClasses(false, false, true)).toEqual([]);
         });
     });
 });

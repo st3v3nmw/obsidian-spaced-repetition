@@ -219,8 +219,13 @@
     border-color: var(--interactive-accent);
   }
   & .sr-content .sr-multiple-choice-selected {
-    background-color: var(--background-modifier-active);
+    background-color: color-mix(
+      in srgb,
+      var(--interactive-accent) 16%,
+      var(--background-primary)
+    );
     border-color: var(--interactive-accent);
+    border-inline-start-width: 4px;
   }
   & .sr-content .sr-multiple-choice-correct {
     background-color: color-mix(
@@ -231,6 +236,9 @@
     border-color: var(--text-success, var(--color-green, #4caf50));
     border-inline-start-width: 4px;
     color: var(--text-normal) !important;
+  }
+  & .sr-content .sr-multiple-choice-correct.sr-multiple-choice-missed {
+    border-style: dashed;
   }
   & .sr-content .sr-multiple-choice-wrong {
     background-color: color-mix(
