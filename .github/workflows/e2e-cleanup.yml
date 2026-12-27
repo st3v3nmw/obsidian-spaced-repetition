@@ -1,8 +1,6 @@
 name: End-to-end testing report cleanup
 
 on:
-    pull_request_target:
-        types: [closed]
     schedule:
         - cron: "0 2 * * 0" # Sundays, 02:00 UTC
     workflow_dispatch:
@@ -25,16 +23,7 @@ jobs:
               with:
                   node-version: "24"
 
-            - name: Drop the reports of the closed pull request
-              if: github.event_name == 'pull_request_target'
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  REPO: ${{ github.repository }}
-                  PR_NUMBER: ${{ github.event.pull_request.number }}
-              run: node tests/e2e/compare/cleanup.mts --pr "$PR_NUMBER"
-
             - name: Sweep old reports
-              if: github.event_name != 'pull_request_target'
               env:
                   GH_TOKEN: ${{ github.token }}
                   REPO: ${{ github.repository }}

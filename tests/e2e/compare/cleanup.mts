@@ -29,16 +29,7 @@ function isStale(folder: string): boolean {
     }
 }
 
-if (args[0] === "--pr") {
-    const pr = args[1];
-    if (!/^\d+$/.test(pr)) throw new Error("--pr needs a number");
-    updateReportsBranch(repo, token, `drop e2e report for #${pr}`, (dir) => {
-        const folder = path.join(dir, `pr-${pr}`);
-        const existed = fs.existsSync(folder);
-        fs.rmSync(folder, { recursive: true, force: true });
-        return existed;
-    });
-} else if (args[0] === "--sweep") {
+if (args[0] === "--sweep") {
     const open = openPullRequests();
     updateReportsBranch(repo, token, "sweep old e2e reports", (dir) => {
         let removed = false;
@@ -52,5 +43,5 @@ if (args[0] === "--pr") {
         return removed;
     });
 } else {
-    throw new Error("usage: cleanup.mts --pr <number> | --sweep");
+    throw new Error("usage: cleanup.mts --sweep");
 }

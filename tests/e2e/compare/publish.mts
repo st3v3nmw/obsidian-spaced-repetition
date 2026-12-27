@@ -14,7 +14,7 @@ const MAX_STATE_ROWS = 10;
 const MAX_CELL_CHARS = 160;
 const SHORT_SHA = 7;
 const MAX_IMAGE_BYTES = 3_000_000;
-const SIDES = ["base", "branch", "diff"] as const;
+const SIDES = ["base", "branch"] as const;
 
 interface Capture {
     name: string;
@@ -114,7 +114,7 @@ export function renderComment(
         }
         const sides = SIDES.filter((side) => images.get(capture.name)?.includes(side));
         if (sides.length > 0) {
-            const label = { base: "before", branch: "after", diff: "diff" };
+            const label = { base: "before", branch: "after" };
             const url = (side: string) => `${imageUrl}/${encodeURI(capture.name)}.${side}.png`;
             lines.push(
                 "",
