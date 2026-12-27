@@ -81,6 +81,20 @@ Q3:::A3
 `;
         expect(updatedText).toEqual(expectedText);
     });
+
+    test("Trailing spaces inside a card stay in the note", async () => {
+        const card: string = "#flashcards/test\n\nQ1  \nQ2\n?\nA1  \nA2";
+        const file: UnitTestSRFile = new UnitTestSRFile(
+            `${card}\n<!--SR:!2023-09-02,4,270!2023-09-02,5,270-->\n`,
+        );
+        const note: Note = await noteFileLoader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+
+        expect(note.questionList[0].cards[0].front).toEqual("Q1  \nQ2");
+        expect(note.questionList[0].cards[0].back).toEqual("A1  \nA2");
+
+        await note.writeNoteFile(DEFAULT_SETTINGS);
+        expect(file.content).toEqual(`${card}\n<!--SR:!2023-09-02,4,270-->\n`);
+    });
 });
 
 describe("Scheduling comments in callouts", () => {

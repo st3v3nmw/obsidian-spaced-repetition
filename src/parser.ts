@@ -177,7 +177,11 @@ export function parse(text: string, options: ParserOptions): ParsedQuestionInfo[
         if (cardText.length > 0) {
             cardText += "\n";
         }
-        cardText += currentLine.trimEnd();
+        // Two trailing spaces are a line break in Markdown, so only separator lines are trimmed
+        const isMultilineSeparator =
+            currentTrimmed === options.multilineCardSeparator ||
+            currentTrimmed === options.multilineReversedCardSeparator;
+        cardText += isMultilineSeparator ? currentLine.trimEnd() : currentLine;
 
         // Pick up inline cards, but only while the card hasn't been given a
         // type yet — otherwise a "::" inside a multiline card's answer would

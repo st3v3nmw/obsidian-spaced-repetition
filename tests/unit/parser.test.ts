@@ -860,6 +860,37 @@ describe("Inline separators within multiline cards", () => {
     });
 });
 
+describe("Trailing spaces, which are a line break in Markdown", () => {
+    test.each([
+        ["multiline basic", CardType.MultiLineBasic, "Q1  \nQ2\n?\nA1  \nA2"],
+        ["multiline reversed", CardType.MultiLineReversed, "Q1  \nQ2\n??\nA1  \nA2"],
+        ["cloze", CardType.Cloze, "Line 1  \n==Line 2==  \nLine 3"],
+    ])("Are kept inside a %s card", (_, cardType, text) => {
+        const lastLineNo = text.split("\n").length - 1;
+        expect(parseT(text, parserOptions)).toEqual([[cardType, text, 0, lastLineNo]]);
+        expect(parseT(text.replaceAll("\n", "\r\n"), parserOptions)).toEqual([
+            [cardType, text, 0, lastLineNo],
+        ]);
+    });
+
+    test("Are removed at the end of the card", () => {
+        expect(parseT("Q\n?\nA1  \nA2  \n\nText", parserOptions)).toEqual([
+            [CardType.MultiLineBasic, "Q\n?\nA1  \nA2", 0, 3],
+        ]);
+    });
+
+    test("Are removed after the separator", () => {
+        expect(parseT("Q\n?  \nA", parserOptions)).toEqual([
+            [CardType.MultiLineBasic, "Q\n?\nA", 0, 2],
+        ]);
+        expect(parseT("Q\n??  \nA", parserOptions)).toEqual([
+            [CardType.MultiLineReversed, "Q\n??\nA", 0, 2],
+        ]);
+        // The front is still recognized as empty
+        expect(parseT("?  \nA", parserOptions)).toEqual([]);
+    });
+});
+
 describe("Multiline cards with empty answers", () => {
     test("Separator directly followed by a blank line is ignored", () => {
         expect(parseT("Question A\n?\n\nQuestion B\n?\nAnswer B", parserOptions)).toEqual([
