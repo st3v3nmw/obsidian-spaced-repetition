@@ -1,5 +1,6 @@
 import {
     extractCorrectOptionFlags,
+    getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
@@ -146,6 +147,22 @@ describe("multiple-choice utilities", () => {
             expect(shouldIgnoreMultipleChoiceClick(button, "")).toBe(true);
             expect(shouldIgnoreMultipleChoiceClick(li, "")).toBe(false);
             expect(shouldIgnoreMultipleChoiceClick(null, "")).toBe(false);
+        });
+    });
+
+    describe("getMultipleChoiceOptionIndexFromKey", () => {
+        test("maps Digit1-9 and Numpad1-9 to zero-based indices", () => {
+            for (let i = 1; i <= 9; i++) {
+                expect(getMultipleChoiceOptionIndexFromKey(`Digit${i}`)).toBe(i - 1);
+                expect(getMultipleChoiceOptionIndexFromKey(`Numpad${i}`)).toBe(i - 1);
+            }
+        });
+
+        test("returns null for non-option keys", () => {
+            expect(getMultipleChoiceOptionIndexFromKey("Digit0")).toBeNull();
+            expect(getMultipleChoiceOptionIndexFromKey("Numpad0")).toBeNull();
+            expect(getMultipleChoiceOptionIndexFromKey("KeyA")).toBeNull();
+            expect(getMultipleChoiceOptionIndexFromKey("Enter")).toBeNull();
         });
     });
 });

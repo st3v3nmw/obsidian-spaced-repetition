@@ -58,6 +58,18 @@ export function sanitizeFrontOptionElement(li: HTMLElement): void {
 }
 
 /**
+ * Maps a keyboard event `code` (`Digit1`-`Digit9` or `Numpad1`-`Numpad9`)
+ * to a zero-based multiple-choice option index, or `null` otherwise.
+ */
+export function getMultipleChoiceOptionIndexFromKey(code: string): number | null {
+    const match = code.match(/^(?:Digit|Numpad)([1-9])$/);
+    if (!match) {
+        return null;
+    }
+    return Number(match[1]) - 1;
+}
+
+/**
  * Returns true when a click on an option should be left to normal browser/Obsidian
  * behavior (text selection for copying, links, buttons, media controls, etc.).
  */

@@ -20,6 +20,7 @@ import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirma
 import { escapeHtml } from "src/utils/escape-html";
 import {
     extractCorrectOptionFlags,
+    getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
@@ -48,6 +49,7 @@ export class CardContainer {
     private clozeInputs: NodeListOf<HTMLInputElement> | null = null;
     private clozeAnswers: NodeListOf<Element> | null = null;
     private selectedMultipleChoiceIndex: number | null = null;
+    private multipleChoiceOptions: HTMLElement[] = [];
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
     private skipCardHandler: () => void;
@@ -213,7 +215,15 @@ export class CardContainer {
         }
     }
 
+    private selectMultipleChoiceOption(li: HTMLElement, optionIndex: number): void {
+        this.selectedMultipleChoiceIndex = optionIndex;
+        li.addClass("sr-multiple-choice-selected");
+        li.setAttribute("aria-pressed", "true");
+        this.showAnswerHandler();
+    }
+
     private async drawCardFrontContent(sessionData: SessionData, settings: SRSettings) {
+        this.multipleChoiceOptions = [];
         // Update card content
         this.content.empty();
 
@@ -243,8 +253,13 @@ export class CardContainer {
 
             listItems.forEach((li, index) => {
                 li.addClass("sr-multiple-choice-option");
+                if (index < 9) {
+                    li.dataset.optionIndex = String(index + 1);
+                }
+                this.multipleChoiceOptions.push(li);
 
                 if (this.cardState === CardState.Back) {
+                    li.setAttribute("aria-disabled", "true");
                     if (correctFlags[index]) {
                         li.addClass("sr-multiple-choice-correct");
                     } else if (this.selectedMultipleChoiceIndex === index) {
@@ -252,6 +267,9 @@ export class CardContainer {
                     }
                 } else if (this.cardState === CardState.Front) {
                     sanitizeFrontOptionElement(li);
+                    li.setAttribute("role", "button");
+                    li.setAttribute("tabindex", "0");
+                    li.setAttribute("aria-pressed", "false");
                     li.addEventListener("click", (e: Event) => {
                         const selectionText = activeDocument.getSelection()?.toString() ?? "";
                         if (shouldIgnoreMultipleChoiceClick(e.target, selectionText)) {
@@ -259,9 +277,19 @@ export class CardContainer {
                         }
                         e.preventDefault();
                         e.stopPropagation();
-                        this.selectedMultipleChoiceIndex = index;
-                        li.addClass("sr-multiple-choice-selected");
-                        this.showAnswerHandler();
+                        this.selectMultipleChoiceOption(li, index);
+                    });
+                    li.addEventListener("keydown", (e: KeyboardEvent) => {
+                        if (
+                            !e.ctrlKey &&
+                            !e.metaKey &&
+                            !e.altKey &&
+                            (e.key === "Enter" || e.key === " ")
+                        ) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            this.selectMultipleChoiceOption(li, index);
+                        }
                     });
                 }
             });
@@ -463,6 +491,21 @@ export class CardContainer {
             void this.suspendCardHandler();
             consumeKeyEvent();
             return;
+        }
+
+        if (
+            this.cardState === CardState.Front &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.altKey &&
+            this.multipleChoiceOptions.length > 0
+        ) {
+            const optionIdx = getMultipleChoiceOptionIndexFromKey(e.code);
+            if (optionIdx !== null && optionIdx < this.multipleChoiceOptions.length) {
+                this.selectMultipleChoiceOption(this.multipleChoiceOptions[optionIdx], optionIdx);
+                consumeKeyEvent();
+                return;
+            }
         }
 
         switch (e.code) {

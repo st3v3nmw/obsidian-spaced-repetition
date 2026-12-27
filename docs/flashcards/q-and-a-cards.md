@@ -88,7 +88,7 @@ What is the capital of France?
 Paris is the capital of France.
 ```
 
-During review, the checkboxes are hidden and each item renders as a clickable option button. Clicking any option selects it and immediately flips the card to the back, highlighting correct options (`[x]`) in green and an incorrect choice in red, with the answer text shown below a divider.
+During review, the checkboxes are hidden and each item renders as a clickable option button. Clicking any option selects it and immediately flips the card to the back, highlighting correct options (`[x]`) in green and an incorrect choice in red, with the answer text shown below a divider. On desktop, you can also press `1`–`9` to choose an option, or move between options with `Tab` and confirm with `Enter` or `Space`.
 
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-light.png#only-light)
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-dark.png#only-dark)
