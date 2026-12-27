@@ -876,6 +876,11 @@ describe("Multiline cards with empty answers", () => {
         expect(parseT(text, parserOptions)).toEqual([[CardType.MultiLineBasic, text, 0, 3]]);
     });
 
+    test("Task-free MCQ card with empty answer is parsed", () => {
+        const text = "Capital of France?\n- ( ) London\n- (x) Paris\n?";
+        expect(parseT(text, parserOptions)).toEqual([[CardType.MultiLineBasic, text, 0, 3]]);
+    });
+
     test("MCQ card with empty answer followed by another card is parsed", () => {
         const text = "Q1\n- [ ] A\n- [x] B\n?\n\nQ2\n?\nAnswer 2";
         expect(parseT(text, parserOptions)).toEqual([

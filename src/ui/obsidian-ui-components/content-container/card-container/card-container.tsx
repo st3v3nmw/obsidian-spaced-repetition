@@ -20,6 +20,7 @@ import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirma
 import { escapeHtml } from "src/utils/escape-html";
 import {
     applyMultipleChoiceOrder,
+    convertTaskFreeMultipleChoiceToChecklists,
     createGroupedShuffleOrder,
     extractCorrectOptionFlags,
     getMultipleChoiceBackClasses,
@@ -259,8 +260,14 @@ export class CardContainer {
             sessionData.currentNote.filePath,
         );
 
+        const rawFront = sessionData.cardData.currentCard.front.trimStart();
+        const frontMarkdown =
+            sessionData.currentQuestion.questionType !== CardType.Cloze
+                ? convertTaskFreeMultipleChoiceToChecklists(rawFront)
+                : rawFront;
+
         await wrapper.renderMarkdownWrapper(
-            sessionData.cardData.currentCard.front.trimStart(),
+            frontMarkdown,
             this.content,
             sessionData.currentQuestion.questionText.textDirection,
             // sessionData.cardData.currentCardState

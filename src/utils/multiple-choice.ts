@@ -1,40 +1,94 @@
 const STANDARD_TASK_OPTION_REGEX = /^\s*[-*+]\s+\[([ xX])\]\s+\S/;
+const TASK_FREE_OPTION_REGEX = /^(\s*[-*+]\s+)\(([ xX])\)(\s+\S.*)$/;
 const FENCE_LINE_REGEX = /^\s*(`{3,}|~{3,})/;
 
-/**
- * Returns true when `frontText` contains at least two Markdown task list items
- * outside fenced code blocks, with at least one marked correct (`[x]` or `[X]`).
- */
-export function hasMultipleChoiceOptions(frontText: string): boolean {
+function updateActiveFence(
+    line: string,
+    activeFence: string | null,
+): {
+    isFence: boolean;
+    activeFence: string | null;
+} {
+    const fenceMatch = line.match(FENCE_LINE_REGEX);
+    if (!fenceMatch) {
+        return { isFence: false, activeFence };
+    }
+    const fence = fenceMatch[1];
+    if (activeFence === null) {
+        return { isFence: true, activeFence: fence };
+    }
+    if (fence[0] === activeFence[0] && fence.length >= activeFence.length) {
+        return { isFence: true, activeFence: null };
+    }
+    return { isFence: true, activeFence };
+}
+
+function hasValidOptionLines(text: string, optionRegex: RegExp, markGroupIndex: number): boolean {
     let totalOptions = 0;
     let correctOptions = 0;
     let activeFence: string | null = null;
 
-    for (const line of frontText.split("\n")) {
-        const fenceMatch = line.match(FENCE_LINE_REGEX);
-        if (fenceMatch) {
-            const fence = fenceMatch[1];
-            if (activeFence === null) {
-                activeFence = fence;
-            } else if (fence[0] === activeFence[0] && fence.length >= activeFence.length) {
-                activeFence = null;
-            }
-            continue;
-        }
-        if (activeFence !== null) {
+    for (const line of text.split("\n")) {
+        const fenceState = updateActiveFence(line, activeFence);
+        activeFence = fenceState.activeFence;
+        if (fenceState.isFence || activeFence !== null) {
             continue;
         }
 
-        const optionMatch = line.match(STANDARD_TASK_OPTION_REGEX);
+        const optionMatch = line.match(optionRegex);
         if (optionMatch) {
             totalOptions++;
-            if (optionMatch[1] === "x" || optionMatch[1] === "X") {
+            const mark = optionMatch[markGroupIndex];
+            if (mark === "x" || mark === "X") {
                 correctOptions++;
             }
         }
     }
 
     return totalOptions >= 2 && correctOptions >= 1;
+}
+
+/**
+ * Returns true when `text` contains at least two task-free MCQ option lines
+ * (`- ( )` / `- (x)`) outside fenced code blocks, with at least one marked correct.
+ */
+export function hasTaskFreeMultipleChoiceOptions(text: string): boolean {
+    return hasValidOptionLines(text, TASK_FREE_OPTION_REGEX, 2);
+}
+
+/**
+ * Converts task-free MCQ syntax (`- ( )` / `- (x)`) to Markdown checklist syntax
+ * (`- [ ]` / `- [x]`) for rendering only, without altering the underlying note.
+ */
+export function convertTaskFreeMultipleChoiceToChecklists(markdown: string): string {
+    if (!hasTaskFreeMultipleChoiceOptions(markdown)) {
+        return markdown;
+    }
+
+    let activeFence: string | null = null;
+    return markdown
+        .split("\n")
+        .map((line) => {
+            const fenceState = updateActiveFence(line, activeFence);
+            activeFence = fenceState.activeFence;
+            if (fenceState.isFence || activeFence !== null) {
+                return line;
+            }
+            return line.replace(TASK_FREE_OPTION_REGEX, "$1[$2]$3");
+        })
+        .join("\n");
+}
+
+/**
+ * Returns true when `frontText` contains at least two MCQ option lines —
+ * either Markdown task list items (`- [ ]` / `- [x]`) or task-free options
+ * (`- ( )` / `- (x)`) — outside fenced code blocks, with at least one marked correct.
+ */
+export function hasMultipleChoiceOptions(frontText: string): boolean {
+    return (
+        hasValidOptionLines(frontText, STANDARD_TASK_OPTION_REGEX, 1) ||
+        hasTaskFreeMultipleChoiceOptions(frontText)
+    );
 }
 
 const OWN_CHECKBOX_SELECTOR =

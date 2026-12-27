@@ -94,3 +94,15 @@ During review, the checkboxes are hidden and each item renders as a clickable op
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-dark.png#only-dark)
 
 Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple-choice options. The explanation below `?` is optional for multiple-choice cards with at least two options and one `[x]`. To randomize option order each time a card is reviewed, turn on **Shuffle multiple-choice options** under **Settings > Spaced Repetition > User Interface**.
+
+If you want to avoid creating real tasks in plugins like Obsidian Tasks or Dataview, you can use parentheses instead of square brackets:
+
+```markdown
+What is the capital of France?
+- ( ) London
+- (x) Paris
+- ( ) Berlin
+?
+```
+
+Task-free options are converted to interactive choices only when reviewed, so your notes stay free of task entries.

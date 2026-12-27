@@ -1,5 +1,6 @@
 import {
     applyMultipleChoiceOrder,
+    convertTaskFreeMultipleChoiceToChecklists,
     createGroupedShuffleOrder,
     createShuffledOrder,
     extractCorrectOptionFlags,
@@ -7,6 +8,7 @@ import {
     getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
     hasMultipleChoiceOptions,
+    hasTaskFreeMultipleChoiceOptions,
     isMultiSelectQuestion,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
@@ -285,15 +287,66 @@ describe("multiple-choice utilities", () => {
     });
 
     describe("hasMultipleChoiceOptions", () => {
-        test("returns true for valid checklist MCQ fronts", () => {
+        test("returns true for valid checklist and task-free MCQ fronts", () => {
             expect(hasMultipleChoiceOptions("Question?\n- [ ] A\n- [x] B")).toBe(true);
             expect(hasMultipleChoiceOptions("Question?\n* [ ] A\n+ [X] B")).toBe(true);
+            expect(hasMultipleChoiceOptions("Question?\n- ( ) A\n- (x) B")).toBe(true);
         });
 
         test("returns false for incomplete checklists or fenced code blocks", () => {
             expect(hasMultipleChoiceOptions("Question?\n- [x] Only one")).toBe(false);
             expect(hasMultipleChoiceOptions("Question?\n- [ ] A\n- [ ] B")).toBe(false);
             expect(hasMultipleChoiceOptions("```\n- [ ] A\n- [x] B\n```")).toBe(false);
+        });
+    });
+
+    describe("task-free multiple-choice syntax", () => {
+        test("detects valid single-select and multi-select task-free options", () => {
+            expect(hasTaskFreeMultipleChoiceOptions("Q?\n- ( ) A\n- (x) B")).toBe(true);
+            expect(hasTaskFreeMultipleChoiceOptions("Q?\n* (x) A\n+ (X) B\n- ( ) C")).toBe(true);
+        });
+
+        test("rejects incomplete lists, prose bullets, and fenced code blocks", () => {
+            expect(hasTaskFreeMultipleChoiceOptions("Q?\n- (x) Only one")).toBe(false);
+            expect(hasTaskFreeMultipleChoiceOptions("Q?\n- ( ) A\n- ( ) B")).toBe(false);
+            expect(hasTaskFreeMultipleChoiceOptions("- (see note)\n- (1) item")).toBe(false);
+            expect(hasTaskFreeMultipleChoiceOptions("```\n- ( ) A\n- (x) B\n```")).toBe(false);
+        });
+
+        test("converts options to checklists while leaving code blocks untouched", () => {
+            const input = [
+                "Which planet?",
+                "- ( ) Venus",
+                "- (x) Mercury",
+                "```markdown",
+                "- ( ) Not an option",
+                "- (x) Still code",
+                "```",
+            ].join("\n");
+
+            expect(convertTaskFreeMultipleChoiceToChecklists(input)).toBe(
+                [
+                    "Which planet?",
+                    "- [ ] Venus",
+                    "- [x] Mercury",
+                    "```markdown",
+                    "- ( ) Not an option",
+                    "- (x) Still code",
+                    "```",
+                ].join("\n"),
+            );
+        });
+
+        test("returns markdown unchanged when it is not a task-free MCQ block", () => {
+            const input = "Normal list:\n- ( ) Item A\n- ( ) Item B";
+            expect(convertTaskFreeMultipleChoiceToChecklists(input)).toBe(input);
+        });
+
+        test("handles shorter closing fences without ending code block early", () => {
+            const input = "````\n```\n- ( ) A\n- (x) B\n````\n- ( ) C\n- (x) D";
+            expect(convertTaskFreeMultipleChoiceToChecklists(input)).toBe(
+                "````\n```\n- ( ) A\n- (x) B\n````\n- [ ] C\n- [x] D",
+            );
         });
     });
 });
