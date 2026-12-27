@@ -93,4 +93,4 @@ During review, the checkboxes are hidden and each item renders as a clickable op
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-light.png#only-light)
 ![Multiple-choice card after selecting an answer](../assets/desktop/flashcard-multiple-choice-dark.png#only-dark)
 
-Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple-choice options.
+Any Markdown checklist (`- [ ]` or `- [x]`) on the front of a multi-line card is treated as multiple-choice options. To randomize option order each time a card is reviewed, turn on **Shuffle multiple-choice options** under **Settings > Spaced Repetition > User Interface**.

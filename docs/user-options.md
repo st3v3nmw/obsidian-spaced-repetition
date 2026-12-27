@@ -140,6 +140,7 @@ See [Repetition Algorithms](algorithms.md) for formulas and switching details.
 | **Deck trees should be initially displayed as expanded** | On | Controls whether nested subdecks start expanded or collapsed in the deck list. |
 | **Show context in cards** | On | Displays the note title and heading path above each card during review. |
 | **Convert cloze patterns to input fields** | Off | Replaces text cloze deletions with text input boxes on the card front. See [Cloze Input Fields](flashcards/cloze-cards.md#cloze-input-fields). |
+| **Shuffle multiple-choice options** | Off | Randomizes the order of multiple-choice options each time a card is reviewed. |
 | **Show next review time in the review buttons** | On | Displays each rating's predicted next interval on the review buttons. |
 
 ### Flashcards & Notes

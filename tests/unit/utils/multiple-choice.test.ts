@@ -1,4 +1,7 @@
 import {
+    applyMultipleChoiceOrder,
+    createGroupedShuffleOrder,
+    createShuffledOrder,
     extractCorrectOptionFlags,
     getMultipleChoiceBackClasses,
     getMultipleChoiceOptionIndexFromKey,
@@ -204,6 +207,79 @@ describe("multiple-choice utilities", () => {
                 "sr-multiple-choice-wrong",
             ]);
             expect(getMultipleChoiceBackClasses(false, false, true)).toEqual([]);
+        });
+    });
+
+    describe("shuffling options", () => {
+        test("createShuffledOrder handles empty, single, and seeded permutations", () => {
+            expect(createShuffledOrder(0)).toEqual([]);
+            expect(createShuffledOrder(1)).toEqual([0]);
+
+            const seq = [0.0, 0.5, 0.2];
+            let k = 0;
+            const rng = () => seq[k++ % seq.length];
+            const order = createShuffledOrder(4, rng);
+            expect(order).toHaveLength(4);
+            expect([...order].sort()).toEqual([0, 1, 2, 3]);
+            expect(order).toEqual([2, 3, 1, 0]);
+        });
+
+        test("createGroupedShuffleOrder keeps separate lists isolated", () => {
+            const list1 = document.createElement("ul");
+            const a = createTaskItem({ text: "A" });
+            const b = createTaskItem({ text: "B" });
+            list1.append(a, b);
+
+            const list2 = document.createElement("ul");
+            const c = createTaskItem({ text: "C" });
+            const d = createTaskItem({ text: "D" });
+            const soloList = document.createElement("ul");
+            const e = createTaskItem({ text: "E" });
+            list2.append(c, d);
+            soloList.appendChild(e);
+
+            // rng returning 0 rotates each multi-item group
+            const order = createGroupedShuffleOrder([a, b, c, d, e], () => 0);
+            expect(order).toEqual([1, 0, 3, 2, 4]);
+        });
+
+        test("applyMultipleChoiceOrder reorders DOM in place and preserves non-task siblings", () => {
+            const ul = document.createElement("ul");
+            const note = document.createElement("li");
+            note.textContent = "Note";
+            const a = createTaskItem({ text: "A" });
+            const b = createTaskItem({ text: "B" });
+            const c = createTaskItem({ text: "C" });
+            ul.append(a, note, b, c);
+
+            const ordered = applyMultipleChoiceOrder([a, b, c], [2, 0, 1]);
+            expect(ordered.map((entry) => entry.originalIndex)).toEqual([2, 0, 1]);
+            expect(Array.from(ul.children)).toEqual([c, note, a, b]);
+        });
+
+        test("applyMultipleChoiceOrder falls back to identity when order length mismatches", () => {
+            const ul = document.createElement("ul");
+            const a = createTaskItem({ text: "A" });
+            const b = createTaskItem({ text: "B" });
+            ul.append(a, b);
+
+            const ordered = applyMultipleChoiceOrder([a, b], [0]);
+            expect(ordered).toEqual([
+                { element: a, originalIndex: 0 },
+                { element: b, originalIndex: 1 },
+            ]);
+            expect(Array.from(ul.children)).toEqual([a, b]);
+        });
+
+        test("applyMultipleChoiceOrder ignores detached items and single-item groups", () => {
+            const detached = createTaskItem({ text: "Detached" });
+            const ul = document.createElement("ul");
+            const solo = createTaskItem({ text: "Solo" });
+            ul.appendChild(solo);
+
+            const ordered = applyMultipleChoiceOrder([detached, solo], [1, 0]);
+            expect(ordered.map((entry) => entry.originalIndex)).toEqual([1, 0]);
+            expect(Array.from(ul.children)).toEqual([solo]);
         });
     });
 });

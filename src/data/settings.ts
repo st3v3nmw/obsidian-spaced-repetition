@@ -14,6 +14,7 @@ export interface SRSettings {
     flashcardCardOrder: string;
     flashcardDeckOrder: string;
     convertClozePatternsToInputs: boolean;
+    shuffleMultipleChoiceOptions: boolean;
     convertHighlightsToClozes: boolean;
     convertBoldTextToClozes: boolean;
     convertCurlyBracketsToClozes: boolean;
@@ -105,6 +106,7 @@ export const DEFAULT_SETTINGS: SRSettings = {
     flashcardCardOrder: "DueFirstRandom",
     flashcardDeckOrder: "PrevDeckComplete_Sequential",
     convertClozePatternsToInputs: false,
+    shuffleMultipleChoiceOptions: false,
     convertHighlightsToClozes: true,
     convertBoldTextToClozes: false,
     convertCurlyBracketsToClozes: false,

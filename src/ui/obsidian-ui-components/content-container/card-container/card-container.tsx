@@ -19,11 +19,14 @@ import {
 import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirmation-modal";
 import { escapeHtml } from "src/utils/escape-html";
 import {
+    applyMultipleChoiceOrder,
+    createGroupedShuffleOrder,
     extractCorrectOptionFlags,
     getMultipleChoiceBackClasses,
     getMultipleChoiceOptionIndexFromKey,
     getTopLevelTaskListItems,
     isMultiSelectQuestion,
+    OrderedMultipleChoiceOption,
     sanitizeFrontOptionElement,
     shouldIgnoreMultipleChoiceClick,
 } from "src/utils/multiple-choice";
@@ -52,7 +55,8 @@ export class CardContainer {
     private clozeAnswers: NodeListOf<Element> | null = null;
     private selectedMultipleChoiceIndices: Set<number> = new Set();
     private isMultiSelectMultipleChoice = false;
-    private multipleChoiceOptions: HTMLElement[] = [];
+    private multipleChoiceOrder: number[] | null = null;
+    private multipleChoiceOptionEntries: OrderedMultipleChoiceOption[] = [];
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
     private skipCardHandler: () => void;
@@ -181,6 +185,7 @@ export class CardContainer {
     public async drawCardFront(sessionData: SessionData, settings: SRSettings) {
         this.selectedMultipleChoiceIndices.clear();
         this.isMultiSelectMultipleChoice = false;
+        this.multipleChoiceOrder = null;
         this.toolbar.setResetButtonDisabled(true);
         // Update current deck info
         this.cardState = sessionData.cardData.currentCardState;
@@ -240,7 +245,7 @@ export class CardContainer {
     }
 
     private async drawCardFrontContent(sessionData: SessionData, settings: SRSettings) {
-        this.multipleChoiceOptions = [];
+        this.multipleChoiceOptionEntries = [];
         // Update card content
         this.content.empty();
 
@@ -269,18 +274,30 @@ export class CardContainer {
             const correctFlags = extractCorrectOptionFlags(listItems);
             this.isMultiSelectMultipleChoice = isMultiSelectQuestion(correctFlags);
 
-            listItems.forEach((li, index) => {
+            if (this.cardState === CardState.Front) {
+                this.multipleChoiceOrder =
+                    settings.shuffleMultipleChoiceOptions && listItems.length > 1
+                        ? createGroupedShuffleOrder(listItems)
+                        : null;
+            }
+
+            const orderedItems = this.multipleChoiceOrder
+                ? applyMultipleChoiceOrder(listItems, this.multipleChoiceOrder)
+                : listItems.map((element, originalIndex) => ({ element, originalIndex }));
+
+            orderedItems.forEach((entry, visualIdx) => {
+                const { element: li, originalIndex } = entry;
                 li.addClass("sr-multiple-choice-option");
-                if (index < 9) {
-                    li.dataset.optionIndex = String(index + 1);
+                if (visualIdx < 9) {
+                    li.dataset.optionIndex = String(visualIdx + 1);
                 }
-                this.multipleChoiceOptions.push(li);
+                this.multipleChoiceOptionEntries.push(entry);
 
                 if (this.cardState === CardState.Back) {
                     li.setAttribute("aria-disabled", "true");
                     const backClasses = getMultipleChoiceBackClasses(
-                        correctFlags[index],
-                        this.selectedMultipleChoiceIndices.has(index),
+                        correctFlags[originalIndex],
+                        this.selectedMultipleChoiceIndices.has(originalIndex),
                         this.isMultiSelectMultipleChoice,
                     );
                     if (backClasses.length > 0) {
@@ -303,7 +320,7 @@ export class CardContainer {
                         }
                         e.preventDefault();
                         e.stopPropagation();
-                        this.selectMultipleChoiceOption(li, index);
+                        this.selectMultipleChoiceOption(li, originalIndex);
                     });
                     li.addEventListener("keydown", (e: KeyboardEvent) => {
                         if (
@@ -324,7 +341,7 @@ export class CardContainer {
                         ) {
                             e.preventDefault();
                             e.stopPropagation();
-                            this.selectMultipleChoiceOption(li, index);
+                            this.selectMultipleChoiceOption(li, originalIndex);
                         }
                     });
                 }
@@ -534,11 +551,12 @@ export class CardContainer {
             !e.ctrlKey &&
             !e.metaKey &&
             !e.altKey &&
-            this.multipleChoiceOptions.length > 0
+            this.multipleChoiceOptionEntries.length > 0
         ) {
             const optionIdx = getMultipleChoiceOptionIndexFromKey(e.code);
-            if (optionIdx !== null && optionIdx < this.multipleChoiceOptions.length) {
-                this.selectMultipleChoiceOption(this.multipleChoiceOptions[optionIdx], optionIdx);
+            if (optionIdx !== null && optionIdx < this.multipleChoiceOptionEntries.length) {
+                const entry = this.multipleChoiceOptionEntries[optionIdx];
+                this.selectMultipleChoiceOption(entry.element, entry.originalIndex);
                 consumeKeyEvent();
                 return;
             }

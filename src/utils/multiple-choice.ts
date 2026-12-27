@@ -85,6 +85,104 @@ export function getMultipleChoiceBackClasses(
     return [];
 }
 
+export interface OrderedMultipleChoiceOption {
+    element: HTMLElement;
+    originalIndex: number;
+}
+
+/**
+ * Produces a Fisher-Yates shuffled permutation of `[0, ..., length - 1]`.
+ */
+export function createShuffledOrder(length: number, rng: () => number = Math.random): number[] {
+    const order = Array.from({ length }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+}
+
+/**
+ * Produces a permutation that shuffles options only within their own parent list
+ * element, so separate task lists inside the same card are never mixed together.
+ */
+export function createGroupedShuffleOrder(
+    items: HTMLElement[],
+    rng: () => number = Math.random,
+): number[] {
+    const order = Array.from({ length: items.length }, (_, i) => i);
+    const groups = new Map<HTMLElement | null, number[]>();
+
+    items.forEach((item, index) => {
+        const parent = item.parentElement;
+        const group = groups.get(parent);
+        if (group) {
+            group.push(index);
+        } else {
+            groups.set(parent, [index]);
+        }
+    });
+
+    groups.forEach((slotIndices) => {
+        if (slotIndices.length <= 1) {
+            return;
+        }
+        const permutation = createShuffledOrder(slotIndices.length, rng);
+        const originalValues = slotIndices.map((slot) => order[slot]);
+        slotIndices.forEach((slot, pos) => {
+            order[slot] = originalValues[permutation[pos]];
+        });
+    });
+
+    return order;
+}
+
+/**
+ * Reorders DOM option elements in place according to `order` without disturbing
+ * non-option sibling nodes, and returns each element paired with its original index.
+ */
+export function applyMultipleChoiceOrder(
+    items: HTMLElement[],
+    order: number[],
+): OrderedMultipleChoiceOption[] {
+    if (order.length !== items.length) {
+        return items.map((element, originalIndex) => ({ element, originalIndex }));
+    }
+
+    const groups = new Map<HTMLElement, number[]>();
+    items.forEach((item, slotIndex) => {
+        const parent = item.parentElement;
+        if (!parent) {
+            return;
+        }
+        const group = groups.get(parent);
+        if (group) {
+            group.push(slotIndex);
+        } else {
+            groups.set(parent, [slotIndex]);
+        }
+    });
+
+    groups.forEach((slotIndices, parent) => {
+        if (slotIndices.length <= 1) {
+            return;
+        }
+        const anchors = slotIndices.map((slotIndex) => {
+            const anchor = parent.ownerDocument.createComment("sr-mcq-slot");
+            parent.insertBefore(anchor, items[slotIndex]);
+            return anchor;
+        });
+
+        slotIndices.forEach((slotIndex, pos) => {
+            const targetItem = items[order[slotIndex]];
+            parent.insertBefore(targetItem, anchors[pos]);
+            anchors[pos].remove();
+        });
+    });
+
+    return order.map((originalIndex) => ({ element: items[originalIndex], originalIndex }));
+}
+
 /**
  * Maps a keyboard event `code` (`Digit1`-`Digit9` or `Numpad1`-`Numpad9`)
  * to a zero-based multiple-choice option index, or `null` otherwise.
