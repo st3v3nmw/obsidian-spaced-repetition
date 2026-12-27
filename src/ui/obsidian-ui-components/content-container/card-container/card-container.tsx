@@ -292,12 +292,9 @@ export class CardContainer {
                 ? applyMultipleChoiceOrder(listItems, this.multipleChoiceOrder)
                 : listItems.map((element, originalIndex) => ({ element, originalIndex }));
 
-            orderedItems.forEach((entry, visualIdx) => {
+            orderedItems.forEach((entry) => {
                 const { element: li, originalIndex } = entry;
                 li.addClass("sr-multiple-choice-option");
-                if (visualIdx < 9) {
-                    li.dataset.optionIndex = String(visualIdx + 1);
-                }
                 this.multipleChoiceOptionEntries.push(entry);
 
                 if (this.cardState === CardState.Back) {
