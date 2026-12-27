@@ -83,23 +83,15 @@ export function buildReport(baseDir: string, branchDir: string, outDir: string):
             if (left.width !== right.width || left.height !== right.height) {
                 capture.pixels = "size";
             } else {
-                const diff = new PNG({ width: left.width, height: left.height });
                 capture.diffPixels = pixelmatch(
                     left.data,
                     right.data,
-                    diff.data,
+                    undefined,
                     left.width,
                     left.height,
                     { threshold: 0.1 },
                 );
                 capture.pixels = capture.diffPixels > 0 ? "different" : "same";
-                if (capture.diffPixels > 0) {
-                    fs.mkdirSync(path.dirname(path.join(outDir, "img", name)), { recursive: true });
-                    fs.writeFileSync(
-                        path.join(outDir, "img", `${name}.diff.png`),
-                        PNG.sync.write(diff),
-                    );
-                }
             }
             if (capture.pixels !== "same") {
                 copyImage(baseDir, branchDir, outDir, name, true, true);
@@ -158,7 +150,7 @@ function renderHtml(captures: Capture[]): string {
 ${rows ? `<table><tr><th>state</th><th>before</th><th>after</th></tr>${rows}</table>` : ""}
 ${c.pixels === "different" ? `<p>${c.diffPixels} pixels differ</p>` : ""}
 ${c.pixels === "size" ? "<p>screenshot size changed</p>" : ""}
-<div class="images">${img("base", "before")}${img("branch", "after")}${c.pixels === "different" ? img("diff", "diff") : ""}</div>
+<div class="images">${img("base", "before")}${img("branch", "after")}</div>
 </section>`;
     });
 
