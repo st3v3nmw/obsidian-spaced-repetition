@@ -169,10 +169,15 @@
   & .sr-content .cloze-input {
     height: 1.4rem;
   }
+  & .sr-content ul.contains-task-list:has(> .sr-multiple-choice-option) {
+    padding-inline-start: 0;
+    list-style: none;
+  }
   & .sr-content .sr-multiple-choice-option {
     cursor: pointer;
     padding: 8px 12px;
     margin: 6px 0;
+    margin-inline-start: 0;
     border: 1px solid var(--background-modifier-border);
     border-radius: 6px;
     background-color: var(--background-primary-alt);
@@ -180,6 +185,8 @@
     list-style: none;
     text-decoration: none !important;
     color: var(--text-normal) !important;
+    opacity: 1 !important;
+    font-style: normal;
   }
   & .sr-content .sr-multiple-choice-option input[type="checkbox"] {
     display: none;
@@ -193,14 +200,24 @@
     border-color: var(--interactive-accent);
   }
   & .sr-content .sr-multiple-choice-correct {
-    background-color: var(--text-success, var(--color-green, #4caf50));
-    color: white !important;
+    background-color: color-mix(
+      in srgb,
+      var(--text-success, var(--color-green, #4caf50)) 20%,
+      var(--background-primary)
+    );
     border-color: var(--text-success, var(--color-green, #4caf50));
+    border-inline-start-width: 4px;
+    color: var(--text-normal) !important;
   }
   & .sr-content .sr-multiple-choice-wrong {
-    background-color: var(--text-error, var(--color-red, #f44336));
-    color: white !important;
+    background-color: color-mix(
+      in srgb,
+      var(--text-error, var(--color-red, #f44336)) 20%,
+      var(--background-primary)
+    );
     border-color: var(--text-error, var(--color-red, #f44336));
+    border-inline-start-width: 4px;
+    color: var(--text-normal) !important;
   }
 }
 @media only screen and (orientation: landscape) {

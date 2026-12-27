@@ -18,6 +18,12 @@ import {
 } from "src/ui/obsidian-ui-components/content-container/content-manager";
 import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirmation-modal";
 import { escapeHtml } from "src/utils/escape-html";
+import {
+    extractCorrectOptionFlags,
+    getTopLevelTaskListItems,
+    sanitizeFrontOptionElement,
+    shouldIgnoreMultipleChoiceClick,
+} from "src/utils/multiple-choice";
 import EmulatedPlatform from "src/utils/platform-detector";
 import { RenderMarkdownWrapper } from "src/utils/renderers";
 
@@ -230,32 +236,36 @@ export class CardContainer {
         // Set scroll position back to top
         this.content.scrollTop = 0;
 
-        // Process multiple choice checkboxes
-        const listItems = this.content.findAll("li.task-list-item");
-        listItems.forEach((li, index) => {
-            li.addClass("sr-multiple-choice-option");
+        // Process multiple choice checkboxes (skip cloze cards since their back side does not re-render front content)
+        if (sessionData.currentQuestion.questionType !== CardType.Cloze) {
+            const listItems = getTopLevelTaskListItems(this.content);
+            const correctFlags = extractCorrectOptionFlags(listItems);
 
-            const checkbox = li.querySelector<HTMLInputElement>("input[type='checkbox']");
-            if (checkbox) {
+            listItems.forEach((li, index) => {
+                li.addClass("sr-multiple-choice-option");
+
                 if (this.cardState === CardState.Back) {
-                    if (checkbox.checked) {
+                    if (correctFlags[index]) {
                         li.addClass("sr-multiple-choice-correct");
                     } else if (this.selectedMultipleChoiceIndex === index) {
                         li.addClass("sr-multiple-choice-wrong");
                     }
+                } else if (this.cardState === CardState.Front) {
+                    sanitizeFrontOptionElement(li);
+                    li.addEventListener("click", (e: Event) => {
+                        const selectionText = activeDocument.getSelection()?.toString() ?? "";
+                        if (shouldIgnoreMultipleChoiceClick(e.target, selectionText)) {
+                            return;
+                        }
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.selectedMultipleChoiceIndex = index;
+                        li.addClass("sr-multiple-choice-selected");
+                        this.showAnswerHandler();
+                    });
                 }
-            }
-
-            if (this.cardState === CardState.Front) {
-                li.addEventListener("click", (e: Event) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this.selectedMultipleChoiceIndex = index;
-                    li.addClass("sr-multiple-choice-selected");
-                    this.showAnswerHandler();
-                });
-            }
-        });
+            });
+        }
     }
 
     public drawPendingState(nextPendingDueUnix: number): void {

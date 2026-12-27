@@ -1,0 +1,151 @@
+import {
+    extractCorrectOptionFlags,
+    getTopLevelTaskListItems,
+    sanitizeFrontOptionElement,
+    shouldIgnoreMultipleChoiceClick,
+} from "src/utils/multiple-choice";
+
+function createTaskItem(options: {
+    text: string;
+    checked?: boolean;
+    taskAttr?: string;
+}): HTMLLIElement {
+    const li = document.createElement("li");
+    li.className = "task-list-item";
+    if (options.checked) {
+        li.classList.add("is-checked");
+    }
+    if (options.taskAttr !== undefined) {
+        li.dataset.task = options.taskAttr;
+    }
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.className = "task-list-item-checkbox";
+    if (options.checked) {
+        input.checked = true;
+        input.setAttribute("checked", "");
+    }
+    li.appendChild(input);
+    li.appendChild(document.createTextNode(options.text));
+    return li;
+}
+
+describe("multiple-choice utilities", () => {
+    describe("getTopLevelTaskListItems", () => {
+        test("returns flat top-level task list items", () => {
+            const container = document.createElement("div");
+            const ul = document.createElement("ul");
+            const a = createTaskItem({ text: "A" });
+            const b = createTaskItem({ text: "B", checked: true });
+            ul.append(a, b);
+            container.appendChild(ul);
+
+            expect(getTopLevelTaskListItems(container)).toEqual([a, b]);
+        });
+
+        test("excludes nested task list items", () => {
+            const container = document.createElement("div");
+            const outerUl = document.createElement("ul");
+            const outer = createTaskItem({ text: "Outer" });
+            const innerUl = document.createElement("ul");
+            const inner = createTaskItem({ text: "Inner", checked: true });
+            innerUl.appendChild(inner);
+            outer.appendChild(innerUl);
+            outerUl.appendChild(outer);
+            container.appendChild(outerUl);
+
+            expect(getTopLevelTaskListItems(container)).toEqual([outer]);
+        });
+
+        test("excludes task list items inside .sr-context", () => {
+            const container = document.createElement("div");
+            const context = document.createElement("div");
+            context.className = "sr-context";
+            const contextUl = document.createElement("ul");
+            contextUl.appendChild(createTaskItem({ text: "Context item" }));
+            context.appendChild(contextUl);
+
+            const bodyUl = document.createElement("ul");
+            const option = createTaskItem({ text: "Option" });
+            bodyUl.appendChild(option);
+            container.append(context, bodyUl);
+
+            expect(getTopLevelTaskListItems(container)).toEqual([option]);
+        });
+    });
+
+    describe("extractCorrectOptionFlags", () => {
+        test("detects checked checkboxes and data-task x/X", () => {
+            const unchecked = createTaskItem({ text: "Wrong", taskAttr: " " });
+            const checkedInput = createTaskItem({ text: "Right 1", checked: true });
+            const lowerX = createTaskItem({ text: "Right 2", taskAttr: "x" });
+            const upperX = createTaskItem({ text: "Right 3", taskAttr: "X" });
+
+            const noCheckbox = document.createElement("li");
+            noCheckbox.className = "task-list-item";
+            noCheckbox.dataset.task = "x";
+
+            expect(
+                extractCorrectOptionFlags([unchecked, checkedInput, lowerX, upperX, noCheckbox]),
+            ).toEqual([false, true, true, true, true]);
+        });
+
+        test("falls back to descendant checkbox when not direct child", () => {
+            const li = document.createElement("li");
+            const wrapper = document.createElement("div");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = true;
+            wrapper.appendChild(input);
+            li.appendChild(wrapper);
+
+            expect(extractCorrectOptionFlags([li])).toEqual([true]);
+        });
+    });
+
+    describe("sanitizeFrontOptionElement", () => {
+        test("removes checked markers and unchecks checkbox", () => {
+            const li = createTaskItem({ text: "Answer", checked: true, taskAttr: "x" });
+            sanitizeFrontOptionElement(li);
+
+            expect(li.classList.contains("is-checked")).toBe(false);
+            expect(li.hasAttribute("data-task")).toBe(false);
+            const input = li.querySelector<HTMLInputElement>("input[type='checkbox']");
+            expect(input?.checked).toBe(false);
+            expect(input?.hasAttribute("checked")).toBe(false);
+        });
+
+        test("handles task item without a checkbox safely", () => {
+            const li = document.createElement("li");
+            li.classList.add("is-checked");
+            li.dataset.task = "x";
+
+            expect(() => sanitizeFrontOptionElement(li)).not.toThrow();
+            expect(li.classList.contains("is-checked")).toBe(false);
+            expect(li.hasAttribute("data-task")).toBe(false);
+        });
+    });
+
+    describe("shouldIgnoreMultipleChoiceClick", () => {
+        test("ignores clicks when text is selected", () => {
+            const li = document.createElement("li");
+            expect(shouldIgnoreMultipleChoiceClick(li, "copied text")).toBe(true);
+            expect(shouldIgnoreMultipleChoiceClick(li, "   ")).toBe(false);
+        });
+
+        test("ignores clicks on links, nested link children, and buttons", () => {
+            const li = document.createElement("li");
+            const link = document.createElement("a");
+            const span = document.createElement("span");
+            link.appendChild(span);
+            const button = document.createElement("button");
+            li.append(link, button);
+
+            expect(shouldIgnoreMultipleChoiceClick(link, "")).toBe(true);
+            expect(shouldIgnoreMultipleChoiceClick(span, "")).toBe(true);
+            expect(shouldIgnoreMultipleChoiceClick(button, "")).toBe(true);
+            expect(shouldIgnoreMultipleChoiceClick(li, "")).toBe(false);
+            expect(shouldIgnoreMultipleChoiceClick(null, "")).toBe(false);
+        });
+    });
+});
