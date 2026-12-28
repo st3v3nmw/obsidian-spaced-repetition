@@ -605,6 +605,53 @@ Q1::A1
             expect(questionList.length).toEqual(1);
             expect(questionList[0].topicPathList.formatPsv()).toEqual("#folder/subfolder");
         });
+
+        test("Tag within a question stays in the note when the schedule is saved", async () => {
+            const noteText: string = `#flashcards/test  Q1::A1
+
+#geography
+Q2
+?
+A2
+<!--SR:!2023-09-02,4,270-->
+
+Q3::A3`;
+
+            let updatedText: string = noteText;
+            const questionList: Question[] = await parser2.createQuestionList(
+                new UnitTestSRFile(noteText),
+                TextDirection.Ltr,
+                new TopicPath(["folder", "subfolder"]),
+                true,
+            );
+            expect(questionList.length).toEqual(3);
+            for (const question of questionList) {
+                question.cards[0].scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr(
+                    "2023-10-16",
+                    34,
+                    290,
+                );
+                updatedText = question.updateQuestionWithinNoteText(updatedText, settings);
+            }
+
+            expect(updatedText).toEqual(`#flashcards/test  Q1::A1
+<!--SR:!2023-10-16,34,290-->
+
+#geography
+Q2
+?
+A2
+<!--SR:!2023-10-16,34,290-->
+
+Q3::A3
+<!--SR:!2023-10-16,34,290-->`);
+
+            // The deck still comes from the folder, and the tag isn't shown on the card
+            expect(questionList.map((q) => q.topicPathList.formatPsv())).toEqual(
+                Array(3).fill("#folder/subfolder"),
+            );
+            expect(questionList.map((q) => q.cards[0].front)).toEqual(["Q1", "Q2", "Q3"]);
+        });
     });
 
     describe("Settings mode: Use tags within note", () => {
