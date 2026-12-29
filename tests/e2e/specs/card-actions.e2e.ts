@@ -1,6 +1,7 @@
 import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
+import { capture } from "../capture";
 import { DECKS, FILES } from "../fixtures";
 import {
     clickCardMenuItem,
@@ -96,6 +97,7 @@ describe("Card actions", function () {
     it("edits the text of a card", async function () {
         const question = await openCard("genetics");
         await clickCardMenuItem("Edit Card");
+        await capture("review/edit-modal", { selector: ".sr-edit-modal" });
         await browser.execute((text) => {
             const area = document.querySelector<HTMLTextAreaElement>(".sr-edit-modal textarea");
             if (!area) throw new Error("no edit field");
