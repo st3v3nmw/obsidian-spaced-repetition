@@ -8,7 +8,6 @@ import {
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
 import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
 import { HistoryRecorder } from "src/history/history-recorder";
-import { InMemoryHistoryStore } from "src/history/history-store";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
 import { CardDueDateHistogram } from "src/scheduling/due-date-histogram";
@@ -20,6 +19,7 @@ import ContentManager, {
     SessionData,
 } from "src/ui/obsidian-ui-components/content-container/content-manager";
 
+import { InMemoryHistoryStore } from "../../helpers/in-memory-history-store";
 import { UnitTestSRFile } from "../../helpers/unit-test-file";
 import { unitTestSetupStandardDataStoreAlgorithm } from "../../helpers/unit-test-setup";
 import { SampleItemDecks } from "../../sample-items";
