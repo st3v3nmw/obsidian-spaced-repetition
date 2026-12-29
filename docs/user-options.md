@@ -1,6 +1,6 @@
 # Settings
 
-Open **Settings > Spaced Repetition** in Obsidian to configure the plugin. Settings are organized across six pages: **Main**, **Flashcards**, **Notes**, **Scheduling**, **User Interface**, and **Data**.
+Open **Settings > Spaced Repetition** in Obsidian to configure the plugin. Settings are organized across seven pages: **Main**, **Flashcards**, **Notes**, **Scheduling**, **User Interface**, **Data**, and **AI & TTS**.
 
 ---
 
@@ -178,3 +178,29 @@ See [Repetition Algorithms](algorithms.md) for formulas and switching details.
 | Action | Description |
 | --- | --- |
 | **Reset settings** | Restores all plugin settings to their default values without modifying scheduling data in your notes. |
+
+---
+
+## AI & TTS
+
+Text-to-speech settings for audio review. Audio is read from the flashcard front only, and generated audio is cached locally to avoid repeated server calls.
+
+### Cache
+
+| Setting / Action | Default | Description |
+| --- | --- | --- |
+| **Audio Cache** | — | TTS audio files are cached locally in `.obsidian/plugins/obsidian-spaced-repetition/cache/`. The **Clear Cache** button deletes the cache. |
+
+### Text-to-Speech
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| **Enable TTS** | Off | Enables text-to-speech for flashcards. |
+| **TTS Provider** | `Browser Speech (Default)` | Choose between browser speech or an OpenAI-compatible TTS server (like Kokoro, oMLX, OpenAI). |
+| **TTS Base URL** *(server only)* | `http://localhost:8880/v1` | Base URL for your TTS server (for example, `http://localhost:8880/v1` or `https://api.openai.com/v1`). |
+| **TTS API Key** *(server only)* | Empty | API key if required by your TTS server. Stored as a secret; leave blank if not needed. |
+| **TTS Model** *(server only)* | `kokoro` | Model name (for example, `kokoro` or `tts-1`). |
+| **TTS Voice** *(server only)* | Empty | Voice used for server speech. Changing the voice automatically generates and caches new audio files. |
+| **Test TTS Connection** *(server only)* | Action button | Plays a test speech snippet to verify the server connection. |
+| **Browser TTS Voice Name** *(browser only)* | Empty | Optional specific voice name from your browser's speech synthesis list. |
+| **Test Browser TTS** *(browser only)* | Action button | Plays a test snippet using browser speech synthesis. |

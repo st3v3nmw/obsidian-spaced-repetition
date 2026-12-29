@@ -105,6 +105,7 @@ export interface IBaseLocale {
     REVIEW_CARD_DIFFICULTY_CMD: string;
     CRAM_ALL_CARDS: string;
     REVIEW_ALL_CARDS: string;
+    REVIEW_NEW_CARDS: string;
     REVIEW_CARDS_IN_NOTE: string;
     CRAM_CARDS_IN_NOTE: string;
     OPEN_REVIEW_QUEUE_VIEW: string;

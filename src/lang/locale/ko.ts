@@ -115,6 +115,7 @@ const ko: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Select a deck to cram",
     REVIEW_ALL_CARDS: "모든 노트들의 플래시카드들을 리뷰합니다",
+    REVIEW_NEW_CARDS: "새 플래시카드들을 리뷰합니다",
     REVIEW_CARDS_IN_NOTE: "이 노트의 플래시카드들을 리뷰합니다",
     CRAM_CARDS_IN_NOTE: "이 노트의 플래시카드들을 벼락치기합니다.",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",

@@ -115,6 +115,7 @@ const pl: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Wybierz talię do intensywnego uczenia",
     REVIEW_ALL_CARDS: "Przeglądaj fiszki ze wszystkich notatek",
+    REVIEW_NEW_CARDS: "Przeglądaj nowe fiszki",
     REVIEW_CARDS_IN_NOTE: "Przeglądaj fiszki w tej notatce",
     CRAM_CARDS_IN_NOTE: "Intensywne uczenie fiszek w tej notatce",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",

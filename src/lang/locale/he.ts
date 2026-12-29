@@ -116,6 +116,7 @@ const he: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "חזרה על הכרטיס כ${difficulty}",
     CRAM_ALL_CARDS: "בחר חפיסה לשינון",
     REVIEW_ALL_CARDS: "חזרה על כרטיסים מכל הפתקים",
+    REVIEW_NEW_CARDS: "חזרה על כרטיסים חדשים",
     REVIEW_CARDS_IN_NOTE: "חזרה על כרטיסים בפתק זה",
     CRAM_CARDS_IN_NOTE: "שינון כרטיסים בפתק זה",
     OPEN_REVIEW_QUEUE_VIEW: "פתיחת תור חזרת הפתקים בסרגל הצד",

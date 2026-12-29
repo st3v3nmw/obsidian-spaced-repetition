@@ -115,6 +115,7 @@ const ar: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "حدد رُزمَة للحشر",
     REVIEW_ALL_CARDS: "مراجعة البطاقات من جميع الملاحظات",
+    REVIEW_NEW_CARDS: "مراجعة البطاقات الجديدة",
     REVIEW_CARDS_IN_NOTE: "مراجعة البطاقات  من هذه الملاحظة",
     CRAM_CARDS_IN_NOTE: "أحشر جميع بطاقات هذه الملاحظة",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",

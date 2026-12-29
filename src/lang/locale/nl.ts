@@ -115,6 +115,7 @@ const nl: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Selecteer een stapel om te stampen",
     REVIEW_ALL_CARDS: "Beoordeel flitskaarten van alle notities",
+    REVIEW_NEW_CARDS: "Beoordeel nieuwe flitskaarten",
     REVIEW_CARDS_IN_NOTE: "Beoordeel flitskaarten in deze notitie",
     CRAM_CARDS_IN_NOTE: "Stamp flitskaarten in deze notitie",
     OPEN_REVIEW_QUEUE_VIEW: "Open notities beoordelingswachtrij in zijbalk",

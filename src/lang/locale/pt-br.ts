@@ -116,6 +116,7 @@ const ptBR: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Revisar carta como ${difficulty}",
     CRAM_ALL_CARDS: "Selecione um baralho para revisão intensiva",
     REVIEW_ALL_CARDS: "Revisar flashcards de todas as notas",
+    REVIEW_NEW_CARDS: "Revisar novos flashcards",
     REVIEW_CARDS_IN_NOTE: "Revisar flashcards nessa nota",
     CRAM_CARDS_IN_NOTE: "Revisão intensiva dos flashcards nessa nota",
     OPEN_REVIEW_QUEUE_VIEW: "Abrir a Fila de Notas para Revisar na barra lateral",

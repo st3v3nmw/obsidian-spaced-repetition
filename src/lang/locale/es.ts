@@ -115,6 +115,7 @@ const es: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Revisar tarjeta como ${difficulty}",
     CRAM_ALL_CARDS: "Selecciona un mazo a memorizar",
     REVIEW_ALL_CARDS: "Revisar tarjetas de todas las notas",
+    REVIEW_NEW_CARDS: "Revisar tarjetas nuevas",
     REVIEW_CARDS_IN_NOTE: "Revisar tarjetas en esta nota",
     CRAM_CARDS_IN_NOTE: "Memorizar tarjetas en esta nota",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",

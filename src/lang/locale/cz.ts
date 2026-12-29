@@ -115,6 +115,7 @@ const cz: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Select a deck to cram",
     REVIEW_ALL_CARDS: "Revidovat kartičky ve všech poznámkách",
+    REVIEW_NEW_CARDS: "Revidovat nové kartičky",
     REVIEW_CARDS_IN_NOTE: "Revidovat kartičky v této poznámce.",
     CRAM_CARDS_IN_NOTE: "Cram kartičky v této poznámce.",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",

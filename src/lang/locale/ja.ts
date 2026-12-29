@@ -115,6 +115,7 @@ const ja: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Select a deck to cram",
     REVIEW_ALL_CARDS: "すべてのノートからフラッシュカードをレビューする",
+    REVIEW_NEW_CARDS: "新しいフラッシュカードをレビューする",
     REVIEW_CARDS_IN_NOTE: "このノートのフラッシュカードをレビューする",
     CRAM_CARDS_IN_NOTE: "このノートのフラッシュカードを詰め込み学習する",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",

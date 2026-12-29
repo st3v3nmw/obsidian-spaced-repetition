@@ -118,6 +118,7 @@ const uk: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Вибрати колоду для інтенсивного повторення",
     REVIEW_ALL_CARDS: "Повторити картки з усіх нотаток",
+    REVIEW_NEW_CARDS: "Повторити нові картки",
     REVIEW_CARDS_IN_NOTE: "Повторити картки в цій нотатці",
     CRAM_CARDS_IN_NOTE: "Повторити картки цієї нотатки",
     OPEN_REVIEW_QUEUE_VIEW: "Відкрити чергу повторення карток у бічній панелі",

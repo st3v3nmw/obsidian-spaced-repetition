@@ -115,6 +115,7 @@ const tr: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Tüm destelerden yoğun tekrar yap",
     REVIEW_ALL_CARDS: "Tüm notlardaki flash kartları gözden geçir",
+    REVIEW_NEW_CARDS: "Yeni flash kartları gözden geçir",
     REVIEW_CARDS_IN_NOTE: "Bu nottaki flash kartları gözden geçir",
     CRAM_CARDS_IN_NOTE: "Bu nottaki flash kartları yoğun tekrar yap",
     OPEN_REVIEW_QUEUE_VIEW: "Kenar çubuğunda Not Gözden Geçirme Sırasını aç",

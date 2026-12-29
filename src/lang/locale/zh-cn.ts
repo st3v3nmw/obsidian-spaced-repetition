@@ -115,6 +115,7 @@ const zhCN: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "选择要集中复习的卡组",
     REVIEW_ALL_CARDS: "复习所有笔记中的卡片",
+    REVIEW_NEW_CARDS: "复习新卡片",
     REVIEW_CARDS_IN_NOTE: "复习此笔记中的卡片",
     CRAM_CARDS_IN_NOTE: "集中复习此笔记中的卡片",
     OPEN_REVIEW_QUEUE_VIEW: "在侧边栏中打开笔记复习队列",

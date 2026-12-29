@@ -118,6 +118,7 @@ const de: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Wähle ein Stapel zum pauken",
     REVIEW_ALL_CARDS: "Alle Lernkarten wiederholen",
+    REVIEW_NEW_CARDS: "Neue Lernkarten wiederholen",
     REVIEW_CARDS_IN_NOTE: "Lernkarten in dieser Notiz wiederholen",
     CRAM_CARDS_IN_NOTE: "Lernkarten in dieser Notiz pauken.",
     OPEN_REVIEW_QUEUE_VIEW: "Öffne Überprüfungswarteschlage in der Seitenleiste",

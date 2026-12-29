@@ -46,6 +46,8 @@ env.sh
 # AI Tooling
 .claude/
 .sourcerer/
+.pi/
+.agents/
 
 # E2E Testing
 .obsidian-cache

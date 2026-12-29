@@ -115,6 +115,7 @@ const fr: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Choisir un deck à réviser",
     REVIEW_ALL_CARDS: "Apprendre les flashcards dans toutes les notes",
+    REVIEW_NEW_CARDS: "Apprendre les nouvelles flashcards",
     REVIEW_CARDS_IN_NOTE: "Apprendre les flashcards dans cette note",
     CRAM_CARDS_IN_NOTE: "Réviser les flashcards dans cette note",
     OPEN_REVIEW_QUEUE_VIEW:

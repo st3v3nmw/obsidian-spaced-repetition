@@ -11,6 +11,7 @@ These 10 commands are always registered. Commands that act on a single note only
 | Command | Scope | What It Does |
 | --- | --- | --- |
 | `Spaced Repetition: Review flashcards from all notes` | Vault | Opens the flashcard deck list in Review Mode. |
+| `Spaced Repetition: Review new cards` | Vault | Opens the flashcard deck list in Review Mode, filtered to only new (never scheduled) cards. |
 | `Spaced Repetition: Select a deck to cram` | Vault | Opens the flashcard deck list in Cram Mode. |
 | `Spaced Repetition: Review flashcards in this note` | Active note | Starts a Review Mode session for flashcards in the open note. |
 | `Spaced Repetition: Cram flashcards in this note` | Active note | Starts a Cram Mode session for flashcards in the open note. |

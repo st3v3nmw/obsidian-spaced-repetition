@@ -115,6 +115,7 @@ const zhTW: IBaseLocale = {
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "選擇要不計難易度復習的牌組",
     REVIEW_ALL_CARDS: "復習所有筆記中的卡片",
+    REVIEW_NEW_CARDS: "復習新卡片",
     REVIEW_CARDS_IN_NOTE: "復習此筆記中的卡片",
     CRAM_CARDS_IN_NOTE: "不計難易度復習此筆記中的卡片",
     OPEN_REVIEW_QUEUE_VIEW: "Open Notes Review Queue in sidebar",
