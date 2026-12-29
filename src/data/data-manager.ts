@@ -28,6 +28,9 @@ import { SrsAlgorithmFsrs } from "src/scheduling/algorithms/fsrs/sr-algorithm-fs
 import { ObsidianVaultNoteLinkInfoFinder } from "src/scheduling/algorithms/osr/obsidian-vault-notelink-info-finder";
 import { SRAlgorithmOsr } from "src/scheduling/algorithms/osr/srs-algorithm-osr";
 
+// Obsidian indexes a changed note within milliseconds
+const REINDEX_TIMEOUT_MS = 1000;
+
 /**
  * Manages all the data related systems of the Spaced Repetition plugin and exposes them to the other parts of the plugin.
  *
@@ -39,6 +42,8 @@ export class DataManager {
     public settingsManager: SettingsManager; // TODO: Refactor so that the plugin data manager and the settings manager are separate from the data manager
     private _osrCore: OsrCore | null = null;
     private _syncLock = false;
+    // Notes that Obsidian didn't index in time. Waiting for them again would delay every scan.
+    private notesNotIndexed: Set<string> = new Set();
 
     constructor(
         plugin: SRPlugin,
@@ -128,6 +133,7 @@ export class DataManager {
         this._syncLock = true;
 
         try {
+            await this.whenNotesIndexed(REINDEX_TIMEOUT_MS);
             this.osrCore.loadInitialStateOfCore();
 
             const notes: TFile[] = this.plugin.app.vault.getMarkdownFiles();
@@ -140,6 +146,42 @@ export class DataManager {
         } finally {
             this._syncLock = false;
         }
+    }
+
+    /**
+     * Waits until Obsidian has indexed all notes. A note that is not indexed yet looks like a note without tags, so a
+     * scan would skip its cards. That is the case at startup, and for a moment after each change of a note, e.g. when a
+     * review was just saved.
+     *
+     * @param {number} timeoutMs - How long to wait at most.
+     */
+    async whenNotesIndexed(timeoutMs: number): Promise<void> {
+        const { vault, metadataCache } = this.plugin.app;
+        const getMissing = (): TFile[] =>
+            vault.getMarkdownFiles().filter((note) => {
+                if (metadataCache.getFileCache(note)) {
+                    this.notesNotIndexed.delete(note.path);
+                    return false;
+                }
+                return !this.notesNotIndexed.has(note.path);
+            });
+        if (getMissing().length === 0) return;
+
+        await new Promise<void>((resolve) => {
+            const done = () => {
+                refs.forEach((ref) => metadataCache.offref(ref));
+                window.clearTimeout(timer);
+                resolve();
+            };
+            const check = () => {
+                if (getMissing().length === 0) done();
+            };
+            const refs = [metadataCache.on("changed", check), metadataCache.on("resolved", check)];
+            const timer = window.setTimeout(() => {
+                getMissing().forEach((note) => this.notesNotIndexed.add(note.path));
+                done();
+            }, timeoutMs);
+        });
     }
 
     /**
