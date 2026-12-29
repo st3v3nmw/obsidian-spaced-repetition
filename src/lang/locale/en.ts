@@ -361,8 +361,7 @@ const en: IBaseLocale = {
     FSRS7_AUTO_FIT_DESC:
         "Adjusts the FSRS-7 weights to your memory, using the usage history. It starts once the history has ${minimum} usable reviews, and repeats whenever there are 25% more. New weights are only used if they predict your newest reviews better than the current ones. Everything is calculated on this device.",
     FSRS7_WEIGHTS: "FSRS-7 weights",
-    FSRS7_WEIGHTS_DESC:
-        "The 34 numbers FSRS-7 calculates with, separated by commas. Leave it empty for the default weights.",
+    FSRS7_WEIGHTS_DESC: "Leave empty for the default weights.",
     FSRS7_WEIGHTS_INVALID: "These are not valid FSRS-7 weights: ${error}",
     FSRS7_USABLE_REVIEWS:
         "Your usage history has ${count} usable reviews, a fit needs ${minimum}. Usable are repeated reviews of cards whose first review (or reset) is in the history.",
