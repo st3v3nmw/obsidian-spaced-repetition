@@ -1,4 +1,4 @@
-import moment, { Moment } from "moment";
+import type { Moment } from "moment";
 
 import { Question } from "src/data/data-structures/card/questions/question";
 import { SRSettings } from "src/data/settings";
@@ -12,6 +12,7 @@ import { NoteLinkStat, OsrNoteGraph } from "src/scheduling/algorithms/osr/osr-no
 import { RepItemScheduleInfoOsr } from "src/scheduling/algorithms/osr/rep-item-schedule-info-osr";
 import { DueDateHistogram } from "src/scheduling/due-date-histogram";
 import { globalDateProvider } from "src/utils/dates";
+import { moment } from "src/utils/moment";
 
 /**
  * Represents a scheduling algorithm that uses the OSR algorithm.

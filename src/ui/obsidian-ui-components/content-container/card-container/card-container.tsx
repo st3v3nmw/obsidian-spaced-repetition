@@ -1,5 +1,4 @@
 import "src/ui/obsidian-ui-components/content-container/card-container/card-container.css";
-import moment from "moment";
 import { App, Platform } from "obsidian";
 
 import { CardType } from "src/data/data-structures/card/questions/question";
@@ -18,6 +17,7 @@ import {
 } from "src/ui/obsidian-ui-components/content-container/content-manager";
 import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirmation-modal";
 import { escapeHtml } from "src/utils/escape-html";
+import { moment } from "src/utils/moment";
 import EmulatedPlatform from "src/utils/platform-detector";
 import { RenderMarkdownWrapper } from "src/utils/renderers";
 

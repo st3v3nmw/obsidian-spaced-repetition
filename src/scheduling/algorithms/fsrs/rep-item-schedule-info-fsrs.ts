@@ -1,4 +1,4 @@
-import moment, { Moment } from "moment";
+import type { Moment } from "moment";
 import { Card, CardInput, State } from "ts-fsrs";
 
 import { ISerializedScheduleEntry } from "src/data/plugin-data";
@@ -11,6 +11,7 @@ import {
 } from "src/scheduling/algorithms/fsrs/fsrs-helpers";
 import { ISerializedFSRSScheduleData } from "src/scheduling/algorithms/fsrs/serialized-schedule-data";
 import { globalDateProvider } from "src/utils/dates";
+import { moment } from "src/utils/moment";
 
 /**
  * Represents scheduling information for a repetition item using the FSRS algorithm.
