@@ -49,6 +49,19 @@ FSRS (Free Spaced Repetition Scheduler) models your probability of recalling a c
 
 Select FSRS under **Settings > Scheduling > Algorithm**. It applies to flashcards and clozes only. Whole-note reviews continue to use SM-2-OSR.
 
+### FSRS-6 and FSRS-7 { #fsrs-versions }
+
+Two versions of FSRS are in use side by side, both with their default parameters:
+
+| Card | FSRS version |
+| --- | --- |
+| New card | FSRS-7 |
+| Card that you reset | FSRS-7 |
+| SM-2-OSR card, when you review it the next time | FSRS-7 |
+| Card that is already scheduled with FSRS-6 | FSRS-6 |
+
+FSRS-7 keeps a second memory value per card (a fast memory trace next to the slow one), and its intervals are fractional days, so a card can become due at any time of the day. The second value can only be calculated from the complete review history of a card. That's why a card that is already on FSRS-6 stays there: moving it would replace its memory state by a guess. When you reset such a card, it starts over with FSRS-7.
+
 ### Settings and Behavior
 
 FSRS rates every card review as **Again**, **Hard**, **Good**, or **Easy**:
@@ -63,12 +76,16 @@ SM-2 settings such as Base ease, Easy bonus, Load balancer, and Maximum link con
 
 Switching algorithms does not rewrite your entire vault at once. Existing cards are converted one by one the next time you review them:
 
-- **SM-2-OSR to FSRS:** the plugin estimates initial FSRS stability and difficulty from the card's existing interval and ease, then saves the longer FSRS comment format on review.
+- **SM-2-OSR to FSRS:** the plugin estimates the FSRS-7 memory state from the card's existing interval and ease, then saves the longer FSRS comment format on review. It assumes that the probability of recall drops to 90% on the card's due date, and that the fast stability is 80% of the slow stability, the ratio FSRS-7 uses for new cards. Your following reviews correct this estimate.
 - **FSRS back to SM-2-OSR:** the plugin converts the card back into the shorter SM-2 comment format on its next review.
 
 !!! warning "Back up your vault before switching to FSRS"
 
     FSRS is newer in this plugin and stores more parameters per card than SM-2-OSR. Back up your vault before switching a large collection of flashcards.
+
+!!! warning "Update the plugin on all your devices"
+
+    Versions of the plugin without FSRS-7 can't read FSRS-7 schedules, and overwrite them when you review such a card or a sibling of it.
 
 ---
 

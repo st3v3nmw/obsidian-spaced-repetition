@@ -26,6 +26,13 @@ What is the capital of Kenya?::Nairobi
 <!--SR:!fsrs,2026-04-15T09:00:00.000Z,12,28.4,5.1,2,3,0,0,2026-04-03T09:00:00.000Z-->
 ```
 
+Cards scheduled with [FSRS-7](algorithms.md#fsrs-versions) start with `fsrs7` and store the fast stability after the stability:
+
+```markdown
+What is the capital of Kenya?::Nairobi
+<!--SR:!fsrs7,2026-04-15T09:14:24.000Z,10.07143659,5.69148946,32.23815599,3.49771674,2,2,0,0,2026-04-05T07:31:31.879Z-->
+```
+
 When a single flashcard block generates multiple cards (such as a bidirectional card or multi-deletion cloze), each card gets its own `!` entry in order inside the same comment:
 
 ```markdown
