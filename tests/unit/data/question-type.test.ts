@@ -18,6 +18,27 @@ test("CardType.SingleLineReversed", () => {
     ).toEqual([new CardFrontBack("A", "B"), new CardFrontBack("B", "A")]);
 });
 
+test("Single line separators inside inline code don't split the card", () => {
+    expect(
+        CardFrontBackUtil.expand(
+            CardType.SingleLineBasic,
+            "What does `std::move` do?::It casts to an rvalue",
+            DEFAULT_SETTINGS,
+        ),
+    ).toEqual([new CardFrontBack("What does `std::move` do?", "It casts to an rvalue")]);
+
+    expect(
+        CardFrontBackUtil.expand(
+            CardType.SingleLineReversed,
+            "The `a:::b` syntax:::A reversed card",
+            DEFAULT_SETTINGS,
+        ),
+    ).toEqual([
+        new CardFrontBack("The `a:::b` syntax", "A reversed card"),
+        new CardFrontBack("A reversed card", "The `a:::b` syntax"),
+    ]);
+});
+
 describe("CardType.MultiLineBasic", () => {
     test("Basic", () => {
         expect(

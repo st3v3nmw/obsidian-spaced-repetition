@@ -10,7 +10,7 @@ import {
 import { CardType } from "src/data/data-structures/card/questions/question";
 import { SRSettings } from "src/data/settings";
 import { maskMath } from "src/utils/math-spans";
-import { findLineIndexOfSearchStringIgnoringWs } from "src/utils/strings";
+import { findLineIndexOfSearchStringIgnoringWs, indexOfOutsideInlineCode } from "src/utils/strings";
 
 export class CardFrontBack {
     front: string;
@@ -40,7 +40,10 @@ export interface IQuestionTypeHandler {
 
 class QuestionTypeSingleLineBasic implements IQuestionTypeHandler {
     expand(questionText: string, settings: SRSettings): CardFrontBack[] {
-        const idx: number = questionText.indexOf(settings.singleLineCardSeparator);
+        const idx: number = indexOfOutsideInlineCode(
+            questionText,
+            settings.singleLineCardSeparator,
+        );
         const item: CardFrontBack = new CardFrontBack(
             questionText.substring(0, idx),
             questionText.substring(idx + settings.singleLineCardSeparator.length),
@@ -52,7 +55,10 @@ class QuestionTypeSingleLineBasic implements IQuestionTypeHandler {
 
 class QuestionTypeSingleLineReversed implements IQuestionTypeHandler {
     expand(questionText: string, settings: SRSettings): CardFrontBack[] {
-        const idx: number = questionText.indexOf(settings.singleLineReversedCardSeparator);
+        const idx: number = indexOfOutsideInlineCode(
+            questionText,
+            settings.singleLineReversedCardSeparator,
+        );
         const side1: string = questionText.substring(0, idx),
             side2: string = questionText.substring(
                 idx + settings.singleLineReversedCardSeparator.length,

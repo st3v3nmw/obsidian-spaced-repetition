@@ -4,6 +4,7 @@ import { SR_METADATA_CALLOUT } from "src/data/constants";
 import { containsMathCloze } from "src/data/data-structures/card/questions/math-cloze";
 import { CardType } from "src/data/data-structures/card/questions/question";
 import { splitMath } from "src/utils/math-spans";
+import { indexOfOutsideInlineCode } from "src/utils/strings";
 
 export let debugParser = false;
 
@@ -38,39 +39,6 @@ export class ParsedQuestionInfo {
     isQuestionLineNum(lineNum: number): boolean {
         return lineNum >= this.firstLineNum && lineNum <= this.lastLineNum;
     }
-}
-
-function markerInsideCodeBlock(text: string, marker: string, markerIndex: number): boolean {
-    let goingBack = markerIndex - 1,
-        goingForward = markerIndex + marker.length;
-    let backTicksBefore = 0,
-        backTicksAfter = 0;
-
-    while (goingBack >= 0) {
-        if (text[goingBack] === "`") backTicksBefore++;
-        goingBack--;
-    }
-
-    while (goingForward < text.length) {
-        if (text[goingForward] === "`") backTicksAfter++;
-        goingForward++;
-    }
-
-    // If there's an odd number of backticks before and after,
-    //  the marker is inside an inline code block
-    return backTicksBefore % 2 === 1 && backTicksAfter % 2 === 1;
-}
-
-function hasInlineMarker(text: string, marker: string): boolean {
-    // No marker provided
-    if (marker.length === 0) return false;
-
-    // Check if the marker is in the text
-    const markerIdx = text.indexOf(marker);
-    if (markerIdx === -1) return false;
-
-    // Check if it's inside an inline code block
-    return !markerInsideCodeBlock(text, marker, markerIdx);
 }
 
 /**
@@ -184,7 +152,7 @@ export function parse(text: string, options: ParserOptions): ParsedQuestionInfo[
         // hijack (and discard) the card built up so far
         if (cardType === null) {
             for (const { separator, type } of inlineSeparators) {
-                if (hasInlineMarker(currentLine, separator)) {
+                if (indexOfOutsideInlineCode(currentLine, separator) !== -1) {
                     cardType = type;
                     break;
                 }

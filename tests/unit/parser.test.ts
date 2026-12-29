@@ -790,6 +790,9 @@ test("Test not parsing 'cards' in codeblocks", () => {
 
     // inline
     expect(parseT("`Inlineq::InlineA`", parserOptions)).toEqual([]);
+    expect(parseT("What does `std::move` do?::Casts to an rvalue", parserOptions)).toEqual([
+        [CardType.SingleLineBasic, "What does `std::move` do?::Casts to an rvalue", 0, 0],
+    ]);
     expect(
         parseT("# Title\n`if (a & b) {}`\nmore!", {
             singleLineCardSeparator: "&",
