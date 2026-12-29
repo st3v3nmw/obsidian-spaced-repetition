@@ -269,10 +269,14 @@ export class SRAlgorithmOsr implements ISRAlgorithm {
         cardSchedule: RepItemScheduleInfo,
         dueDateFlashcardHistogram: DueDateHistogram,
     ): RepItemScheduleInfo {
-        // SM-2 intervals are whole days, while the schedule of an FSRS-7 card has a fractional interval
+        // An FSRS-7 card continues with whole days. SM-2 intervals can be fractional, those must not be rounded.
+        const currentInterval: number =
+            cardSchedule.algorithmType === SRAlgorithmType.FSRS7
+                ? Math.round(cardSchedule.interval)
+                : cardSchedule.interval;
         const schedObj: Record<string, number> = osrSchedule(
             response,
-            Math.round(cardSchedule.interval),
+            currentInterval,
             cardSchedule.latestEase,
             cardSchedule.delayedBeforeReviewTicks,
             this.settings,

@@ -75,6 +75,17 @@ test("SrsAlgorithmOsr uses whole-day intervals for FSRS-7 schedules after switch
     expect(result.formatScheduleAsSRHtmlComment()).toMatch(/^!\d{4}-\d{2}-\d{2},\d+,\d+$/);
 });
 
+test("SrsAlgorithmOsr continues with the fractional interval of an SM-2 schedule", () => {
+    const algorithm = new SRAlgorithmOsr({ ...DEFAULT_SETTINGS, loadBalance: false });
+    const result = algorithm.cardCalcUpdatedSchedule(
+        ReviewResponse.Good,
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-06", 2.4, 250, 0),
+        new CardDueDateHistogram(),
+    );
+
+    expect(result.interval).toEqual(6);
+});
+
 test("SrsAlgorithmOsr doesn't predict recall probabilities", () => {
     const algorithm = new SRAlgorithmOsr(DEFAULT_SETTINGS);
     expect(
