@@ -386,7 +386,7 @@ export class CardContainer {
         // Show answer text
         if (sessionData.currentQuestion.questionType !== CardType.Cloze) {
             await this.drawCardFrontContent(sessionData, settings);
-            const hr: HTMLElement = activeDocument.createElement("hr");
+            const hr: HTMLElement = createEl("hr");
             this.content.appendChild(hr);
         } else {
             this.content.empty();

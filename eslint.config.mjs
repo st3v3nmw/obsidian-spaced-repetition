@@ -1,5 +1,5 @@
 import eslint from "@eslint/js";
-// import obsidianmd from "eslint-plugin-obsidianmd";
+import obsidianmd from "eslint-plugin-obsidianmd";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
@@ -8,7 +8,7 @@ export default tseslint.config(
     eslint.configs.recommended,
     ...tseslint.configs.recommended,
     tseslint.configs.recommendedTypeChecked,
-    // ...obsidianmd.configs.recommended, // TODO: Enable this once we have a proper code base
+    ...obsidianmd.configs.recommended,
     {
         languageOptions: {
             parserOptions: {
@@ -146,9 +146,19 @@ export default tseslint.config(
         },
     },
     {
+        // TODO: Fix these and drop the downgrade. Moving inline styles to CSS classes needs a visual check.
+        files: ["src/**"],
+        rules: {
+            "obsidianmd/no-static-styles-assignment": "warn",
+        },
+    },
+    {
         files: ["tests/**"],
         rules: {
             "@typescript-eslint/no-require-imports": "off",
+            // The Jest mocks disable rules file-wide on purpose
+            "eslint-comments/disable-enable-pair": "off",
+            "eslint-comments/require-description": "off",
         },
     },
     {

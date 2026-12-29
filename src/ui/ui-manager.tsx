@@ -1,5 +1,14 @@
 import "src/ui/styles.css";
-import { Menu, MenuItem, Notice, Platform, TAbstractFile, TFile, WorkspaceLeaf } from "obsidian";
+import {
+    Menu,
+    MenuItem,
+    Notice,
+    Platform,
+    TAbstractFile,
+    TFile,
+    View,
+    WorkspaceLeaf,
+} from "obsidian";
 
 import { DataStore } from "src/data/data-store/base/data-store";
 import { SettingsManager } from "src/data/settings-manager";
@@ -226,8 +235,8 @@ export class UIManager {
             return;
         }
 
-        const activeLeaf = this.plugin.app.workspace.activeLeaf;
-        if (activeLeaf !== null) {
+        const activeLeaf = this.plugin.app.workspace.getActiveViewOfType(View)?.leaf;
+        if (activeLeaf) {
             this.plugin.app.workspace.setActiveLeaf(activeLeaf, { focus: true });
             activeLeaf.getContainer()?.win?.focus();
         }

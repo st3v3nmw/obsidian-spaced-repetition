@@ -46,7 +46,7 @@ export class CommentParser {
         if (segment.startsWith(FSRS_COMMENT_PREFIX + ",")) {
             const fields = segment.split(",");
             const [
-                _algorithm,
+                ,
                 dueDateStr,
                 intervalStr,
                 stabilityStr,

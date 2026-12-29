@@ -390,8 +390,7 @@ export class DeckTreeIterator implements IDeckTreeIterator {
                     }
                 }
                 if (hasDeck) {
-                    const [deckIdx, _] = this.weightedRandomNumber.getRandomValues(weights);
-                    this.deckIdx = deckIdx;
+                    this.deckIdx = this.weightedRandomNumber.getRandomValues(weights)[0];
                 } else {
                     // Our signal that no deck with cards present
                     this.deckIdx = this.deckArray.length;
