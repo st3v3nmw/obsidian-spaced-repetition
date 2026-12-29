@@ -348,24 +348,19 @@ export class CardContainer {
 
                 clozeAnswer.empty();
 
-                const answerElement = clozeAnswer.createSpan({
+                const isCorrect = inputText === answerText;
+                clozeAnswer.createSpan({
                     text: escapeHtml(inputText),
-                    cls: "cloze-answer",
+                    cls: [
+                        "cloze-answer",
+                        isCorrect ? "cloze-answer-correct" : "cloze-answer-incorrect",
+                    ],
                 });
 
-                answerElement.setCssProps({
-                    color: inputText === answerText ? "green" : "red",
-                    "text-Decoration": inputText === answerText ? "none" : "line-through",
-                });
-
-                if (inputText !== answerText) {
-                    const span = clozeAnswer.createSpan({
+                if (!isCorrect) {
+                    clozeAnswer.createSpan({
                         text: escapeHtml(answerText),
                         cls: "cloze-answer-wrong",
-                    });
-                    span.setCssProps({
-                        color: "green",
-                        "text-decoration": "none",
                     });
                 }
             }

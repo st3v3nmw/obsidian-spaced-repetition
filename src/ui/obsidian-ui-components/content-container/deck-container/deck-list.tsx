@@ -204,7 +204,7 @@ export default class DeckListComponent {
         const collapseIconEl = treeRowSelf.createDiv("tree-item-icon collapse-icon");
         setIcon(collapseIconEl, "chevron-down");
         if (collapsed) collapseIconEl.addClass("is-collapsed");
-        if (numOfSubdecks === 0) collapseIconEl.setCssProps({ display: "none" });
+        collapseIconEl.toggleClass("sr-is-hidden", numOfSubdecks === 0);
 
         const treeRowInner: HTMLElement = treeRowSelf.createDiv("tree-item-inner");
         const treeRowInnerText: HTMLElement = treeRowInner.createDiv("tag-pane-tag-text");
@@ -215,7 +215,7 @@ export default class DeckListComponent {
         treeRowOuter.addClasses(["tree-item-flair-outer", "sr-tree-stats-container"]);
 
         const treeRowChildren: HTMLDivElement = treeRow.createDiv("tree-item-children");
-        treeRowChildren.setCssProps({ display: collapsed ? "none" : "block" });
+        treeRowChildren.toggleClass("sr-is-hidden", collapsed);
 
         if (disableInteraction || (deckStats.dueCount === 0 && deckStats.newCount === 0)) {
             if (!disableInteraction) {
@@ -226,10 +226,10 @@ export default class DeckListComponent {
             collapseIconEl.addEventListener("click", (e) => {
                 if (collapsed) {
                     collapseIconEl.removeClass("is-collapsed");
-                    treeRowChildren.setCssProps({ display: "block" });
+                    treeRowChildren.removeClass("sr-is-hidden");
                 } else {
                     collapseIconEl.addClass("is-collapsed");
-                    treeRowChildren.setCssProps({ display: "none" });
+                    treeRowChildren.addClass("sr-is-hidden");
                 }
 
                 // We stop the propagation of the event so that the click event for treeRowSelf doesn't get called

@@ -38,16 +38,35 @@ export async function capture(name: string, options: CaptureOptions = {}): Promi
     };
     fs.writeFileSync(`${file}.json`, JSON.stringify(state, null, 2));
 
-    // Mobile screenshots vary in text antialiasing between runs, so only the state is compared.
-    if (options.selector && !mobile) {
+    if (options.selector) {
+        await waitUntilStill(options.selector);
         for (const element of await $$(options.selector)) {
             if (await element.isDisplayed()) {
                 await element.saveScreenshot(`${file}.png`);
                 return;
             }
         }
+        // Obsidian mobile has no status bar, so a missing element there only means there is nothing to show.
+        if (mobile) return;
         throw new Error(`capture "${name}": no visible ${options.selector}`);
     }
+}
+
+// Views slide in on mobile, and a screenshot taken mid-slide has another size every run.
+async function waitUntilStill(selector: string): Promise<void> {
+    await browser.execute(async (sel) => {
+        let previous = "";
+        let still = 0;
+        for (let i = 0; i < 40 && still < 3; i++) {
+            const el = [...document.querySelectorAll<HTMLElement>(sel)].find(
+                (e) => e.offsetParent !== null,
+            );
+            const rect = el ? JSON.stringify(el.getBoundingClientRect()) : "";
+            still = rect === previous ? still + 1 : 0;
+            previous = rect;
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+    }, selector);
 }
 
 async function freezeAnimations(): Promise<void> {

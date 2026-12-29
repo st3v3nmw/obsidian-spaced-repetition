@@ -9,72 +9,54 @@
     display: none;
   }
 }
-.sr-bg-blue,
-.sr-bg-yellow,
-.sr-bg-green,
-.sr-bg-red {
-  color: #ffffff !important;
+body .sr-bg-blue,
+body .sr-bg-yellow,
+body .sr-bg-green,
+body .sr-bg-red {
+  color: #ffffff;
 }
-.sr-bg-green {
-  background-color: #47a84a !important;
+body .sr-bg-green {
+  background-color: #47a84a;
 }
-.sr-bg-blue {
-  background-color: #3591dd !important;
+body .sr-bg-blue {
+  background-color: #3591dd;
 }
-.sr-bg-red {
-  background-color: #f25d50 !important;
+body .sr-bg-red {
+  background-color: #f25d50;
 }
-.sr-bg-yellow {
-  background-color: #e87743 !important;
+body .sr-bg-yellow {
+  background-color: #e87743;
 }
-.sr-fg-green {
-  color: #47a84a !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-green {
+  color: #47a84a;
 }
-.sr-fg-blue {
-  color: #3591dd !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-blue {
+  color: #3591dd;
 }
-.sr-fg-red {
-  color: #f25d50 !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-red {
+  color: #f25d50;
 }
-.sr-fg-yellow {
-  color: #e87743 !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-yellow {
+  color: #e87743;
 }
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-green,
 .sr-response-button.sr-bg-green:hover {
-  background-color: #429e45 !important;
+  background-color: #429e45;
 }
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-blue,
 .sr-response-button.sr-bg-blue:hover {
-  background-color: #2e8ddc !important;
+  background-color: #2e8ddc;
 }
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-red,
 .sr-response-button.sr-bg-red:hover {
-  background-color: #f15041 !important;
+  background-color: #f15041;
 }
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-yellow,
 .sr-response-button.sr-bg-yellow:hover {
-  background-color: #e66f37 !important;
+  background-color: #e66f37;
 }
 .sr-is-hidden {
   display: none !important;
-}
-.sr-hide-by-scaling {
-  scale: 0;
-  user-select: none;
-  cursor: default;
-  opacity: 0;
-  &.hide-height {
-    height: 0 !important;
-  }
-  &.hide-width {
-    width: 0 !important;
-  }
-  &.hide-margin {
-    margin: 0 !important;
-  }
-  &.hide-padding {
-    padding: 0 !important;
-  }
 }
 .sr-centered {
   display: flex;
@@ -125,18 +107,28 @@
 }
 
 /* src/ui/obsidian-ui-components/item-views/tab-view.css */
-.sr-tab-view {
+.view-content.sr-tab-view {
   --bottom-statusbar-clearance: var(--size-4-8);
-  padding-top: 0 !important;
-  padding-right: 0 !important;
-  padding-left: 0 !important;
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
   padding-bottom: max(
     var(--bottom-statusbar-clearance),
     var(--safe-area-inset-bottom)
-  ) !important;
+  );
 }
 .sr-tab-view-content.sr-center-view {
   margin: auto;
+}
+.is-mobile.sr-tab-view-open .mobile-navbar {
+  position: relative;
+}
+.is-phone.is-floating-nav.sr-tab-view-open {
+  --view-bottom-fade-mask: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.5) 0%,
+    #000000 calc(16px - 0px)
+  );
 }
 
 /* src/ui/obsidian-ui-components/content-container/card-container/card-container.css */
@@ -178,8 +170,8 @@
     background-color: var(--background-primary-alt);
     transition: all 0.2s;
     list-style: none;
-    text-decoration: none !important;
-    color: var(--text-normal) !important;
+    text-decoration: none;
+    color: var(--text-normal);
   }
   & .sr-content .sr-multiple-choice-option input[type="checkbox"] {
     display: none;
@@ -194,12 +186,12 @@
   }
   & .sr-content .sr-multiple-choice-correct {
     background-color: var(--text-success, var(--color-green, #4caf50));
-    color: white !important;
+    color: white;
     border-color: var(--text-success, var(--color-green, #4caf50));
   }
   & .sr-content .sr-multiple-choice-wrong {
     background-color: var(--text-error, var(--color-red, #f44336));
-    color: white !important;
+    color: white;
     border-color: var(--text-error, var(--color-red, #f44336));
   }
 }
@@ -223,6 +215,15 @@
       margin-block-end: 0.25rem;
     }
   }
+}
+.cloze-answer-correct,
+.cloze-answer-wrong {
+  color: green;
+  text-decoration: none;
+}
+.cloze-answer-incorrect {
+  color: red;
+  text-decoration: line-through;
 }
 
 /* src/ui/obsidian-ui-components/content-container/card-container/context-section/context-section.css */
@@ -582,7 +583,7 @@ body:not(.is-mobile)
       .sr-fg-red,
       .sr-fg-yellow
     ) {
-    color: #ffffff !important;
+    color: #ffffff;
   }
 }
 .sr-header-row .sr-tree-row-text,
@@ -697,6 +698,9 @@ body:not(.is-mobile)
   max-width: 100%;
   max-height: 100%;
 }
+#sr-modal-view.sr-modal-square {
+  border-radius: 0;
+}
 #sr-modal-view .sr-modal-content {
   overflow: visible;
   padding: 0;
@@ -710,10 +714,10 @@ body:not(.is-mobile) #sr-modal-view {
   resize: both;
 }
 .is-mobile #sr-modal-view {
-  padding-top: var(--safe-area-inset-top) !important;
-  padding-right: var(--safe-area-inset-right) !important;
-  padding-left: var(--safe-area-inset-left) !important;
-  padding-bottom: var(--safe-area-inset-bottom) !important;
+  padding-top: var(--safe-area-inset-top);
+  padding-right: var(--safe-area-inset-right);
+  padding-left: var(--safe-area-inset-left);
+  padding-bottom: var(--safe-area-inset-bottom);
 }
 
 /* src/ui/obsidian-ui-components/content-container/settings-page/settings-page.css */
@@ -1196,28 +1200,22 @@ th.gridjs-th:last-child {
     justify-content: space-between;
   }
   .sr-folder.is-collapsed {
-    &:has(.sr-file--new) > .tree-item-self::after {
+    &.sr-folder--has-new > .tree-item-self::after,
+    &.sr-folder--has-due-today > .tree-item-self::after,
+    &.sr-folder--has-due-over > .tree-item-self::after {
       margin-left: auto;
       content: "";
       width: var(--size-4-3);
       height: var(--size-4-3);
       border-radius: 50%;
+    }
+    &.sr-folder--has-new > .tree-item-self::after {
       background: var(--sr-color-blue);
     }
-    &:has(.sr-file--due-today) > .tree-item-self::after {
-      margin-left: auto;
-      content: "";
-      width: var(--size-4-3);
-      height: var(--size-4-3);
-      border-radius: 50%;
+    &.sr-folder--has-due-today > .tree-item-self::after {
       background: var(--sr-color-green);
     }
-    &:has(.sr-file--due-over) > .tree-item-self::after {
-      margin-left: auto;
-      content: "";
-      width: var(--size-4-3);
-      height: var(--size-4-3);
-      border-radius: 50%;
+    &.sr-folder--has-due-over > .tree-item-self::after {
       background: var(--sr-color-red);
     }
   }

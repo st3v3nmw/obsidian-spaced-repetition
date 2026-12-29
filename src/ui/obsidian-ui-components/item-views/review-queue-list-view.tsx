@@ -293,15 +293,11 @@ export class ReviewQueueListView extends ItemView {
             collapseIconEl.removeClass("is-collapsed");
         }
 
-        if (hidden) {
-            folderEl.setCssProps({ display: "none" });
-        }
+        folderEl.toggleClass("sr-is-hidden", hidden);
 
         folderTitleEl.onClickEvent(() => {
             this.changeFolderFolding(folderEl, !folderEl.hasClass("is-collapsed"));
-            childrenEl.setCssProps({
-                display: !folderEl.hasClass("is-collapsed") ? "block" : "none",
-            });
+            childrenEl.toggleClass("sr-is-hidden", folderEl.hasClass("is-collapsed"));
 
             if (!folderEl.hasClass("is-collapsed")) {
                 deck.activeFolders.delete(folderTitle);
@@ -311,6 +307,21 @@ export class ReviewQueueListView extends ItemView {
         });
 
         return folderEl;
+    }
+
+    // Lets a collapsed folder show the due status of the notes inside it without a :has selector
+    private markFoldersWithDueStatus(folderEl: HTMLElement, fileClasses: string[]): void {
+        const folderClasses: Record<string, string> = {
+            "sr-file--new": "sr-folder--has-new",
+            "sr-file--due-today": "sr-folder--has-due-today",
+            "sr-file--due-over": "sr-folder--has-due-over",
+        };
+        const folderClass = fileClasses.map((c) => folderClasses[c]).find((c) => c !== undefined);
+        if (folderClass === undefined) return;
+
+        for (let el: HTMLElement | null = folderEl; el !== null; el = el.parentElement) {
+            if (el.hasClass("sr-folder")) el.addClass(folderClass);
+        }
     }
 
     private createFile(
@@ -327,11 +338,7 @@ export class ReviewQueueListView extends ItemView {
             "tree-item-children nav-folder-children",
         )[0] as HTMLElement;
         const navFileEl: HTMLElement = childrenEl.createDiv("nav-file");
-        if (hidden) {
-            childrenEl.setCssProps({
-                display: "none",
-            });
-        }
+        if (hidden) childrenEl.addClass("sr-is-hidden");
 
         const navFileTitle: HTMLElement = navFileEl.createDiv("tree-item-self nav-file-title");
         navFileTitle.addClass("is-clickable");
@@ -341,6 +348,7 @@ export class ReviewQueueListView extends ItemView {
         }
         if (classes?.treeItemSelf) {
             navFileTitle.classList.add(...classes.treeItemSelf);
+            this.markFoldersWithDueStatus(folderEl, classes.treeItemSelf);
         }
         const navFileTitleInner: HTMLElement = navFileTitle.createDiv(
             "tree-item-inner nav-file-title-content",

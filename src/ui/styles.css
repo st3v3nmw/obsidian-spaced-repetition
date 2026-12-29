@@ -18,90 +18,68 @@
     }
 }
 
-.sr-bg-blue,
-.sr-bg-yellow,
-.sr-bg-green,
-.sr-bg-red {
-    color: #ffffff !important;
+body .sr-bg-blue,
+body .sr-bg-yellow,
+body .sr-bg-green,
+body .sr-bg-red {
+    color: #ffffff;
 }
 
-.sr-bg-green {
-    background-color: #47a84a !important;
+body .sr-bg-green {
+    background-color: #47a84a;
 }
 
-.sr-bg-blue {
-    background-color: #3591dd !important;
+body .sr-bg-blue {
+    background-color: #3591dd;
 }
 
-.sr-bg-red {
-    background-color: #f25d50 !important;
+body .sr-bg-red {
+    background-color: #f25d50;
 }
 
-.sr-bg-yellow {
-    background-color: #e87743 !important;
+body .sr-bg-yellow {
+    background-color: #e87743;
 }
 
-.sr-fg-green {
-    color: #47a84a !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-green {
+    color: #47a84a;
 }
 
-.sr-fg-blue {
-    color: #3591dd !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-blue {
+    color: #3591dd;
 }
 
-.sr-fg-red {
-    color: #f25d50 !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-red {
+    color: #f25d50;
 }
 
-.sr-fg-yellow {
-    color: #e87743 !important;
+body .sr-deck-container .sr-tree-stats-count.sr-fg-yellow {
+    color: #e87743;
 }
 
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-green,
 .sr-response-button.sr-bg-green:hover {
-    background-color: #429e45 !important;
+    background-color: #429e45;
 }
 
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-blue,
 .sr-response-button.sr-bg-blue:hover {
-    background-color: #2e8ddc !important;
+    background-color: #2e8ddc;
 }
 
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-red,
 .sr-response-button.sr-bg-red:hover {
-    background-color: #f15041 !important;
+    background-color: #f15041;
 }
 
 .sr-deck-container .sr-tree-item-row:hover .sr-bg-yellow,
 .sr-response-button.sr-bg-yellow:hover {
-    background-color: #e66f37 !important;
+    background-color: #e66f37;
 }
 
+/* Kept important: it must win over the display set by many component rules */
 .sr-is-hidden {
     display: none !important;
-}
-
-.sr-hide-by-scaling {
-    scale: 0;
-    user-select: none;
-    cursor: default;
-    opacity: 0;
-
-    &.hide-height {
-        height: 0 !important;
-    }
-
-    &.hide-width {
-        width: 0 !important;
-    }
-
-    &.hide-margin {
-        margin: 0 !important;
-    }
-
-    &.hide-padding {
-        padding: 0 !important;
-    }
 }
 
 .sr-centered {

@@ -45,8 +45,8 @@
         background-color: var(--background-primary-alt);
         transition: all 0.2s;
         list-style: none;
-        text-decoration: none !important;
-        color: var(--text-normal) !important;
+        text-decoration: none;
+        color: var(--text-normal);
     }
 
     & .sr-content .sr-multiple-choice-option input[type="checkbox"] {
@@ -65,13 +65,13 @@
 
     & .sr-content .sr-multiple-choice-correct {
         background-color: var(--text-success, var(--color-green, #4caf50));
-        color: white !important;
+        color: white;
         border-color: var(--text-success, var(--color-green, #4caf50));
     }
 
     & .sr-content .sr-multiple-choice-wrong {
         background-color: var(--text-error, var(--color-red, #f44336));
-        color: white !important;
+        color: white;
         border-color: var(--text-error, var(--color-red, #f44336));
     }
 }
@@ -99,4 +99,17 @@
             margin-block-end: 0.25rem;
         }
     }
+}
+
+/* MARK: Typed cloze answers */
+
+.cloze-answer-correct,
+.cloze-answer-wrong {
+    color: green;
+    text-decoration: none;
+}
+
+.cloze-answer-incorrect {
+    color: red;
+    text-decoration: line-through;
 }
