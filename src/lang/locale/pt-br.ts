@@ -55,7 +55,7 @@ const ptBR: IBaseLocale = {
         "Esta ação não pode ser desfeita e pode alterar suas notas de forma indesejada. Tem certeza de que deseja excluir esta carta?",
     SUSPEND_CARD: "Suspend card",
     CARD_SUSPENDED:
-        'Card suspended. It won\'t be shown again until you run "Unsuspend flashcards in this note" on its note.',
+        'Card suspended. To bring it back, undo or run "Unsuspend flashcards in this note".',
     NEW: "Novo",
 
     // Intervals and dates

@@ -93,6 +93,17 @@ describe("Card actions", function () {
             { timeoutMsg: "no notice about the unsuspended card" },
         );
         expect((await reviewTree())["cells"]).toEqual({ due: 1, new: 2, later: 2, total: 5 });
+
+        await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-unsuspend-flashcards-in-note`);
+        await browser.waitUntil(
+            async () =>
+                browser.execute(() =>
+                    [...document.querySelectorAll(".notice")].some(
+                        (n) => n.textContent === "No suspended cards in this note.",
+                    ),
+                ),
+            { timeoutMsg: "no notice that there is nothing to unsuspend" },
+        );
     });
 
     it("edits the text of a card", async function () {

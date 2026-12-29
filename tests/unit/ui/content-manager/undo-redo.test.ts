@@ -150,11 +150,25 @@ describe("What is restored", () => {
         const reviewed: string = h.file.content;
         h.file.content = reviewed.replace("Q2::A2", "Q2::A2 edited");
         await expect(h.undo()).rejects.toThrow("changed in the note");
-        expect(notices).toHaveLength(1);
+        expect(notices).toEqual([expect.stringMatching(/^Could not undo: .*changed in the note/)]);
 
         h.file.content = reviewed;
         await h.undo();
         expect(ui.screen).toEqual("Q2");
+    });
+
+    test("A failed redo says so, and can be tried again", async () => {
+        const h = await new Harness(cards(4)).open();
+        await h.review(Good, Good);
+        await h.undo();
+        const undone: string = h.file.content;
+        h.file.content = undone.replace("Q2::A2", "Q2::A2 edited");
+        await expect(h.redo()).rejects.toThrow("changed in the note");
+        expect(notices[notices.length - 1]).toMatch(/^Could not redo: .*changed in the note/);
+
+        h.file.content = undone;
+        await h.redo();
+        expect(ui.screen).toEqual("Q3");
     });
 
     test("A review that buried the siblings can be undone after the bury list was cleared", async () => {
