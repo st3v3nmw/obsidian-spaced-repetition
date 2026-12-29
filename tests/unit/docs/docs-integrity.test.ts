@@ -128,10 +128,7 @@ describe("Documentation integrity", () => {
         const userOptions = fs.readFileSync(path.join(DOCS_DIR, "user-options.md"), "utf-8");
         const normalizedDocs = userOptions.replace(/`/g, "");
 
-        const pageFiles = fs
-            .readdirSync(SETTINGS_PAGES_DIR)
-            .filter((name) => name.endsWith(".tsx"))
-            .map((name) => path.join(SETTINGS_PAGES_DIR, name));
+        const pageFiles = walkFiles(SETTINGS_PAGES_DIR).filter((name) => name.endsWith(".tsx"));
 
         const referencedSettingKeys = new Set<string>();
         const uiSettingLabels: Array<{ file: string; label: string }> = [];

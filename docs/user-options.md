@@ -6,7 +6,7 @@ Open **Settings > Spaced Repetition** in Obsidian to configure the plugin. Setti
 
 ## Main
 
-The landing page links to each settings subpage, [Statistics](statistics.md), documentation, and community links, plus language and logging controls.
+The landing page links to each settings subpage, [Statistics](statistics.md), [Usage history](#usage-history), documentation, and community links, plus language and logging controls.
 
 ### Language & Logging
 
@@ -178,3 +178,15 @@ See [Repetition Algorithms](algorithms.md) for formulas and switching details.
 | Action | Description |
 | --- | --- |
 | **Reset settings** | Restores all plugin settings to their default values without modifying scheduling data in your notes. |
+
+---
+
+## Usage History { #usage-history }
+
+Open **Settings > Spaced Repetition > Info > Usage history**. See [Usage History](statistics.md#usage-history) for the charts and the format of the files.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| **Record usage history** | On | Logs every action in review sessions with a timestamp, and gives each shown card a permanent id in its scheduling comment. |
+| **History folder** | Empty | Folder of the history files, relative to the vault root. Empty means the `history` folder in the plugin's folder. Changing it moves the existing files. |
+| **Period** | `Last 30 days` | Time range of the charts. |
