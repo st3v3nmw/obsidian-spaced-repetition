@@ -53,7 +53,7 @@ const en: IBaseLocale = {
         "This action cannot be undone and might alter your notes in unwanted ways. Are you sure you want to delete this card?",
     SUSPEND_CARD: "Suspend card",
     CARD_SUSPENDED:
-        'Card suspended. It won\'t be shown again until you run "Unsuspend flashcards in this note" on its note.',
+        'Card suspended. To bring it back, undo or run "Unsuspend flashcards in this note".',
     NEW: "New",
     UNDO_LAST_ACTION: "Undo last action",
     NOTHING_TO_UNDO: "Nothing to undo.",
@@ -62,6 +62,7 @@ const en: IBaseLocale = {
     UNDO_ACTION_SKIP: "skip",
     UNDO_ACTION_SUSPEND: "suspension",
     UNDO_FAILED: "Could not undo: ${error}",
+    REDO_FAILED: "Could not redo: ${error}",
     REDO_LAST_ACTION: "Redo last undone action",
     NOTHING_TO_REDO: "Nothing to redo.",
     REDO_DONE: "Redone: ${action}.",
@@ -173,6 +174,7 @@ const en: IBaseLocale = {
     // Commands
     UNSUSPEND_CARDS_IN_NOTE: "Unsuspend flashcards in this note",
     CARDS_UNSUSPENDED: "Unsuspended ${count} card(s).",
+    NO_SUSPENDED_CARDS: "No suspended cards in this note.",
     REVIEW_NOTE_DIFFICULTY_CMD: "Review note as ${difficulty}",
     REVIEW_CARD_DIFFICULTY_CMD: "Review card as ${difficulty}",
     CRAM_ALL_CARDS: "Select a deck to cram",

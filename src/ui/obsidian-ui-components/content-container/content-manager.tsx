@@ -737,7 +737,9 @@ export default class ContentManager {
                 entry.sequencer === this.reviewSequencer ? entry.sequencer.currentCard : null;
             // If this fails, the entry stays the next one to undo, rather than continuing with an older action
             this._adoptCardIds(entry.sequencer);
-            await this._withFailureNotice(() => entry.sequencer.undo(entry.snapshot));
+            await this._withFailureNotice("UNDO_FAILED", () =>
+                entry.sequencer.undo(entry.snapshot),
+            );
             this.undoStack.pop();
             this.redoStack.push(entry);
             if (shownCard === null) this.upcomingCards = [];
@@ -768,7 +770,9 @@ export default class ContentManager {
                 return;
             }
             this._adoptCardIds(entry.sequencer);
-            await this._withFailureNotice(() => entry.sequencer.redo(entry.snapshot));
+            await this._withFailureNotice("REDO_FAILED", () =>
+                entry.sequencer.redo(entry.snapshot),
+            );
             this.redoStack.pop();
             this.undoStack.push(entry);
             this.upcomingCards.pop();
@@ -821,12 +825,15 @@ export default class ContentManager {
      * Undo & redo are triggered from key presses and buttons, so without the notice an error would only show up in the
      * developer console.
      */
-    private async _withFailureNotice(action: () => Promise<void>): Promise<void> {
+    private async _withFailureNotice(
+        message: "UNDO_FAILED" | "REDO_FAILED",
+        action: () => Promise<void>,
+    ): Promise<void> {
         try {
             await action();
         } catch (error) {
             new Notice(
-                t("UNDO_FAILED", {
+                t(message, {
                     error: error instanceof Error ? error.message : String(error),
                 }),
             );
