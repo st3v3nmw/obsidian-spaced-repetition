@@ -5,12 +5,14 @@ import { FILES } from "../fixtures";
 import {
     closeReview,
     currentCardText,
+    isoDate,
     openDeck,
     openSettingsTab,
     PLUGIN_ID,
     Rating,
     readDataJson,
     restartObsidian,
+    reviewCards,
     showAnswerAndRate,
     startFlashcardReview,
     waitForNextCard,
@@ -234,6 +236,44 @@ describe("Usage history", function () {
         expect(page.today.Reviews).toBe("4");
         expect(page.text).toContain(`${file}:2`);
         await browser.execute((path) => (window as any).app.vault.adapter.remove(path), file);
+    });
+
+    it("saves answers that are faster than the disk", async function () {
+        await browser.execute(() => (window as any).app.setting.close());
+        await startFlashcardReview();
+        await browser.execute(() => {
+            const vault = (window as any).app.vault;
+            for (const method of ["read", "modify"]) {
+                const original = vault[method].bind(vault);
+                vault[method] = async (...args: unknown[]) => {
+                    await new Promise((resolve) => setTimeout(resolve, 80));
+                    return original(...args);
+                };
+            }
+        });
+        // 3 due cards and a new one
+        await openDeck("africa");
+        await reviewCards(4, "good");
+        const africa = async () =>
+            (await readEvents(CUSTOM_FOLDER)).filter(
+                (e) => e.type === "card_reviewed" && e.notePath === FILES.africa,
+            );
+        await browser.waitUntil(async () => (await africa()).length === 4, {
+            timeoutMsg: "not every answer was recorded",
+        });
+        await browser.execute(() => {
+            const vault = (window as any).app.vault;
+            // The original methods are on the prototype
+            for (const method of ["read", "modify"]) delete vault[method];
+        });
+
+        const note = await obsidianPage.read(FILES.africa);
+        for (const { cardId } of await africa()) {
+            const due = note.match(new RegExp(`<!--SR:!([0-9-]+),\\d+,\\d+,id=${cardId}-->`))?.[1];
+            expect(due ?? "not saved").toMatch(/^\d/);
+            expect(due! > isoDate(0)).toBe(true);
+        }
+        await closeReview();
     });
 
     it("records nothing while recording is off", async function () {
