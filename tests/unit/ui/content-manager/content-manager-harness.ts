@@ -72,6 +72,7 @@ export class Harness {
     postponed: QuestionPostponementList;
     mode = FlashcardReviewMode.Review;
     private cm: ContentManager;
+    private recordings: Promise<void>[] = [];
 
     constructor(
         text: string,
@@ -144,31 +145,56 @@ export class Harness {
             this.settings,
             document.createElement("div"),
         );
-        await this.cm.open();
+        const record = this.cm["_recordCardEventInTurn"].bind(this.cm) as (
+            ...args: unknown[]
+        ) => Promise<void>;
+        this.cm["_recordCardEventInTurn"] = (...args: unknown[]) => {
+            const recording = record(...args);
+            this.recordings.push(recording);
+            return recording;
+        };
+        await this.settled(this.cm.open());
         return this;
     }
 
+    /**
+     * Waits for the action, and for what is recorded after it without making the user wait. Throws the errors of both.
+     */
+    private async settled(action: Promise<void>): Promise<void> {
+        try {
+            await action;
+        } finally {
+            await Promise.all(this.recordings.splice(0));
+        }
+    }
+
     async review(...responses: ReviewResponse[]): Promise<void> {
-        for (const response of responses) await this.cm._processReview(response);
+        for (const response of responses) await this.settled(this.cm._processReview(response));
+    }
+
+    async showAnswer(): Promise<void> {
+        await this.settled(this.cm._showAnswer());
     }
 
     async undo(times: number = 1): Promise<void> {
-        for (let i = 0; i < times; i++) await this.cm._undoLastAction();
+        for (let i = 0; i < times; i++) await this.settled(this.cm._undoLastAction());
     }
 
     async redo(times: number = 1): Promise<void> {
-        for (let i = 0; i < times; i++) await this.cm._redoLastUndoneAction();
+        for (let i = 0; i < times; i++) await this.settled(this.cm._redoLastUndoneAction());
     }
 
     async showDecks(): Promise<void> {
-        await this.cm["_showDecksList"]();
+        await this.settled(this.cm["_showDecksList"]());
     }
 
     async changeMode(mode: FlashcardReviewMode): Promise<void> {
-        await this.cm["_changeReviewMode"](mode);
+        await this.settled(this.cm["_changeReviewMode"](mode));
     }
 
     async startDeck(): Promise<void> {
-        await this.cm["_startReviewOfDeck"](this.cm["reviewSequencer"].originalDeckTree);
+        await this.settled(
+            this.cm["_startReviewOfDeck"](this.cm["reviewSequencer"].originalDeckTree),
+        );
     }
 }
