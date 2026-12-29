@@ -100,7 +100,6 @@ See [Repetition Algorithms](algorithms.md) for formulas and switching details.
 | Setting | Default | Description |
 | --- | --- | --- |
 | **Algorithm** | `OSR's variant of SM-2` | Choose between `SM-2-OSR` and `FSRS` for flashcards and clozes. Whole-note review always uses SM-2-OSR. |
-| **FSRS versions** *(FSRS only)* | Information | Shows which cards are scheduled with FSRS-6 and FSRS-7. See [FSRS-6 and FSRS-7](algorithms.md#fsrs-versions). |
 | **Fit FSRS-7 to your reviews** *(FSRS only)* | On | Calculates the FSRS-7 weights from your usage history once it has `1000` usable reviews, and again after every 25% more. See [Fitting FSRS-7 to Your Reviews](algorithms.md#fsrs7-fit). |
 | **FSRS-7 weights** *(FSRS only)* | Empty (default weights) | The 34 weights in use, separated by commas. Shows the result of the last fit. **Fit now** starts a fit, the reset button goes back to the default weights. |
 | **FSRS desired retention** *(FSRS only)* | `0.9` | Target recall probability when a card comes due (must be greater than `0` and at most `1`). |
