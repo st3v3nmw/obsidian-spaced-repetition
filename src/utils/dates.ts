@@ -1,6 +1,7 @@
-import moment, { Moment } from "moment";
+import type { Moment } from "moment";
 
 import { ALLOWED_DATE_FORMATS, PREFERRED_DATE_FORMAT } from "src/data/constants";
+import { moment } from "src/utils/moment";
 
 // TODO: Remove moment & use the obsidian one -> Check docs
 
@@ -74,7 +75,7 @@ export function formatDate(
 
     if (!_date) return "";
 
-    let result: string = format;
+    let result: string = typeof arg2 === "string" ? arg2 : format;
 
     result = result.replaceAll(/YYYY/g, _date.getFullYear().toString().padStart(4, "0"));
     result = result.replaceAll(/MM/g, (_date.getMonth() + 1).toString().padStart(2, "0"));
@@ -120,9 +121,9 @@ export class LiveDateProvider implements IDateProvider {
         // Skip to old today behavior if dayBoundary is set and it is midnight to avoid day boundary issues
         if (
             this.dayBoundary &&
-            this.dayBoundary.hour !== 0 &&
-            this.dayBoundary.minute !== 0 &&
-            this.dayBoundary.second !== 0
+            (this.dayBoundary.hour !== 0 ||
+                this.dayBoundary.minute !== 0 ||
+                this.dayBoundary.second !== 0)
         ) {
             const nowTime = moment();
             const customDayBoundary = moment()

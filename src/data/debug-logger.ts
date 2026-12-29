@@ -63,7 +63,9 @@ export class DebugLogger {
     }
 
     getAllLogs(): string {
-        return this.getLog("info") + "\n" + this.getLog("error") + "\n" + this.getLog("warning");
+        return [this.getLog("info"), this.getLog("warning"), this.getLog("error")]
+            .filter((log) => log.length > 0)
+            .join("\n");
     }
 }
 

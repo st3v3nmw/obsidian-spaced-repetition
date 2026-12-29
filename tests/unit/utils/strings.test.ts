@@ -670,6 +670,22 @@ describe("find", () => {
             checkFindResult(text20, searchStr, null);
         });
     });
+
+    describe("Multi line search string - overlapping partial matches", () => {
+        test("Failed partial match doesn't prevent the mismatching line from starting a new match", () => {
+            // Regression: searching ["Card Front", "?", "Card Back"] within
+            // ["Card Front", "Card Front", "?", "Card Back"] must find the
+            // match at line 1, not fail entirely
+            const text: string = `Card Front
+Card Front
+?
+Card Back`;
+            const searchStr: string = `Card Front
+?
+Card Back`;
+            checkFindResult(text, searchStr, 1);
+        });
+    });
 });
 
 describe("findAndReplace", () => {
@@ -744,6 +760,33 @@ function checkFindResult(text: string, searchStr: string, expectedResult: number
     const result: number | null = MultiLineTextFinder.find(textArray, searchArray);
     expect(result).toEqual(expectedResult);
 }
+
+describe("findLineBelow", () => {
+    test("Exact match", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1\nBelow\nMore", "Q1::A1")).toEqual("Below");
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1  \r\nBelow", "Q1::A1")).toEqual("Below");
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1\n\nBelow", "Q1::A1")).toEqual("");
+    });
+
+    test("Match that ignores the whitespace around lines", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1  \n?\nA1\nBelow", "Q1\n?\nA1")).toEqual(
+            "Below",
+        );
+        expect(MultiLineTextFinder.findLineBelow("Q1  \n?\nA1", "Q1\n?\nA1")).toBeNull();
+    });
+
+    test("No line below", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1", "Q1::A1")).toBeNull();
+    });
+
+    test("Match is only a part of the line", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1 and more\nBelow", "Q1::A1")).toBeNull();
+    });
+
+    test("No match found", () => {
+        expect(MultiLineTextFinder.findLineBelow("Q1::A1\nBelow", "Q2::A2")).toBeNull();
+    });
+});
 
 describe("includedSperator", () => {
     const sep = ["::", ":::", "?", "??"];

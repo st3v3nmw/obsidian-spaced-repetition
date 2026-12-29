@@ -1,5 +1,4 @@
 import "src/ui/obsidian-ui-components/content-container/card-container/card-container.css";
-import moment from "moment";
 import { App, Platform, setIcon } from "obsidian";
 
 import { CardType } from "src/data/data-structures/card/questions/question";
@@ -18,6 +17,7 @@ import {
 } from "src/ui/obsidian-ui-components/content-container/content-manager";
 import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirmation-modal";
 import { escapeHtml } from "src/utils/escape-html";
+import { moment } from "src/utils/moment";
 import EmulatedPlatform from "src/utils/platform-detector";
 import { RenderMarkdownWrapper } from "src/utils/renderers";
 import { TTSUtil } from "src/utils/tts";
@@ -43,9 +43,11 @@ export class CardContainer {
     private currentSessionData: SessionData | null = null;
     private clozeInputs: NodeListOf<HTMLInputElement> | null = null;
     private clozeAnswers: NodeListOf<Element> | null = null;
+    private selectedMultipleChoiceIndex: number | null = null;
 
     private processReviewHandler: (response: ReviewResponse) => Promise<void>;
     private skipCardHandler: () => void;
+    private suspendCardHandler: () => Promise<void>;
     private showAnswerHandler: () => void;
     private jumpToCardHandler: () => Promise<void>;
 
@@ -68,6 +70,7 @@ export class CardContainer {
         editCardHandler: () => void,
         processReviewHandler: (response: ReviewResponse) => Promise<void>,
         skipCardHandler: () => void,
+        suspendCardHandler: () => Promise<void>,
         showAnswerHandler: () => void,
         jumpToCurrentCardHandler: () => Promise<void>,
         displayCurrentCardInfoNoticeHandler: () => void,
@@ -81,6 +84,7 @@ export class CardContainer {
         this.audioReviewMode = audioReviewMode;
         this.processReviewHandler = processReviewHandler;
         this.skipCardHandler = skipCardHandler;
+        this.suspendCardHandler = suspendCardHandler;
         this.showAnswerHandler = showAnswerHandler;
         this.jumpToCardHandler = jumpToCurrentCardHandler;
 
@@ -100,6 +104,7 @@ export class CardContainer {
             jumpToCurrentCardHandler,
             displayCurrentCardInfoNoticeHandler,
             this.skipCardHandler,
+            this.suspendCardHandler,
             () => {
                 new ConfirmationModal(
                     app,
@@ -181,6 +186,7 @@ export class CardContainer {
 
     public async drawCardFront(sessionData: SessionData, settings: SRSettings) {
         this.currentSessionData = sessionData;
+        this.selectedMultipleChoiceIndex = null;
         this.toolbar.setResetButtonDisabled(true);
 
         // Cancel any audio/overlay from the previous card before drawing the new front
@@ -217,13 +223,15 @@ export class CardContainer {
         this._startAudioReview(frontText, settings);
     }
 
-    private drawCardContext(sessionData: SessionData, settings: SRSettings) {
+    private drawCardContext(sessionData: SessionData, settings: SRSettings, showAnswers = false) {
         if (settings.showContextInCards) {
             this.contextSection = new ContextSectionComponent(this.content);
             this.contextSection.updateCardContext(
                 settings.showContextInCards,
                 sessionData.currentQuestion,
                 sessionData.currentNote,
+                settings.clozePatterns,
+                showAnswers,
             );
         }
     }
@@ -250,6 +258,33 @@ export class CardContainer {
         );
         // Set scroll position back to top
         this.content.scrollTop = 0;
+
+        // Process multiple choice checkboxes
+        const listItems = this.content.findAll("li.task-list-item");
+        listItems.forEach((li, index) => {
+            li.addClass("sr-multiple-choice-option");
+
+            const checkbox = li.querySelector<HTMLInputElement>("input[type='checkbox']");
+            if (checkbox) {
+                if (this.cardState === CardState.Back) {
+                    if (checkbox.checked) {
+                        li.addClass("sr-multiple-choice-correct");
+                    } else if (this.selectedMultipleChoiceIndex === index) {
+                        li.addClass("sr-multiple-choice-wrong");
+                    }
+                }
+            }
+
+            if (this.cardState === CardState.Front) {
+                li.addEventListener("click", (e: Event) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.selectedMultipleChoiceIndex = index;
+                    li.addClass("sr-multiple-choice-selected");
+                    this.showAnswerHandler();
+                });
+            }
+        });
     }
 
     public drawPendingState(nextPendingDueUnix: number): void {
@@ -472,24 +507,19 @@ export class CardContainer {
 
                 clozeAnswer.empty();
 
-                const answerElement = clozeAnswer.createSpan({
+                const isCorrect = inputText === answerText;
+                clozeAnswer.createSpan({
                     text: escapeHtml(inputText),
-                    cls: "cloze-answer",
+                    cls: [
+                        "cloze-answer",
+                        isCorrect ? "cloze-answer-correct" : "cloze-answer-incorrect",
+                    ],
                 });
 
-                answerElement.setCssProps({
-                    color: inputText === answerText ? "green" : "red",
-                    "text-Decoration": inputText === answerText ? "none" : "line-through",
-                });
-
-                if (inputText !== answerText) {
-                    const span = clozeAnswer.createSpan({
+                if (!isCorrect) {
+                    clozeAnswer.createSpan({
                         text: escapeHtml(answerText),
                         cls: "cloze-answer-wrong",
-                    });
-                    span.setCssProps({
-                        color: "green",
-                        "text-decoration": "none",
                     });
                 }
             }
@@ -514,11 +544,11 @@ export class CardContainer {
         // Show answer text
         if (sessionData.currentQuestion.questionType !== CardType.Cloze) {
             await this.drawCardFrontContent(sessionData, settings);
-            const hr: HTMLElement = activeDocument.createElement("hr");
+            const hr: HTMLElement = createEl("hr");
             this.content.appendChild(hr);
         } else {
             this.content.empty();
-            this.drawCardContext(sessionData, settings);
+            this.drawCardContext(sessionData, settings, true);
         }
 
         const wrapper: RenderMarkdownWrapper = new RenderMarkdownWrapper(
@@ -573,6 +603,15 @@ export class CardContainer {
             e.preventDefault();
             e.stopPropagation();
         };
+
+        // "@" suspends the card, like in Anki. It is matched on the typed character rather than the physical key,
+        // because its position differs between keyboard layouts (e.g. Shift+2 on US layouts, which must not be
+        // treated as "Digit2" = Good)
+        if (e.key === "@") {
+            void this.suspendCardHandler();
+            consumeKeyEvent();
+            return;
+        }
 
         switch (e.code) {
             case "KeyS":

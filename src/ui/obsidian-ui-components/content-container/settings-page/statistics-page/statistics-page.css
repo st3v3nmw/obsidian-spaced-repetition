@@ -19,6 +19,24 @@
     position: relative;
 }
 
+.sr-chart-container {
+    color: var(--text-normal);
+    border-color: var(--background-modifier-border);
+    outline-color: var(--background-secondary);
+}
+
+.sr-chart-canvas-container {
+    color: var(--text-muted);
+}
+
+.sr-chart-summary {
+    text-align: center;
+}
+
+.sr-chart-summary--right {
+    text-align: right;
+}
+
 /* MARK: gridjs -> NoteStatsComponent */
 
 .gridjs *,
@@ -30,7 +48,7 @@
 .gridjs-wrapper {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    border-color: #e5e7eb;
+    border-color: var(--background-modifier-border);
     border-style: solid;
     border-radius: 8px 8px 0 0;
     border-width: 1px 1px 0 1px;
@@ -84,7 +102,7 @@
 }
 
 .gridjs-container {
-    color: #000;
+    color: var(--text-normal);
     display: inline-block;
     overflow: hidden;
     padding: 2px;
@@ -93,12 +111,12 @@
 }
 
 .gridjs-footer {
-    background-color: #fff;
+    background-color: var(--background-primary);
     border-style: solid;
     border-width: 0px 1px 1px 1px;
-    border-color: #e5e7eb;
+    border-color: var(--background-modifier-border);
     border-radius: 0 0 8px 8px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--background-modifier-border);
     display: block;
     padding: 12px 24px;
     position: relative;
@@ -115,9 +133,10 @@ input.gridjs-input {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    background-color: #fff;
-    border: 1px solid #d2d6dc;
+    background-color: var(--background-modifier-form-field);
+    border: 1px solid var(--background-modifier-border);
     border-radius: 5px;
+    color: var(--text-normal);
     font-size: 14px;
     line-height: 1.45;
     outline: none;
@@ -125,12 +144,12 @@ input.gridjs-input {
 }
 
 input.gridjs-input:focus {
-    border-color: #9bc2f7;
-    box-shadow: 0 0 0 3px rgba(149, 189, 243, 0.5);
+    border-color: var(--interactive-accent);
+    box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
 .gridjs-pagination {
-    color: #3d4044;
+    color: var(--text-muted);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -166,7 +185,7 @@ input.gridjs-input:focus {
 .gridjs-pagination .gridjs-pages button:last-child {
     border-bottom-right-radius: 6px;
     border-top-right-radius: 6px;
-    border-right: 1px solid #d2d6dc;
+    border-right: 1px solid var(--background-modifier-border);
 }
 
 .gridjs-pagination .gridjs-pages button:first-child {
@@ -175,8 +194,9 @@ input.gridjs-input:focus {
 }
 
 .gridjs-pagination .gridjs-pages button {
-    background-color: #fff;
-    border: 1px solid #d2d6dc;
+    background-color: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    color: var(--text-normal);
     outline: none;
     padding: 5px 14px;
     -webkit-user-select: none;
@@ -185,34 +205,34 @@ input.gridjs-input:focus {
 }
 
 .gridjs-pagination .gridjs-pages button:focus {
-    border-right: 1px solid #d2d6dc;
-    box-shadow: 0 0 0 2px rgba(149, 189, 243, 0.5);
+    border-right: 1px solid var(--background-modifier-border);
+    box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
     margin-right: -1px;
     position: relative;
 }
 
 .gridjs-pagination .gridjs-pages button:hover {
-    background-color: #f7f7f7;
-    color: #3c4257;
+    background-color: var(--background-modifier-hover);
+    color: var(--text-normal);
     outline: none;
 }
 
 .gridjs-pagination .gridjs-pages button:disabled,
 .gridjs-pagination .gridjs-pages button:hover:disabled,
 .gridjs-pagination .gridjs-pages button[disabled] {
-    background-color: #fff;
-    color: #6b7280;
+    background-color: var(--background-primary);
+    color: var(--text-faint);
     cursor: default;
 }
 
 .gridjs-pagination .gridjs-pages button.gridjs-spread {
-    background-color: #fff;
+    background-color: var(--background-primary);
     box-shadow: none;
     cursor: default;
 }
 
 .gridjs-pagination .gridjs-pages button.gridjs-currentPage {
-    background-color: #f7f7f7;
+    background-color: var(--background-modifier-hover);
     font-weight: 700;
 }
 
@@ -253,6 +273,10 @@ button.gridjs-sort-desc {
     background-size: 10px;
 }
 
+.theme-dark button.gridjs-sort {
+    filter: invert(1);
+}
+
 button.gridjs-sort:focus {
     outline: none;
 }
@@ -271,12 +295,13 @@ table.gridjs-table {
 
 .gridjs-tbody,
 td.gridjs-td {
-    background-color: #fff;
+    background-color: var(--background-primary);
+    color: var(--text-normal);
 }
 
 td.gridjs-td {
     overflow: hidden;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--background-modifier-border);
     box-sizing: border-box;
     padding: 12px 24px;
     max-height: calc(45px - 24px);
@@ -297,11 +322,11 @@ td.gridjs-message {
 }
 
 th.gridjs-th {
-    background-color: #f9fafb;
-    border: 1px solid #e5e7eb;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
     border-top: none;
     box-sizing: border-box;
-    color: #6b7280;
+    color: var(--text-muted);
     outline: none;
     padding: 14px 24px;
     position: relative;
@@ -329,17 +354,17 @@ th.gridjs-th-sort .gridjs-th-content {
 
 th.gridjs-th-sort:focus,
 th.gridjs-th-sort:hover {
-    background-color: #e5e7eb;
+    background-color: var(--background-modifier-hover);
 }
 
 th.gridjs-th-fixed {
-    box-shadow: 0 1px 0 0 #e5e7eb;
+    box-shadow: 0 1px 0 0 var(--background-modifier-border);
     position: sticky;
 }
 
 @supports (-moz-appearance: none) {
     th.gridjs-th-fixed {
-        box-shadow: 0 0 0 1px #e5e7eb;
+        box-shadow: 0 0 0 1px var(--background-modifier-border);
     }
 }
 
@@ -356,7 +381,7 @@ th.gridjs-th:last-child {
 }
 
 .gridjs-tr-selected td {
-    background-color: #ebf5ff;
+    background-color: var(--background-modifier-active-hover);
 }
 
 .gridjs-tr:last-child td {
@@ -364,7 +389,7 @@ th.gridjs-th:last-child {
 }
 
 .gridjs-loading-bar {
-    background-color: #fff;
+    background-color: var(--background-primary);
     opacity: 0.5;
     z-index: 10;
 }
@@ -412,6 +437,6 @@ th.gridjs-th:last-child {
 }
 
 .gridjs-resizable:hover {
-    background-color: #9bc2f7;
+    background-color: var(--interactive-accent);
     cursor: ew-resize;
 }

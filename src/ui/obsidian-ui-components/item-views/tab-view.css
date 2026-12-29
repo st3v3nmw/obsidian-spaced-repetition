@@ -1,16 +1,36 @@
 /* MARK: Tab view */
 
-.sr-tab-view {
+.view-content.sr-tab-view {
     --bottom-statusbar-clearance: var(--size-4-8);
-    padding-top: 0 !important;
-    padding-right: 0 !important;
-    padding-left: 0 !important;
-    padding-bottom: max(
-        var(--bottom-statusbar-clearance),
-        var(--safe-area-inset-bottom)
-    ) !important;
+    padding-top: 0;
+    padding-right: 0;
+    padding-left: 0;
+    padding-bottom: max(var(--bottom-statusbar-clearance), var(--safe-area-inset-bottom));
+}
+
+.sr-tab-view-content {
+    width: var(--sr-view-width);
+    max-width: var(--sr-view-width);
+    height: var(--sr-view-height);
+    max-height: var(--sr-view-height);
 }
 
 .sr-tab-view-content.sr-center-view {
     margin: auto;
+}
+
+/* MARK: Mobile adjustments while the tab view is open */
+
+/* The navbar overlaps the buttons in the tab view */
+.is-mobile.sr-tab-view-open .mobile-navbar {
+    position: relative;
+}
+
+/* The bottom fade mask overlaps the bottom of the flashcard and makes it hard to read */
+.is-phone.is-floating-nav.sr-tab-view-open {
+    --view-bottom-fade-mask: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.5) 0%,
+        #000000 calc(16px - 0px)
+    );
 }

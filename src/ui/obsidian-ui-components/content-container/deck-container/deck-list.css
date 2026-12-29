@@ -49,7 +49,7 @@
     }
 
     & .sr-tree-stats-count:not(.sr-fg-green, .sr-fg-blue, .sr-fg-red, .sr-fg-yellow) {
-        color: #ffffff !important;
+        color: #ffffff;
     }
 }
 

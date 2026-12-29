@@ -15,6 +15,6 @@ In general we have agreed that this kind of data store should work as follows:
 
 ## Linking data
 
-- Each reviewable card gets a block id like this ("sr-id" is used to make them easy to find)-> ^sr-id-[generated short uuid goes here]
-- Each reviewable note gets a sr-id in the frontmatter like it is already sort of done
-- Those ids link then to the schedule data files
+- Each reviewable card gets a block ID (see `SR_DATA_ID_TAG = "^sr-data-id-"` in `src/data/constants.ts`, or `^sr-id-[uuid]` in the WIP archive)
+- Each reviewable note gets an `sr-id` in the frontmatter
+- Those IDs link the Markdown note to the schedule data files

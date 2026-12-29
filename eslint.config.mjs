@@ -1,5 +1,5 @@
 import eslint from "@eslint/js";
-// import obsidianmd from "eslint-plugin-obsidianmd";
+import obsidianmd from "eslint-plugin-obsidianmd";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
@@ -8,7 +8,7 @@ export default tseslint.config(
     eslint.configs.recommended,
     ...tseslint.configs.recommended,
     tseslint.configs.recommendedTypeChecked,
-    // ...obsidianmd.configs.recommended, // TODO: Enable this once we have a proper code base
+    ...obsidianmd.configs.recommended,
     {
         languageOptions: {
             parserOptions: {
@@ -149,6 +149,21 @@ export default tseslint.config(
         files: ["tests/**"],
         rules: {
             "@typescript-eslint/no-require-imports": "off",
+            // The Jest mocks disable rules file-wide on purpose
+            "eslint-comments/disable-enable-pair": "off",
+            "eslint-comments/require-description": "off",
+        },
+    },
+    {
+        // Specs reach into Obsidian internals (app.plugins, app.commands) that have no public types.
+        files: ["tests/e2e/**"],
+        rules: {
+            "@typescript-eslint/no-explicit-any": "off",
+            "@typescript-eslint/no-unsafe-assignment": "off",
+            "@typescript-eslint/no-unsafe-argument": "off",
+            "@typescript-eslint/no-unsafe-call": "off",
+            "@typescript-eslint/no-unsafe-member-access": "off",
+            "@typescript-eslint/no-unsafe-return": "off",
         },
     },
 );

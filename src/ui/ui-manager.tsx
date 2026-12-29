@@ -1,5 +1,14 @@
 import "src/ui/styles.css";
-import { Menu, MenuItem, Notice, Platform, TAbstractFile, TFile, WorkspaceLeaf } from "obsidian";
+import {
+    Menu,
+    MenuItem,
+    Notice,
+    Platform,
+    TAbstractFile,
+    TFile,
+    View,
+    WorkspaceLeaf,
+} from "obsidian";
 
 import { DataStore } from "src/data/data-store/base/data-store";
 import { SettingsManager } from "src/data/settings-manager";
@@ -18,6 +27,8 @@ import { SidebarManager } from "src/ui/sidebar-manager";
 import StatusBarManager from "src/ui/status-bar-manager";
 import TabViewManager from "src/ui/tab-view-manager";
 import EmulatedPlatform from "src/utils/platform-detector";
+
+const METADATA_CACHE_TIMEOUT_MS = 15000;
 
 /**
  * Represents the different states of the UI.
@@ -69,7 +80,7 @@ export class UIManager {
 
         this.sidebarManager = new SidebarManager(this.plugin, this.settingsManager);
 
-        this.statusBarManager = new StatusBarManager(this.plugin, this.settingsManager);
+        this.statusBarManager = new StatusBarManager(this.plugin);
 
         this.ribbonIcon = this.plugin.addRibbonIcon(
             "SpacedRepIcon",
@@ -106,6 +117,7 @@ export class UIManager {
         // Closes all still open tab views when the plugin is loaded, because it causes bugs / empty windows otherwise
         this.tabViewManager.closeAllTabViews();
         await this.sidebarManager.activateReviewQueueViewPanel();
+        await this.whenMetadataCacheReady();
         await this.plugin.dataManager.sync();
 
         await this.statusBarManager.createStatusBarItems();
@@ -113,6 +125,23 @@ export class UIManager {
         this.sidebarManager.init();
 
         this.registerSRFocusListener();
+    }
+
+    // A note that is not indexed yet looks like a note without tags, so a scan before that skips it.
+    private async whenMetadataCacheReady(): Promise<void> {
+        const { vault, metadataCache } = this.plugin.app;
+        const indexed = () => vault.getMarkdownFiles().every((f) => metadataCache.getFileCache(f));
+        if (indexed()) return;
+
+        await new Promise<void>((resolve) => {
+            const done = () => {
+                metadataCache.offref(ref);
+                window.clearTimeout(timer);
+                resolve();
+            };
+            const ref = metadataCache.on("resolved", () => indexed() && done());
+            const timer = window.setTimeout(done, METADATA_CACHE_TIMEOUT_MS);
+        });
     }
 
     public destroy() {
@@ -129,7 +158,6 @@ export class UIManager {
             settings.showStatusBar,
             settings.showCardStatusBarItem,
             settings.showNoteStatusBarItem,
-            settings.showUpdateAvailableStatusBarItem,
         );
 
         if (settings.showStatusBar) {
@@ -218,8 +246,8 @@ export class UIManager {
             return;
         }
 
-        const activeLeaf = this.plugin.app.workspace.activeLeaf;
-        if (activeLeaf !== null) {
+        const activeLeaf = this.plugin.app.workspace.getActiveViewOfType(View)?.leaf;
+        if (activeLeaf) {
             this.plugin.app.workspace.setActiveLeaf(activeLeaf, { focus: true });
             activeLeaf.getContainer()?.win?.focus();
         }

@@ -102,3 +102,81 @@ test("CardType.Cloze", () => {
         ),
     ]);
 });
+
+describe("CardType.Cloze with numbers before ;;", () => {
+    const formatter = new QuestionTypeClozeFormatter();
+    const withPatterns = (clozePatterns: string[]): SRSettings => ({
+        ...DEFAULT_SETTINGS,
+        clozePatterns,
+    });
+    const expand = (
+        text: string,
+        settings: SRSettings = withPatterns(["==[123;;]answer[;;hint]=="]),
+    ) => CardFrontBackUtil.expand(CardType.Cloze, text, settings);
+
+    test("a number answer with a hint is not a card number", () => {
+        expect(expand("It was ==2024;;year==")).toEqual([
+            new CardFrontBack(
+                "It was " + formatter.asking("2024", "year"),
+                "It was " + formatter.showingAnswer("2024", "year"),
+            ),
+        ]);
+    });
+
+    test("a long number does not make a card for every number below it", () => {
+        const start = Date.now();
+        expect(expand("It was ==20240101;;date==")).toHaveLength(1);
+        expect(Date.now() - start).toBeLessThan(1000);
+    });
+
+    test("a number up to the limit is still a card number", () => {
+        const cards = expand("==1;;a== and ==50;;b==");
+        expect(cards).toHaveLength(50);
+        expect(cards[0].front).toBe(formatter.asking() + " and b");
+        expect(cards[49].front).toBe("a and " + formatter.asking());
+    });
+
+    test("a card number in front lets a small number answer have a hint", () => {
+        expect(expand("It weighs ==1;;5;;kg==")).toEqual([
+            new CardFrontBack(
+                "It weighs " + formatter.asking("5", "kg"),
+                "It weighs " + formatter.showingAnswer("5"),
+            ),
+        ]);
+    });
+
+    test("a gap in the numbers keeps the index of each card", () => {
+        const cards = expand("==1;;a== and ==3;;b==");
+        expect(cards).toHaveLength(3);
+        expect(cards[2].front).toBe("a and " + formatter.asking());
+    });
+
+    test("a number past the limit is part of the answer in every cloze of the block", () => {
+        const cards = expand("==2024;;year== and ==1999==");
+        expect(cards).toEqual([
+            new CardFrontBack(
+                formatter.asking("2024", "year") + " and 1999",
+                formatter.showingAnswer("2024") + " and 1999",
+            ),
+            new CardFrontBack(
+                "2024 and " + formatter.asking(),
+                "2024 and " + formatter.showingAnswer("1999"),
+            ),
+        ]);
+    });
+
+    test.each([
+        ["{{[123::]answer[::hint]}}", "It was {{2024::year}}"],
+        ["==answer==[^\\[hint\\]][\\[^123\\]]", "It was ==2024==^[year][^2024]"],
+    ])("works with the custom pattern %s", (pattern, text) => {
+        const cards = expand(text, withPatterns([pattern]));
+        expect(cards).toHaveLength(1);
+        expect(cards[0].back).toContain("2024");
+    });
+
+    test("math clozes keep their numbers when another cloze is in the note", () => {
+        const cards = expand("$\\cloze[1]{a}{} + \\cloze[2]{b}{}$ in ==2024;;year==");
+        expect(cards.length).toBeGreaterThan(0);
+        expect(cards.length).toBeLessThanOrEqual(3);
+    });
+});

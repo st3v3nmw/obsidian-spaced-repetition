@@ -60,7 +60,7 @@ export class MainPage extends SettingsPage {
 
                     button.buttonEl.addClass("clickable-icon");
                 });
-                const iconEl = activeDocument.createElement("div");
+                const iconEl = createDiv();
                 iconEl.addClass("sr-settings-page-title-icon");
                 setIcon(iconEl, getPageIcon(pageType));
 
@@ -115,7 +115,7 @@ export class MainPage extends SettingsPage {
 
                         button.buttonEl.addClass("clickable-icon");
                     });
-                const iconEl = activeDocument.createElement("div");
+                const iconEl = createDiv();
                 iconEl.addClass("sr-settings-page-title-icon");
                 setIcon(iconEl, getPageIcon("statistics-page"));
 
@@ -248,16 +248,17 @@ export class MainPage extends SettingsPage {
             .addSetting((setting: Setting) => {
                 setting
                     .setName(t("DEBUG_LOG"))
-                    .addTextArea((text) =>
-                        text.setValue(DebugLoggerInstance.getInstance().getLog("info")),
-                    )
+                    .addTextArea((text) => {
+                        text.setValue(DebugLoggerInstance.getInstance().getAllLogs());
+                        text.inputEl.readOnly = true;
+                    })
                     .addExtraButton((button) => {
                         button
                             .setIcon("copy")
                             .setTooltip(t("COPY"))
                             .onClick(async () => {
                                 await navigator.clipboard.writeText(
-                                    DebugLoggerInstance.getInstance().getLog("info"),
+                                    DebugLoggerInstance.getInstance().getAllLogs(),
                                 );
                             });
                     });

@@ -8,20 +8,20 @@ body:
       id: bug-description
       attributes:
           label: Describe the bug
-          description: A clear and concise description of what the bug is.
-          placeholder: Tell us what happened that you didn't expect [...]
+          description: A clear and concise description of what happened.
+          placeholder: Tell us what happened that you did not expect...
       validations:
           required: true
     - type: textarea
       id: bug-reproduce-steps
       attributes:
-          label: To Reproduce
-          description: Steps to reproduce the behavior
+          label: To reproduce
+          description: Steps to reproduce the behavior.
           placeholder: |
-              1. Go to '...'
-              2. Click on '...'
-              3. Scroll down to '...'
-              4. See error"
+              1. Create a note with ...
+              2. Open ...
+              3. Click on ...
+              4. See error
       validations:
           required: true
     - type: textarea
@@ -29,63 +29,63 @@ body:
       attributes:
           label: Expected behavior
           description: A clear and concise description of what you expected to happen.
-          placeholder: Tell us what you think should have happened...
+          placeholder: Tell us what you expected instead...
       validations:
           required: true
     - type: textarea
       id: screenshots
       attributes:
-          label: Screenshots
-          description: If applicable, add screenshots to help explain the bug. This could be the logs in the developer console (`CTRL` + `SHIFT` + `i`).
-          placeholder: Paste image here
+          label: Screenshots or logs
+          description: Add screenshots, developer console output (`Ctrl+Shift+I` / `Cmd+Option+I`), or the copied output from Settings > Spaced Repetition > Logging > Debug Log.
+          placeholder: Paste screenshots or log output here
       validations:
           required: false
     - type: input
       id: operating-system
       attributes:
-          label: OS of your device
-          placeholder: e.g. Win10
+          label: Operating system
+          placeholder: e.g. macOS 15, Windows 11, Ubuntu 24.04, iOS 18, Android 15
       validations:
           required: true
     - type: input
       id: obsidian-version
       attributes:
           label: Obsidian version
-          placeholder: e.g. v0.12.4
+          placeholder: e.g. v1.8.10
       validations:
           required: true
     - type: input
       id: plugin-version
       attributes:
           label: Plugin version
-          placeholder: "e.g. v1.4.9"
+          placeholder: e.g. v1.16.0
       validations:
           required: true
-    - type: input
-      id: installer-version
+    - type: dropdown
+      id: algorithm
       attributes:
-          label: Installer version
-          description: If on desktop [run `this.navigator.appVersion` on the developer console, e.g. `5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) obsidian/0.12.3 Chrome/89.0.4389.128 Electron/12.0.6 Safari/537.36"`]
-          placeholder: "e.g. v1.4.9"
+          label: Scheduling algorithm
+          options:
+              - SM-2-OSR
+              - FSRS
+              - Not applicable
+      validations:
+          required: false
+    - type: dropdown
+      id: view-mode
+      attributes:
+          label: Flashcard view mode
+          options:
+              - Modal
+              - Tab (Open in new tab)
+              - Not applicable
       validations:
           required: false
     - type: textarea
       id: context
       attributes:
           label: Additional context
-          description: Add any other context about the problem here (e.g. the markdown producing the error).
-          placeholder: Explain any additional context [...]
-      validations:
-          required: false
-    - type: textarea
-      id: config-files
-      attributes:
-          label: Config file
-          description: |
-              Drag & drop your config file here [VAULT/.obsidian/plugins/obsidian-spaced-repetition/data.json]
-              Drag & drop your violated file containing your error here
-          placeholder: |
-              data.json
-              violated_file.md
+          description: Include a minimal example note or relevant settings (`data.json`) that reproduce the issue.
+          placeholder: Paste minimal Markdown note or relevant settings here...
       validations:
           required: false

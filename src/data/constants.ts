@@ -10,6 +10,9 @@ export const YAML_FRONT_MATTER_REGEX = /^---\r?\n((?:.*\r?\n)*?)---/;
 export const MULTI_SCHEDULING_EXTRACTOR = /!([\d-]+),(\d+),(\d+)/gm;
 
 export const OBSIDIAN_TAG_AT_STARTOFLINE_REGEX = /^#[^\s#]+/gi;
+// Character class source for one character of a tag name, "/" included
+export const OBSIDIAN_TAG_CHAR =
+    "[^\\s\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#$%&()*+,.:;<=>?@^`{|}~\\[\\]\\\\]";
 
 // https://help.obsidian.md/Linking+notes+and+files/Internal+links#Link+to+a+block+in+a+note
 // Block identifiers can only consist of letters, numbers, and dashes.
@@ -29,6 +32,11 @@ export const TICKS_PER_DAY = 24 * 3600 * 1000;
 
 export const SR_HTML_COMMENT_BEGIN = "<!--SR:";
 export const SR_HTML_COMMENT_END = "-->";
+
+// Appended to a card's schedule segment within the SR comment to mark the card as suspended, e.g.
+// <!--SR:!2023-09-02,4,270,suspended!2023-09-02,5,270-->
+// Suspended cards are never shown for review (neither review nor cram mode) until unsuspended.
+export const SR_SUSPENDED_FLAG = "suspended";
 
 export const SR_TAB_VIEW = "spaced-repetition-tab-view";
 

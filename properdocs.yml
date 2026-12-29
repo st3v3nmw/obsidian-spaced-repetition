@@ -1,0 +1,111 @@
+site_name: Obsidian Spaced Repetition
+site_url: https://stephenmwangi.com/obsidian-spaced-repetition/
+site_author: Stephen Mwangi
+site_description: >-
+    Documentation for the Obsidian Spaced Repetition plugin
+
+repo_name: st3v3nmw/obsidian-spaced-repetition
+repo_url: https://github.com/st3v3nmw/obsidian-spaced-repetition/
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+theme:
+    name: material
+    logo: favicon_white.ico
+    favicon: favicon.ico
+    icon:
+        repo: fontawesome/brands/github
+    palette:
+        - scheme: default
+          primary: blue
+          accent: blue
+          toggle:
+              icon: material/brightness-7
+              name: Switch to dark mode
+        - scheme: slate
+          primary: blue
+          accent: blue
+          toggle:
+              icon: material/brightness-4
+              name: Switch to light mode
+    features:
+        - navigation.tabs
+        - navigation.expand
+        - navigation.top
+        - navigation.sections
+        - navigation.path
+        - toc.follow
+
+nav:
+    - Getting Started:
+          - Overview: index.md
+          - Quickstart: quickstart.md
+          - Spaced Repetition Guides: resources.md
+    - Flashcards:
+          - Overview: flashcards/flashcards-overview.md
+          - Question & Answer Cards: flashcards/q-and-a-cards.md
+          - Cloze Cards: flashcards/cloze-cards.md
+          - Cards with Blank Lines: flashcards/cards-with-blank-lines.md
+          - Decks & Filtering: flashcards/decks.md
+          - Reviewing & Cramming: flashcards/reviewing.md
+    - Notes: notes.md
+    - Scheduling & Storage:
+          - Repetition Algorithms: algorithms.md
+          - Data Storage: data-storage.md
+          - Review Reminders: reminders.md
+          - Statistics: statistics.md
+    - Reference:
+          - Settings: user-options.md
+          - Commands & Shortcuts: plugin-commands.md
+    - Project:
+          - Contributing: contributing.md
+          - Changelog: changelog.md
+          - License: license.md
+
+plugins:
+    - search
+    - glightbox:
+          auto_themed: true
+    - redirects:
+          redirect_maps:
+              flashcards/statistics.md: statistics.md
+              zh/index.md: index.md
+              zh/algorithms.md: algorithms.md
+              zh/changelog.md: changelog.md
+              zh/contributing.md: contributing.md
+              zh/data-storage.md: data-storage.md
+              zh/flashcards.md: flashcards/flashcards-overview.md
+              zh/flashcards/cards-with-blank-lines.md: flashcards/cards-with-blank-lines.md
+              zh/flashcards/cloze-cards.md: flashcards/cloze-cards.md
+              zh/flashcards/decks.md: flashcards/decks.md
+              zh/flashcards/flashcards-overview.md: flashcards/flashcards-overview.md
+              zh/flashcards/q-and-a-cards.md: flashcards/q-and-a-cards.md
+              zh/flashcards/reviewing.md: flashcards/reviewing.md
+              zh/flashcards/statistics.md: statistics.md
+              zh/license.md: license.md
+              zh/notes.md: notes.md
+              zh/plugin-commands.md: plugin-commands.md
+              zh/resources.md: resources.md
+              zh/user-options.md: user-options.md
+
+markdown_extensions:
+    - toc:
+          permalink: true
+    - pymdownx.highlight:
+          anchor_linenums: true
+    - pymdownx.inlinehilite
+    - admonition
+    - pymdownx.details
+    - pymdownx.superfences
+    - attr_list
+    - footnotes
+    - pymdownx.emoji:
+          emoji_index: !!python/name:material.extensions.emoji.twemoji
+          emoji_generator: !!python/name:material.extensions.emoji.to_svg
+    - md_in_html
+
+extra_css:
+    - extra.css
+
+remote_branch: gh-pages
+remote_name: origin

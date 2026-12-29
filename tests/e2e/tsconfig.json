@@ -1,0 +1,11 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "skipLibCheck": true,
+        "allowImportingTsExtensions": true,
+        "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework", "wdio-obsidian-service"]
+    },
+    "include": ["./**/*", "../../wdio.conf.mts"],
+    "exclude": ["vault"],
+    "files": []
+}

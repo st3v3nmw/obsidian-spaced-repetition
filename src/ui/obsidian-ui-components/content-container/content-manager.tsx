@@ -1,4 +1,3 @@
-import { now } from "moment";
 import { App, MarkdownView, Notice, Platform } from "obsidian";
 
 import { DataManager } from "src/data/data-manager";
@@ -110,8 +109,8 @@ export default class ContentManager {
 
         this.deckContainer = new DeckContainer(
             parentEl,
-            this._changeReviewMode.bind(this),
-            this._startReviewOfDeck.bind(this),
+            this._fireAndForget(this._changeReviewMode.bind(this)),
+            this._fireAndForget(this._startReviewOfDeck.bind(this)),
             closeModal,
         );
 
@@ -122,10 +121,11 @@ export default class ContentManager {
             parentEl,
             this._deleteCurrentCard.bind(this),
             this._showDecksList.bind(this),
-            this._doEditQuestionText.bind(this),
+            this._fireAndForget(this._doEditQuestionText.bind(this)),
             this._processReview.bind(this),
-            this._skipCurrentCard.bind(this),
-            this._showAnswer.bind(this),
+            this._fireAndForget(this._skipCurrentCard.bind(this)),
+            () => this._suspendCurrentCard(),
+            this._fireAndForget(this._showAnswer.bind(this)),
             this._jumpToCurrentCard.bind(this),
             this._displayCurrentCardInfoNotice.bind(this),
             closeModal,
@@ -328,7 +328,7 @@ export default class ContentManager {
         )
             return;
 
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             this.lastPressedOnProcessReview &&
             timeNow - this.lastPressedOnProcessReview <
@@ -354,7 +354,7 @@ export default class ContentManager {
     public async _showAnswer() {
         if (this.sessionData === null) return;
 
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             this.lastPressedOnProcessReview &&
             timeNow - this.lastPressedOnProcessReview <
@@ -412,7 +412,7 @@ export default class ContentManager {
                     }
                 }
             })
-            .catch((reason) => console.log(reason));
+            .catch((reason) => console.error(reason));
     }
 
     public async _jumpToCurrentCard(): Promise<void> {
@@ -471,6 +471,24 @@ export default class ContentManager {
         await this._showNextCard();
     }
 
+    public async _suspendCurrentCard(): Promise<void> {
+        if (this.reviewSequencer === null)
+            throw new Error("Cannot suspend card: no review session is open");
+
+        const timeNow = Date.now();
+        if (
+            timeNow - this.lastPressedOnProcessReview <
+            this.dataManager.data.settings.reviewButtonDelay
+        ) {
+            return;
+        }
+        this.lastPressedOnProcessReview = timeNow;
+
+        await this.reviewSequencer.suspendCurrentCard();
+        new Notice(t("CARD_SUSPENDED"));
+        await this._showNextCard();
+    }
+
     private _displayCurrentCardInfoNotice() {
         if (this.sessionData === null) return;
         new CardInfoNotice(
@@ -481,7 +499,7 @@ export default class ContentManager {
 
     public async _processReview(response: ReviewResponse): Promise<void> {
         if (this.reviewSequencer === null) return;
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             timeNow - this.lastPressedOnProcessReview <
             this.dataManager.data.settings.reviewButtonDelay
@@ -523,6 +541,14 @@ export default class ContentManager {
             reviewResponse,
             this.sessionData.cardData.currentCard,
         );
+    }
+
+    private _fireAndForget<A extends unknown[]>(
+        handler: (...args: A) => Promise<unknown>,
+    ): (...args: A) => void {
+        return (...args: A) => {
+            handler(...args).catch((reason) => console.error(reason));
+        };
     }
 
     private _clearPendingResumeTimeout(): void {

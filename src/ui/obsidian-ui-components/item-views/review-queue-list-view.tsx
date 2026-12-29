@@ -15,6 +15,8 @@ import { formatDateWithMoment } from "src/utils/dates";
 
 export const REVIEW_QUEUE_VIEW_TYPE = "review-queue-list-view";
 
+type DueStatus = "DUE_OVER" | "DUE_TODAY" | "DUE_NONE";
+
 export class ReviewQueueListView extends ItemView {
     private get noteReviewQueue(): NoteReviewQueue {
         return this.nextNoteReviewHandler.noteReviewQueue;
@@ -122,6 +124,9 @@ export class ReviewQueueListView extends ItemView {
             deckCollapsed,
             false,
             deck,
+            {
+                treeItem: ["sr-folder", "sr-folder--deck"],
+            },
         ).getElementsByClassName("tree-item-children nav-folder-children")[0] as HTMLElement;
 
         if (deck.newNotes.length > 0) {
@@ -144,6 +149,9 @@ export class ReviewQueueListView extends ItemView {
             !deck.activeFolders.has(t("NEW")),
             deckCollapsed,
             deck,
+            {
+                treeItem: ["sr-folder", "sr-folder--schedule"],
+            },
         );
 
         for (const newFile of deck.newNotes) {
@@ -161,6 +169,9 @@ export class ReviewQueueListView extends ItemView {
                 fileIsOpen,
                 !deck.activeFolders.has(t("NEW")),
                 deck,
+                {
+                    treeItemSelf: ["sr-file", "sr-file--new"],
+                },
             );
         }
     }
@@ -178,9 +189,9 @@ export class ReviewQueueListView extends ItemView {
         const maxDaysToRender: number = this.settings.maxNDaysNotesReviewQueue;
 
         for (const sNote of deck.scheduledNotes) {
-            if (sNote.dueUnix !== currUnix) {
-                const nDays: number = Math.ceil((sNote.dueUnix - now) / TICKS_PER_DAY);
+            const nDays: number = Math.ceil((sNote.dueUnix - now) / TICKS_PER_DAY);
 
+            if (sNote.dueUnix !== currUnix) {
                 if (nDays > maxDaysToRender) {
                     break;
                 }
@@ -204,6 +215,7 @@ export class ReviewQueueListView extends ItemView {
                     !deck.activeFolders.has(folderTitle),
                     deckCollapsed,
                     deck,
+                    { treeItem: ["sr-folder", "sr-folder--schedule"] },
                 );
                 currUnix = sNote.dueUnix;
             }
@@ -218,12 +230,29 @@ export class ReviewQueueListView extends ItemView {
             }
 
             if (scheduleFolderEl) {
+                let fileDueStatusClassName;
+
+                switch (this.getDueStatus(nDays)) {
+                    case "DUE_TODAY":
+                        fileDueStatusClassName = "sr-file--due-today";
+                        break;
+                    case "DUE_OVER":
+                        fileDueStatusClassName = "sr-file--due-over";
+                        break;
+                    case "DUE_NONE":
+                        fileDueStatusClassName = "sr-file--due-none";
+                        break;
+                }
+
                 this.createFile(
                     scheduleFolderEl,
                     sNote.note.tfile,
                     fileIsOpen,
                     !deck.activeFolders.has(folderTitle),
                     deck,
+                    {
+                        treeItemSelf: ["sr-file", fileDueStatusClassName],
+                    },
                 );
             }
         }
@@ -235,8 +264,14 @@ export class ReviewQueueListView extends ItemView {
         collapsed: boolean,
         hidden: boolean,
         deck: NoteReviewDeck,
+        classes?: {
+            treeItem?: string[];
+        },
     ): HTMLElement {
         const folderEl: HTMLDivElement = parentEl.createDiv("tree-item nav-folder");
+        if (classes?.treeItem) {
+            folderEl.classList.add(...classes.treeItem);
+        }
         const folderTitleEl: HTMLDivElement = folderEl.createDiv("tree-item-self nav-folder-title");
         folderTitleEl.classList.add("is-clickable");
         const childrenEl: HTMLDivElement = folderEl.createDiv(
@@ -258,15 +293,11 @@ export class ReviewQueueListView extends ItemView {
             collapseIconEl.removeClass("is-collapsed");
         }
 
-        if (hidden) {
-            folderEl.setCssProps({ display: "none" });
-        }
+        folderEl.toggleClass("sr-is-hidden", hidden);
 
         folderTitleEl.onClickEvent(() => {
             this.changeFolderFolding(folderEl, !folderEl.hasClass("is-collapsed"));
-            childrenEl.setCssProps({
-                display: !folderEl.hasClass("is-collapsed") ? "block" : "none",
-            });
+            childrenEl.toggleClass("sr-is-hidden", folderEl.hasClass("is-collapsed"));
 
             if (!folderEl.hasClass("is-collapsed")) {
                 deck.activeFolders.delete(folderTitle);
@@ -278,22 +309,36 @@ export class ReviewQueueListView extends ItemView {
         return folderEl;
     }
 
+    // Lets a collapsed folder show the due status of the notes inside it without a :has selector
+    private markFoldersWithDueStatus(folderEl: HTMLElement, fileClasses: string[]): void {
+        const folderClasses: Record<string, string> = {
+            "sr-file--new": "sr-folder--has-new",
+            "sr-file--due-today": "sr-folder--has-due-today",
+            "sr-file--due-over": "sr-folder--has-due-over",
+        };
+        const folderClass = fileClasses.map((c) => folderClasses[c]).find((c) => c !== undefined);
+        if (folderClass === undefined) return;
+
+        for (let el: HTMLElement | null = folderEl; el !== null; el = el.parentElement) {
+            if (el.hasClass("sr-folder")) el.addClass(folderClass);
+        }
+    }
+
     private createFile(
         folderEl: HTMLElement,
         file: TFile,
         fileElActive: boolean,
         hidden: boolean,
         deck: NoteReviewDeck,
+        classes?: {
+            treeItemSelf: string[];
+        },
     ): void {
         const childrenEl: HTMLElement = folderEl.getElementsByClassName(
             "tree-item-children nav-folder-children",
         )[0] as HTMLElement;
         const navFileEl: HTMLElement = childrenEl.createDiv("nav-file");
-        if (hidden) {
-            childrenEl.setCssProps({
-                display: "none",
-            });
-        }
+        if (hidden) childrenEl.addClass("sr-is-hidden");
 
         const navFileTitle: HTMLElement = navFileEl.createDiv("tree-item-self nav-file-title");
         navFileTitle.addClass("is-clickable");
@@ -301,7 +346,10 @@ export class ReviewQueueListView extends ItemView {
         if (fileElActive) {
             navFileTitle.addClass("is-active");
         }
-
+        if (classes?.treeItemSelf) {
+            navFileTitle.classList.add(...classes.treeItemSelf);
+            this.markFoldersWithDueStatus(folderEl, classes.treeItemSelf);
+        }
         const navFileTitleInner: HTMLElement = navFileTitle.createDiv(
             "tree-item-inner nav-file-title-content",
         );
@@ -413,5 +461,9 @@ export class ReviewQueueListView extends ItemView {
             folderEl.removeClass("is-collapsed");
             if (childEl) childEl.classList.remove("is-collapsed");
         }
+    }
+
+    private getDueStatus(nDays: number): DueStatus {
+        return nDays < 0 ? "DUE_OVER" : nDays === 0 ? "DUE_TODAY" : "DUE_NONE";
     }
 }

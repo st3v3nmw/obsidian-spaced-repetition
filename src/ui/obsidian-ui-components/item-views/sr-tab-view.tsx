@@ -119,24 +119,8 @@ export class SRTabView extends ItemView {
         )
             return;
 
-        // Reposition the navbar if it's mobile, because lese it overlaps the buttons in the tab view
-        if (activeDocument.body.classList.contains("is-mobile")) {
-            const mobileNavbar = activeDocument.getElementsByClassName("mobile-navbar")[0];
-            if (mobileNavbar) {
-                (mobileNavbar as HTMLElement).setCssProps({ position: "relative" });
-            }
-        }
-
-        // Removes the bottom fade mask if it's mobile and floating nav, because else it overlaps the bottom part of the flashcard and makes it hard to read
-        if (
-            activeDocument.body.classList.contains("is-phone") &&
-            activeDocument.body.classList.contains("is-floating-nav")
-        ) {
-            activeDocument.body.style.setProperty(
-                "--view-bottom-fade-mask",
-                "linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, #000000 calc(16px - 0px))",
-            );
-        }
+        // tab-view.css moves the mobile navbar and drops the bottom fade mask while this class is set
+        activeDocument.body.addClass("sr-tab-view-open");
 
         if (this.settings === null || this.plugin === null) {
             this.leaf.detach();
@@ -161,26 +145,9 @@ export class SRTabView extends ItemView {
      * Ensures that resources associated with these views are properly released.
      */
 
-    // eslint-disable-next-line @typescript-eslint/require-await
+    // eslint-disable-next-line @typescript-eslint/require-await -- onClose must return a Promise to match ItemView
     async onClose() {
-        // Resets the changes made in onOpen
-        if (activeDocument.body.classList.contains("is-mobile")) {
-            const mobileNavbar = activeDocument.getElementsByClassName("mobile-navbar")[0];
-            if (mobileNavbar) {
-                (mobileNavbar as HTMLElement).setCssProps({ position: "unset" });
-            }
-        }
-
-        // Resets the changes made in onOpen
-        if (
-            activeDocument.body.classList.contains("is-phone") &&
-            activeDocument.body.classList.contains("is-floating-nav")
-        ) {
-            activeDocument.body.style.setProperty(
-                "--view-bottom-fade-mask",
-                "linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, #000000 calc(34px - 0px + 12px))",
-            );
-        }
+        activeDocument.body.removeClass("sr-tab-view-open");
 
         if (this.contentManager) this.contentManager.close();
     }
@@ -188,10 +155,8 @@ export class SRTabView extends ItemView {
     private setSize(widthPercent: number, heightPercent: number) {
         if (!this.viewContentEl) return;
         this.viewContentEl.setCssProps({
-            width: widthPercent + "%",
-            "max-width": widthPercent + "%",
-            height: heightPercent + "%",
-            "max-height": heightPercent + "%",
+            "--sr-view-width": widthPercent + "%",
+            "--sr-view-height": heightPercent + "%",
         });
     }
 }

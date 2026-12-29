@@ -23,6 +23,7 @@
     }
 }
 
+/* Kept important: Obsidian's mobile layout stacks setting items with a more specific rule */
 .sr-settings-tab {
     & .sr-main-page {
         & .setting-item {

@@ -22,6 +22,52 @@
         justify-content: space-between;
     }
 
+    .sr-folder.is-collapsed {
+        /* Priority order: Overdue > Due-today > New, a later rule wins */
+        &.sr-folder--has-new > .tree-item-self::after,
+        &.sr-folder--has-due-today > .tree-item-self::after,
+        &.sr-folder--has-due-over > .tree-item-self::after {
+            margin-left: auto;
+            content: "";
+            width: var(--size-4-3);
+            height: var(--size-4-3);
+            border-radius: 50%;
+        }
+
+        &.sr-folder--has-new > .tree-item-self::after {
+            background: var(--sr-color-blue);
+        }
+
+        &.sr-folder--has-due-today > .tree-item-self::after {
+            background: var(--sr-color-green);
+        }
+
+        &.sr-folder--has-due-over > .tree-item-self::after {
+            background: var(--sr-color-red);
+        }
+    }
+
+    /* Select files which are new,
+        Add blueish left border
+     */
+    .sr-file--new {
+        border-left: var(--size-4-1) solid var(--sr-color-blue);
+    }
+
+    /* Select files which are due-today,
+        Add greenish left border
+     */
+    .sr-file--due-today {
+        border-left: var(--size-4-1) solid var(--sr-color-green);
+    }
+
+    /* Select files which are either over-due
+        Add reddish left border
+     */
+    .sr-file--due-over {
+        border-left: var(--size-4-1) solid var(--sr-color-red);
+    }
+
     .nav-file-title-content {
         display: flex;
         align-items: center;
