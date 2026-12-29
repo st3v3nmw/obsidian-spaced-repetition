@@ -27,7 +27,7 @@ export class CommentParser {
     /**
      * Reads the per card metadata (suspended flag, card id) of each card schedule segment within the comment.
      *
-     * @param {string} comment - The content of the SR comment, e.g. "!2023-09-02,4,270,suspended,id=k2n8x0c4qz7m!2023-09-02,5,270"
+     * @param {string} comment - The content of the SR comment, e.g. "!2023-09-02,4,270,id=k2n8x0c4qz7m,suspended!2023-09-02,5,270"
      * @returns {CardStorageMetadata[]} - One entry per segment, in the same order as parseMultiScheduleComment()
      */
     static parseMultiCardMetadataComment(comment: string): CardStorageMetadata[] {
@@ -46,7 +46,7 @@ export class CommentParser {
     /**
      * Splits the trailing flags (",suspended" and ",id=...", in any order) off a card schedule segment.
      *
-     * @param {string} segment - A card schedule segment, e.g. "2023-09-02,4,270,suspended,id=k2n8x0c4qz7m"
+     * @param {string} segment - A card schedule segment, e.g. "2023-09-02,4,270,id=k2n8x0c4qz7m,suspended"
      * @returns The schedule part of the segment (e.g. "2023-09-02,4,270") and the card metadata
      */
     static splitSegmentFlags(segment: string): { schedule: string; metadata: CardStorageMetadata } {

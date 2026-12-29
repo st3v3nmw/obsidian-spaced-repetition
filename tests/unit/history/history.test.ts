@@ -521,7 +521,15 @@ describe("computeUsageStats", () => {
                 },
                 start + 1_000,
             ),
-            makeEvent({ ...reviewed("hard"), redoneEventId: review.id }, start + 2_000),
+            makeEvent(
+                {
+                    type: "action_redone",
+                    redoneEventId: review.id,
+                    cardId: "c1",
+                    notePath: "a.md",
+                },
+                start + 2_000,
+            ),
         ];
 
         const day = computeUsageStats(events, dayKeyOf, "2026-11-08").days[0];

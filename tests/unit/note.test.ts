@@ -280,7 +280,7 @@ describe("Card ids", () => {
     const noteTextWithIds: string = `#flashcards/test
 Q1::A1 <!--SR:!2023-09-02,4,270,id=aaa111-->
 Q2::A2
-Q3:::A3 <!--SR:!2000-01-01,1,250,suspended,id=bbb222!2023-09-02,5,270-->
+Q3:::A3 <!--SR:!2000-01-01,1,250,id=bbb222,suspended!2023-09-02,5,270-->
 `;
 
     test("Card ids are read from the scheduling comment", async () => {

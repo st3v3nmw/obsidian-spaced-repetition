@@ -25,11 +25,9 @@ import { Note } from "src/note/note";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import {
-    createCardMatch,
     DeckStats,
     FlashcardReviewMode,
     IFlashcardReviewSequencer,
-    restoreUndoSnapshotPersistentState,
     ReviewUndoSnapshot,
 } from "src/scheduling/flashcard-review-sequencer";
 import { CardContainer } from "src/ui/obsidian-ui-components/content-container/card-container/card-container";
@@ -93,30 +91,14 @@ type UndoableAction =
 
 interface ReviewUndoEntry {
     snapshot: ReviewUndoSnapshot;
-    // The review queue the action happened in. If the queue was reloaded since, only the stored state can be
-    // restored, and the card is looked up in the new queue.
+    // The review queue the action happened in, and its mode. Undo & redo go back to it, even if another queue was
+    // loaded since (e.g. after finishing a deck).
+    reviewMode: FlashcardReviewMode;
     sequencer: IFlashcardReviewSequencer;
     chosenDeckTopicPath: TopicPath;
     action: UndoableAction;
     // The recorded history event, null if recording the usage history is disabled
     event: UndoableEvent | null;
-}
-
-/**
- * An undone action, which can be redone as long as nothing else was done since.
- */
-interface RedoEntry {
-    action: UndoableAction;
-    card: Card;
-    // Redo is only possible within the review queue the action was undone in
-    sequencer: IFlashcardReviewSequencer;
-    sessionTopicPath: TopicPath;
-    // The history event of the undone action, null if recording the usage history was disabled
-    originalEvent: UndoableEvent | null;
-}
-
-interface RedoInfo {
-    originalEvent: UndoableEvent | null;
 }
 
 // Undo is available for this many of the latest actions
@@ -156,12 +138,17 @@ export default class ContentManager {
     // Usage history
     private sessionId: string | null = null;
     private cardShownAt: number | null = null;
+    // Changes whenever another card (or the same card again) is shown
+    private shownCount: number = 0;
     private answerShownAt: number | null = null;
 
     // Latest action last
     private undoStack: ReviewUndoEntry[] = [];
     // Latest undone action last
-    private redoStack: RedoEntry[] = [];
+    private redoStack: ReviewUndoEntry[] = [];
+    // After an undo: the cards that were shown after the undone actions, next one last. Answering the card again
+    // continues with them, even if the cards are in random order.
+    private upcomingCards: Card[] = [];
     // Actions that change the review queue (review, skip, suspend, undo) run one after another
     private actionQueue: Promise<void> = Promise.resolve();
 
@@ -286,6 +273,7 @@ export default class ContentManager {
         this.deckContainer.showList(this.reviewSequencer, this.settings, this.reviewMode);
         // Leaving the cards ends the chance to redo, the cards may be reviewed in a different order now
         this._clearRedoStack();
+        this.upcomingCards = [];
         await this._recordEvent({ type: "deck_list_shown" });
     }
 
@@ -294,9 +282,10 @@ export default class ContentManager {
         this.sessionData = this._getNewSessionData(deck);
         if (this.sessionData === null) return;
         this.uiManager.setUIState(UIState.CardFront);
-        await this._recordCardShown();
+        this._markCardShown();
         await this.cardContainer.openSession(this.sessionData, this.settings);
         this._updateUndoAvailability();
+        await this._recordCardShown();
     }
 
     private async _showNextCard(): Promise<void> {
@@ -352,9 +341,10 @@ export default class ContentManager {
             this.sessionData.cardData.currentCard !== null &&
             this.sessionData.cardData.currentCard !== undefined
         ) {
-            await this._recordCardShown();
+            this._markCardShown();
             await this.cardContainer.drawCardFront(this.sessionData, this.settings);
             this._updateUndoAvailability();
+            await this._recordCardShown();
         } else {
             await this._showDecksList(true);
         }
@@ -467,6 +457,12 @@ export default class ContentManager {
         }
         this.lastPressedOnProcessReview = timeNow;
 
+        // Read before drawing: the card can be answered while its back is still being rendered
+        const card: Card = this._getCurrentCard();
+        const deck: TopicPath | null = this._getCurrentDeckTopicPath();
+        const msSinceCardShown: number = this._msSince(this.cardShownAt, "card shown");
+        this.answerShownAt = Date.now();
+
         this.uiManager.setUIState(UIState.CardBack);
         this.sessionData.cardData.currentCardState = CardState.Back;
 
@@ -477,13 +473,11 @@ export default class ContentManager {
             this._determineButtonSchedule.bind(this),
         );
 
-        const msSinceCardShown: number = this._msSince(this.cardShownAt, "card shown");
-        this.answerShownAt = Date.now();
-        await this._recordCardEvent(
-            this._getCurrentCard(),
-            this._getCurrentDeckTopicPath(),
-            (ref) => ({ type: "answer_shown", ...ref, msSinceCardShown }),
-        );
+        await this._recordCardEvent(card, deck, (ref) => ({
+            type: "answer_shown",
+            ...ref,
+            msSinceCardShown,
+        }));
     }
 
     private async _doEditQuestionText(): Promise<void> {
@@ -588,7 +582,7 @@ export default class ContentManager {
 
     public async _skipCurrentCard() {
         if (this.reviewSequencer === null) return;
-        await this._runSerialized(() => this._performAction({ type: "card_skipped" }, null));
+        await this._runForShownCard({ type: "card_skipped" });
     }
 
     public async _suspendCurrentCard(): Promise<void> {
@@ -604,7 +598,7 @@ export default class ContentManager {
         }
         this.lastPressedOnProcessReview = timeNow;
 
-        await this._runSerialized(() => this._performAction({ type: "card_suspended" }, null));
+        await this._runForShownCard({ type: "card_suspended" });
     }
 
     private _displayCurrentCardInfoNotice() {
@@ -631,44 +625,36 @@ export default class ContentManager {
         }
         this.lastPressedOnProcessReview = timeNow;
 
-        await this._runSerialized(() =>
-            this._performAction({ type: "card_reviewed", response }, null),
-        );
+        await this._runForShownCard({ type: "card_reviewed", response });
     }
 
     /**
-     * Performs an undoable action on the current card, records it, and shows the next card.
-     *
-     * @param {UndoableAction} action - The action.
-     * @param {RedoInfo | null} redo - Set when redoing an undone action, null for a new action.
+     * Performs the action, unless another card is shown by the time it is its turn (e.g. a key pressed twice while the
+     * first press is still being saved).
      */
-    private async _performAction(action: UndoableAction, redo: RedoInfo | null): Promise<void> {
+    private _runForShownCard(action: UndoableAction): Promise<void> {
+        const shownCount: number = this.shownCount;
+        return this._runSerialized(async () => {
+            if (shownCount === this.shownCount) await this._performAction(action);
+        });
+    }
+
+    /**
+     * Performs an undoable action on the current card, shows the next card, and records the action.
+     */
+    private async _performAction(action: UndoableAction): Promise<void> {
         if (this.reviewSequencer === null || !this.reviewSequencer.hasCurrentCard) return;
         // A new action makes the undone actions impossible to redo, like in any editor
-        if (redo === null) this._clearRedoStack();
+        this._clearRedoStack();
 
         const sequencer: IFlashcardReviewSequencer = this.reviewSequencer;
         const card: Card = this._getCurrentCard();
         const deck: TopicPath | null = this._getCurrentDeckTopicPath();
         const isNew: boolean = card.isNew;
         const scheduleBefore: RepItemScheduleInfo | null = card.scheduleInfo;
-        // A redo repeats the original action, including the time it took
-        const msSinceCardShown: number =
-            redo !== null && redo.originalEvent !== null
-                ? redo.originalEvent.msSinceCardShown
-                : this._msSince(this.cardShownAt, "card shown");
+        const msSinceCardShown: number = this._msSince(this.cardShownAt, "card shown");
         const msSinceAnswerShown: number | null =
-            redo !== null && redo.originalEvent !== null
-                ? redo.originalEvent.type === "card_reviewed"
-                    ? redo.originalEvent.msSinceAnswerShown
-                    : null
-                : this.answerShownAt === null
-                  ? null
-                  : Date.now() - this.answerShownAt;
-        const redone: { redoneEventId?: string } =
-            redo !== null && redo.originalEvent !== null
-                ? { redoneEventId: redo.originalEvent.id }
-                : {};
+            this.answerShownAt === null ? null : Date.now() - this.answerShownAt;
 
         const snapshot: ReviewUndoSnapshot = sequencer.createUndoSnapshot();
         switch (action.type) {
@@ -682,45 +668,49 @@ export default class ContentManager {
                 await sequencer.suspendCurrentCard();
                 break;
         }
+        const upcoming: Card | undefined = this.upcomingCards.pop();
+        if (upcoming !== undefined) {
+            sequencer.focusCard(upcoming, snapshot.sessionTopicPath);
+        }
         sequencer.completeUndoSnapshot(snapshot);
 
-        let event: UndoableEvent | null;
-        switch (action.type) {
-            case "card_reviewed":
-                event = await this._recordCardEvent(card, deck, (ref) => ({
-                    type: "card_reviewed" as const,
-                    ...ref,
-                    mode: reviewModeName(this.reviewMode),
-                    response: reviewResponseName(action.response),
-                    isNew,
-                    scheduleBefore: serializeSchedule(scheduleBefore),
-                    scheduleAfter: serializeSchedule(card.scheduleInfo),
-                    msSinceCardShown,
-                    msSinceAnswerShown,
-                    ...redone,
-                }));
-                break;
-            case "card_skipped":
-                event = await this._recordCardEvent(card, deck, (ref) => ({
-                    type: "card_skipped" as const,
-                    ...ref,
-                    msSinceCardShown,
-                    ...redone,
-                }));
-                break;
-            case "card_suspended":
-                event = await this._recordCardEvent(card, deck, (ref) => ({
-                    type: "card_suspended" as const,
-                    ...ref,
-                    msSinceCardShown,
-                    ...redone,
-                }));
-                new Notice(t("CARD_SUSPENDED"));
-                break;
+        const entry: ReviewUndoEntry = this._pushUndoEntry(snapshot, sequencer, action);
+        // The review is saved at this point. If recording it fails, that error is still thrown, but the review moves on
+        // to the next card, instead of keeping this card on screen while the next one is already the current card.
+        try {
+            switch (action.type) {
+                case "card_reviewed":
+                    entry.event = await this._recordCardEvent(card, deck, (ref) => ({
+                        type: "card_reviewed" as const,
+                        ...ref,
+                        mode: reviewModeName(this.reviewMode),
+                        response: reviewResponseName(action.response),
+                        isNew,
+                        scheduleBefore: serializeSchedule(scheduleBefore),
+                        scheduleAfter: serializeSchedule(card.scheduleInfo),
+                        msSinceCardShown,
+                        msSinceAnswerShown,
+                    }));
+                    break;
+                case "card_skipped":
+                    entry.event = await this._recordCardEvent(card, deck, (ref) => ({
+                        type: "card_skipped" as const,
+                        ...ref,
+                        msSinceCardShown,
+                    }));
+                    break;
+                case "card_suspended":
+                    entry.event = await this._recordCardEvent(card, deck, (ref) => ({
+                        type: "card_suspended" as const,
+                        ...ref,
+                        msSinceCardShown,
+                    }));
+                    new Notice(t("CARD_SUSPENDED"));
+                    break;
+            }
+        } finally {
+            await this._showNextCard();
         }
-
-        this._pushUndoEntry(snapshot, sequencer, action, event);
-        await this._showNextCard();
     }
 
     // MARK: Undo & redo
@@ -738,42 +728,23 @@ export default class ContentManager {
      */
     public async _undoLastAction(): Promise<void> {
         await this._runSerialized(async () => {
-            const entry: ReviewUndoEntry | undefined = this.undoStack.pop();
+            const entry: ReviewUndoEntry | undefined = this.undoStack[this.undoStack.length - 1];
             if (entry === undefined) {
                 new Notice(t("NOTHING_TO_UNDO"));
                 return;
             }
-            this._updateUndoAvailability();
+            const shownCard: Card | null =
+                entry.sequencer === this.reviewSequencer ? entry.sequencer.currentCard : null;
+            // If this fails, the entry stays the next one to undo, rather than continuing with an older action
+            this._adoptCardIds(entry.sequencer);
+            await this._withFailureNotice(() => entry.sequencer.undo(entry.snapshot));
+            this.undoStack.pop();
+            this.redoStack.push(entry);
+            if (shownCard === null) this.upcomingCards = [];
+            else this.upcomingCards.push(shownCard);
+            new Notice(t("UNDO_DONE", { action: this._getActionName(entry.action) }));
 
-            const isSameQueue: boolean = entry.sequencer === this.reviewSequencer;
-            let isCardInQueue: boolean = true;
-            try {
-                if (isSameQueue) {
-                    await entry.sequencer.undo(entry.snapshot);
-                } else {
-                    // The review queue was reloaded since (e.g. after finishing a deck). Restore what is stored,
-                    // then look the card up in the reloaded queue.
-                    await restoreUndoSnapshotPersistentState(
-                        entry.snapshot,
-                        this.dataManager.osrCore.questionPostponementList,
-                    );
-                    this.reviewSequencer = await this.reviewQueueLoader.loadReviewQueue();
-                    isCardInQueue = this.reviewSequencer.focusCard(
-                        createCardMatch(entry.snapshot.card),
-                        entry.snapshot.sessionTopicPath,
-                    );
-                }
-            } catch (error) {
-                // Undo is triggered from key presses and buttons, so without this the error would only show up in
-                // the developer console
-                new Notice(
-                    t("UNDO_FAILED", {
-                        error: error instanceof Error ? error.message : String(error),
-                    }),
-                );
-                throw error;
-            }
-
+            await this._showQueueOf(entry);
             if (entry.event !== null) {
                 await this._recordEvent({
                     type: "action_undone",
@@ -783,72 +754,84 @@ export default class ContentManager {
                     notePath: entry.event.notePath,
                 });
             }
-
-            const actionName: string = this._getActionName(entry.action);
-            if (!isCardInQueue) {
-                new Notice(t("UNDO_DONE_CARD_NOT_IN_QUEUE", { action: actionName }));
-                await this._showDecksList();
-                return;
-            }
-            new Notice(t("UNDO_DONE", { action: actionName }));
-
-            if (this.reviewSequencer === null) throw new Error("Undo: no review queue");
-            const chosenDeck: Deck =
-                this.reviewSequencer.originalDeckTree.getDeck(entry.chosenDeckTopicPath) ??
-                this.reviewSequencer.originalDeckTree;
-            const isCardViewOpen: boolean =
-                this.uiManager.uiState === UIState.CardFront ||
-                this.uiManager.uiState === UIState.CardBack;
-            if (isCardViewOpen) {
-                if (!isSameQueue || this.sessionData === null) {
-                    this.sessionData = this._getNewSessionData(chosenDeck);
-                }
-                await this._showNextCard();
-            } else {
-                await this._reviewDeck(chosenDeck);
-            }
-
-            // Added after showing the card: showing the deck list clears the redo stack
-            this.redoStack.push({
-                action: entry.action,
-                card: this._getCurrentCard(),
-                sequencer: this.reviewSequencer,
-                sessionTopicPath: entry.snapshot.sessionTopicPath,
-                originalEvent: entry.event,
-            });
-            this._updateUndoAvailability();
         });
     }
 
     /**
-     * Redoes the latest undone action (in the same review session, unless something else was done since).
+     * Redoes the latest undone action (unless something else was done since).
      */
     public async _redoLastUndoneAction(): Promise<void> {
         await this._runSerialized(async () => {
-            const entry: RedoEntry | undefined = this.redoStack.pop();
+            const entry: ReviewUndoEntry | undefined = this.redoStack[this.redoStack.length - 1];
             if (entry === undefined) {
                 new Notice(t("NOTHING_TO_REDO"));
                 return;
             }
-            this._updateUndoAvailability();
-
-            const isCardViewOpen: boolean =
-                this.uiManager.uiState === UIState.CardFront ||
-                this.uiManager.uiState === UIState.CardBack;
-            if (
-                !isCardViewOpen ||
-                this.reviewSequencer === null ||
-                entry.sequencer !== this.reviewSequencer ||
-                !this.reviewSequencer.focusCardObject(entry.card, entry.sessionTopicPath)
-            ) {
-                this._clearRedoStack();
-                new Notice(t("REDO_NOT_POSSIBLE"));
-                return;
-            }
-
-            await this._performAction(entry.action, { originalEvent: entry.originalEvent });
+            this._adoptCardIds(entry.sequencer);
+            await this._withFailureNotice(() => entry.sequencer.redo(entry.snapshot));
+            this.redoStack.pop();
+            this.undoStack.push(entry);
+            this.upcomingCards.pop();
             new Notice(t("REDO_DONE", { action: this._getActionName(entry.action) }));
+
+            await this._showQueueOf(entry);
+            if (entry.event !== null) {
+                await this._recordEvent({
+                    type: "action_redone",
+                    redoneEventId: entry.event.id,
+                    cardId: entry.event.cardId,
+                    notePath: entry.event.notePath,
+                });
+            }
         });
+    }
+
+    private _adoptCardIds(sequencer: IFlashcardReviewSequencer): void {
+        if (this.reviewSequencer === null)
+            throw new Error("Cannot undo or redo without a review queue");
+        if (sequencer !== this.reviewSequencer) sequencer.adoptCardIds(this.reviewSequencer);
+    }
+
+    /**
+     * Shows the current card of the queue the entry belongs to.
+     */
+    private async _showQueueOf(entry: ReviewUndoEntry): Promise<void> {
+        this.reviewSequencer = entry.sequencer;
+        this.reviewMode = entry.reviewMode;
+        this.reviewQueueLoader.setReviewMode(entry.reviewMode);
+
+        const isCardViewOpen: boolean =
+            this.uiManager.uiState === UIState.CardFront ||
+            this.uiManager.uiState === UIState.CardBack;
+        const chosenDeck: Deck =
+            entry.sequencer.originalDeckTree.getDeck(entry.chosenDeckTopicPath) ??
+            entry.sequencer.originalDeckTree;
+        if (isCardViewOpen || !entry.sequencer.hasCurrentCard) {
+            if (entry.sequencer.hasCurrentCard) {
+                this.sessionData = this._getNewSessionData(chosenDeck);
+            }
+            await this._showNextCard();
+        } else {
+            await this._reviewDeck(chosenDeck);
+        }
+        this._updateUndoAvailability();
+    }
+
+    /**
+     * Undo & redo are triggered from key presses and buttons, so without the notice an error would only show up in the
+     * developer console.
+     */
+    private async _withFailureNotice(action: () => Promise<void>): Promise<void> {
+        try {
+            await action();
+        } catch (error) {
+            new Notice(
+                t("UNDO_FAILED", {
+                    error: error instanceof Error ? error.message : String(error),
+                }),
+            );
+            throw error;
+        }
     }
 
     private _getActionName(action: UndoableAction): string {
@@ -866,19 +849,21 @@ export default class ContentManager {
         snapshot: ReviewUndoSnapshot,
         sequencer: IFlashcardReviewSequencer,
         action: UndoableAction,
-        event: UndoableEvent | null,
-    ): void {
+    ): ReviewUndoEntry {
         if (this.sessionData === null)
             throw new Error("Cannot add an undo entry without a session");
-        this.undoStack.push({
+        const entry: ReviewUndoEntry = {
             snapshot,
             sequencer,
+            reviewMode: this.reviewMode,
             chosenDeckTopicPath: this.sessionData.deckData.chosenDeck.getTopicPath(),
             action,
-            event,
-        });
+            event: null,
+        };
+        this.undoStack.push(entry);
         if (this.undoStack.length > MAX_UNDO_ENTRIES) this.undoStack.shift();
         this._updateUndoAvailability();
+        return entry;
     }
 
     private _clearRedoStack(): void {
@@ -973,6 +958,10 @@ export default class ContentManager {
             isNew: card.isNew,
             schedule: serializeSchedule(card.scheduleInfo),
         }));
+    }
+
+    private _markCardShown(): void {
+        this.shownCount++;
         this.cardShownAt = Date.now();
         this.answerShownAt = null;
     }

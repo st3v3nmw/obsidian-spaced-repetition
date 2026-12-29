@@ -1,6 +1,7 @@
 import { DataStore } from "src/data/data-store/base/data-store";
 import { Card } from "src/data/data-structures/card/card";
 import { generateCardId } from "src/data/data-structures/card/card-id";
+import { MultiLineTextFinder, splitTextIntoLineArray } from "src/utils/strings";
 
 /**
  * Returns the card's id. A card without an id gets a new one, which is written to the card's scheduling comment
@@ -27,7 +28,12 @@ export async function ensureCardId(card: Card): Promise<string> {
 export async function assertQuestionTextUnchangedInNote(card: Card): Promise<void> {
     const question = card.question;
     const noteText: string = await question.note.file.read();
-    if (!noteText.includes(question.questionText.original)) {
+    const original: string = question.questionText.original;
+    const lineNo: number | null = MultiLineTextFinder.find(
+        splitTextIntoLineArray(noteText),
+        splitTextIntoLineArray(original),
+    );
+    if (lineNo === null) {
         throw new Error(
             `The text of a card in "${question.note.filePath}" changed in the note since it was loaded. Reopen the review to reload it.`,
         );

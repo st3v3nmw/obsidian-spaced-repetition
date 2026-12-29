@@ -50,8 +50,9 @@ export class NoteDataStoreAlgorithmOsr implements IDataStoreAlgorithm {
                   `!${RepItemScheduleInfoOsr.dummyDueDateForNewCard},${RepItemScheduleInfoOsr.initialInterval},${this.settings.baseEase}`;
 
         let result: string = schedule;
-        if (card.isSuspended) result += `,${SR_SUSPENDED_FLAG}`;
         if (card.id !== null) result += `,${SR_CARD_ID_PREFIX}${card.id}`;
+        // Always last: plugin versions without card ids only recognize the flag at the end of the segment
+        if (card.isSuspended) result += `,${SR_SUSPENDED_FLAG}`;
         return result;
     }
 }

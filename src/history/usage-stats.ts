@@ -107,6 +107,7 @@ export function computeUsageStats(
     const undoneEventIds: Set<string> = new Set();
     for (const event of sorted) {
         if (event.type === "action_undone") undoneEventIds.add(event.undoneEventId);
+        if (event.type === "action_redone") undoneEventIds.delete(event.redoneEventId);
     }
 
     const dayMap: Map<string, DayUsage> = new Map();

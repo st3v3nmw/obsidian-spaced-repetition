@@ -39,7 +39,7 @@ export const SR_HTML_COMMENT_END = "-->";
 export const SR_SUSPENDED_FLAG = "suspended";
 
 // Appended to a card's schedule segment within the SR comment to store the card's permanent id, e.g.
-// <!--SR:!2023-09-02,4,270,id=k2n8x0c4qz7m!2023-09-02,5,270,suspended,id=0d3fj6w1p9ha-->
+// <!--SR:!2023-09-02,4,270,id=k2n8x0c4qz7m!2023-09-02,5,270,id=0d3fj6w1p9ha,suspended-->
 // The id identifies the card in the usage history, independent of its text or position.
 export const SR_CARD_ID_PREFIX = "id=";
 

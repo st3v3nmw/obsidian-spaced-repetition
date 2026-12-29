@@ -42,6 +42,16 @@ export interface IIteratorOrder {
 }
 
 /**
+ * Where the iterator is, see IDeckTreeIterator.getPosition().
+ */
+export interface IteratorPosition {
+    readonly deckArray: Deck[];
+    readonly deckIdx: number | null;
+    readonly cardListType: RepItemState | null;
+    readonly cardIdx: number | null;
+}
+
+/**
  * Represents the DeckTree iterator.
  *
  * @interface IDeckTreeIterator
@@ -93,6 +103,14 @@ export interface IDeckTreeIterator {
         topicPath: TopicPath,
         preferredDeckTopicPath: TopicPath | null,
     ): void;
+    /**
+     * The current position. Only valid together with the content the decks have right now.
+     */
+    getPosition(): IteratorPosition;
+    /**
+     * Goes back to a position. The decks must have the content they had when it was taken.
+     */
+    setPosition(position: IteratorPosition): void;
     /**
      * Moves to the next repetition item.
      *
@@ -382,6 +400,21 @@ export class DeckTreeIterator implements IDeckTreeIterator {
                 deck.dueRepItems.indexOf(card),
             );
         }
+    }
+
+    getPosition(): IteratorPosition {
+        return {
+            deckArray: [...this.deckArray],
+            deckIdx: this.deckIdx ?? null,
+            cardListType: this.singleDeckIterator.cardListType ?? null,
+            cardIdx: this.singleDeckIterator.cardIdx ?? null,
+        };
+    }
+
+    setPosition(position: IteratorPosition): void {
+        this.deckArray = [...position.deckArray];
+        this.setDeckIdx(position.deckIdx);
+        this.singleDeckIterator.setCurrentCard(position.cardListType, position.cardIdx);
     }
 
     private static filterForDecksWithCards(sourceArray: Deck[]): Deck[] {

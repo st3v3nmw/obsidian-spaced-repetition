@@ -16,7 +16,6 @@ import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
 import { RepItemScheduleInfoFsrs } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs";
 import { CardDueDateHistogram } from "src/scheduling/due-date-histogram";
 import {
-    createCardMatch,
     FlashcardReviewMode,
     FlashcardReviewSequencer,
     restoreUndoSnapshotPersistentState,
@@ -375,7 +374,7 @@ describe("Undo in cram mode", () => {
 });
 
 describe("Undo after the review queue was reloaded", () => {
-    test("The stored state is restored and the card can be found in the new queue", async () => {
+    test("The stored state is restored, and the reloaded queue has the card again", async () => {
         const c = await UndoTestContext.create(FlashcardReviewMode.Review, threeCardsText);
         const snapshot = await c.undoable(() => c.sequencer.processReview(ReviewResponse.Good));
 
@@ -383,35 +382,8 @@ describe("Undo after the review queue was reloaded", () => {
         expect(await c.file.read()).toEqual(c.originalText);
 
         await c.reload();
-        expect(c.sequencer.focusCard(createCardMatch(snapshot.card), TopicPath.emptyPath)).toEqual(
-            true,
-        );
         expect(c.front).toEqual("Q2");
         expect(c.sequencer.currentCard).not.toBe(snapshot.card);
-    });
-
-    test("Cards are found by id, even if their text changed", async () => {
-        const c = await UndoTestContext.create(
-            FlashcardReviewMode.Review,
-            `#flashcards Q1::A1
-#flashcards Q2::A2
-<!--SR:!2023-09-02,4,270,id=abc123-->`,
-        );
-        expect(c.front).toEqual("Q2");
-        const match = createCardMatch(c.sequencer.currentCard);
-        expect(match.id).toEqual("abc123");
-
-        c.file.content = c.file.content.replace("Q2::A2", "Q2::changed");
-        await c.reload();
-        c.sequencer.skipCurrentCard();
-        expect(c.front).toEqual("Q1");
-
-        // The skipped card isn't in the queue anymore
-        expect(c.sequencer.focusCard(match, TopicPath.emptyPath)).toEqual(false);
-
-        await c.reload();
-        expect(c.sequencer.focusCard(match, new TopicPath(["flashcards"]))).toEqual(true);
-        expect(c.sequencer.currentCard.back).toEqual("changed");
     });
 
     test("A buried question is un-buried", async () => {
@@ -422,64 +394,52 @@ describe("Undo after the review queue was reloaded", () => {
             { ...DEFAULT_SETTINGS, burySiblingCards: true },
         );
         const snapshot = await c.undoable(() => c.sequencer.processReview(ReviewResponse.Good));
-        expect(c.sequencer.hasCurrentCard).toEqual(false);
-
         await c.reload();
         expect(c.sequencer.hasCurrentCard).toEqual(false);
 
         await restoreUndoSnapshotPersistentState(snapshot, c.postponementList);
         await c.reload();
         expect(c.remainingCount()).toEqual(3);
-        expect(c.sequencer.focusCard(createCardMatch(snapshot.card), TopicPath.emptyPath)).toEqual(
-            true,
-        );
-        expect(c.front).toMatch(clozeQuestion1Card1);
-        c.sequencer.skipCurrentCard();
-        expect(c.sequencer.hasCurrentCard).toEqual(false);
-    });
-
-    test("Focusing a card that isn't first in the queue keeps the other cards", async () => {
-        const c = await UndoTestContext.create(
-            FlashcardReviewMode.Review,
-            `#flashcards ${clozeQuestion1}
-<!--SR:!2023-09-02,4,270!2023-09-02,5,270!2023-09-02,6,270-->`,
-        );
-        const card2 = c.sequencer.currentQuestion.cards[1];
-        expect(c.sequencer.focusCard(createCardMatch(card2), TopicPath.emptyPath)).toEqual(true);
-        expect(c.front).toMatch(clozeQuestion1Card2);
-        expect(c.remainingCount()).toEqual(3);
     });
 });
 
-describe("Redo", () => {
-    test("After two undos, both actions can be re-applied to their cards in order", async () => {
-        const c = await UndoTestContext.create(FlashcardReviewMode.Review, threeCardsText);
-        const q2 = c.sequencer.currentCard;
-        const review = await c.undoable(() => c.sequencer.processReview(ReviewResponse.Good));
-        const q1 = c.sequencer.currentCard;
-        const skip = await c.undoable(() => c.sequencer.skipCurrentCard());
-        expect(c.front).toEqual("Q3");
-        const textAfterReview: string = await c.file.read();
+test("Focusing a card that isn't first in the queue keeps the other cards", async () => {
+    const c = await UndoTestContext.create(
+        FlashcardReviewMode.Review,
+        `#flashcards ${clozeQuestion1}
+<!--SR:!2023-09-02,4,270!2023-09-02,5,270!2023-09-02,6,270-->`,
+    );
+    const [card1, card2] = c.sequencer.currentQuestion.cards;
+    expect(c.sequencer.focusCard(card2, TopicPath.emptyPath)).toEqual(true);
+    expect(c.front).toMatch(clozeQuestion1Card2);
+    expect(c.remainingCount()).toEqual(3);
 
-        await c.sequencer.undo(skip);
-        await c.sequencer.undo(review);
-        expect(c.front).toEqual("Q2");
-        expect(await c.file.read()).toEqual(c.originalText);
+    // A card that was answered isn't waiting for review anymore
+    await c.sequencer.processReview(ReviewResponse.Good);
+    expect(c.sequencer.focusCard(card2, TopicPath.emptyPath)).toEqual(false);
+    expect(c.sequencer.currentCard).toBe(card1);
+});
 
-        // Redo the review
-        expect(c.sequencer.focusCardObject(q2, review.sessionTopicPath)).toEqual(true);
-        await c.sequencer.processReview(ReviewResponse.Good);
-        expect(await c.file.read()).toEqual(textAfterReview);
+test("Redo re-applies the actions in order, followed by the same cards as before", async () => {
+    const c = await UndoTestContext.create(FlashcardReviewMode.Review, threeCardsText);
+    const review = await c.undoable(() => c.sequencer.processReview(ReviewResponse.Good));
+    const textAfterReview: string = await c.file.read();
+    const scheduleAfterReview = review.card.scheduleInfo;
+    expect(c.front).toEqual("Q1");
+    const skip = await c.undoable(() => c.sequencer.skipCurrentCard());
+    expect(c.front).toEqual("Q3");
 
-        // Redo the skip, even if another card came up first
-        expect(c.sequencer.focusCardObject(q1, skip.sessionTopicPath)).toEqual(true);
-        expect(c.sequencer.currentCard).toBe(q1);
-        c.sequencer.skipCurrentCard();
-        expect(c.front).toEqual("Q3");
-        expect(c.remainingCount()).toEqual(1);
+    await c.sequencer.undo(skip);
+    await c.sequencer.undo(review);
+    expect(c.front).toEqual("Q2");
+    expect(await c.file.read()).toEqual(c.originalText);
 
-        // A card that isn't waiting for review anymore can't be focused
-        expect(c.sequencer.focusCardObject(q2, TopicPath.emptyPath)).toEqual(false);
-        expect(c.front).toEqual("Q3");
-    });
+    await c.sequencer.redo(review);
+    expect(c.front).toEqual("Q1");
+    expect(review.card.scheduleInfo).toBe(scheduleAfterReview);
+    expect(await c.file.read()).toEqual(textAfterReview);
+
+    await c.sequencer.redo(skip);
+    expect(c.front).toEqual("Q3");
+    expect(c.remainingCount()).toEqual(1);
 });

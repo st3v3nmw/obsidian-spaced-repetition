@@ -1,0 +1,174 @@
+import { QuestionPostponementList } from "src/data/data-structures/card/questions/question-postponement-list";
+import { DeckTreeFilter } from "src/data/data-structures/deck/deck";
+import {
+    DeckOrder,
+    DeckTreeIterator,
+    RepItemOrder,
+} from "src/data/data-structures/deck/deck-tree-iterator";
+import { TopicPath } from "src/data/data-structures/deck/topic-path";
+import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
+import { HistoryRecorder } from "src/history/history-recorder";
+import { InMemoryHistoryStore } from "src/history/history-store";
+import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
+import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
+import { CardDueDateHistogram } from "src/scheduling/due-date-histogram";
+import {
+    FlashcardReviewMode,
+    FlashcardReviewSequencer,
+} from "src/scheduling/flashcard-review-sequencer";
+import ContentManager, {
+    SessionData,
+} from "src/ui/obsidian-ui-components/content-container/content-manager";
+
+import { UnitTestSRFile } from "../../helpers/unit-test-file";
+import { unitTestSetupStandardDataStoreAlgorithm } from "../../helpers/unit-test-setup";
+import { SampleItemDecks } from "../../sample-items";
+
+// What the user sees: the front of the card (or "[deck list]") now, and all of them so far
+export const ui = { shown: [] as string[], screen: "" };
+export const notices: string[] = [];
+
+function show(screen: string): void {
+    ui.screen = screen;
+    ui.shown.push(screen);
+}
+
+export function deckContainerMock() {
+    return {
+        DeckContainer: class {
+            closeList() {}
+            setUndoAvailable() {}
+            showList() {
+                show("[deck list]");
+            }
+        },
+    };
+}
+
+export function cardContainerMock() {
+    return {
+        CardContainer: class {
+            closeSession() {}
+            setUndoAvailable() {}
+            async openSession(sessionData: SessionData) {
+                show(sessionData.cardData.currentCard.front);
+            }
+            async drawCardFront(sessionData: SessionData) {
+                show(sessionData.cardData.currentCard.front);
+            }
+            async drawBack() {}
+        },
+    };
+}
+
+/**
+ * A review session over the cards of one note, with the real ContentManager, sequencer and iterator. Only Obsidian and
+ * the two containers that draw the cards and the deck list are replaced.
+ */
+export class Harness {
+    settings: SRSettings;
+    file: UnitTestSRFile;
+    store = new InMemoryHistoryStore();
+    postponed: QuestionPostponementList;
+    mode = FlashcardReviewMode.Review;
+    private cm: ContentManager;
+
+    constructor(
+        text: string,
+        private cardOrder: RepItemOrder = RepItemOrder.DueFirstSequential,
+        settings: Partial<SRSettings> = {},
+    ) {
+        this.settings = { ...DEFAULT_SETTINGS, ...settings };
+        unitTestSetupStandardDataStoreAlgorithm(this.settings);
+        this.file = new UnitTestSRFile(text, "note.md");
+        this.postponed = new QuestionPostponementList(null, this.settings, []);
+        ui.shown = [];
+        ui.screen = "";
+        notices.length = 0;
+    }
+
+    async loadReviewQueue(): Promise<FlashcardReviewSequencer> {
+        const histogram = new CardDueDateHistogram();
+        const seq = new FlashcardReviewSequencer(
+            this.mode,
+            new DeckTreeIterator(
+                {
+                    repItemOrder: this.cardOrder,
+                    deckOrder: DeckOrder.PrevDeckComplete_Sequential,
+                },
+                null,
+            ),
+            this.settings,
+            SRAlgorithm.getInstance(),
+            this.postponed,
+            histogram,
+        );
+        const tree = await SampleItemDecks.createDeckFromFile(this.file, new TopicPath(["Root"]));
+        histogram.calculateFromDeckTree(tree);
+        const remaining =
+            this.mode === FlashcardReviewMode.Cram
+                ? tree
+                : DeckTreeFilter.filterForRemainingRepItems(this.postponed, tree, this.mode);
+        seq.setDeckTree(tree, remaining);
+        return seq;
+    }
+
+    async open(): Promise<this> {
+        const uiManager = {
+            uiState: 0,
+            setSRViewInFocus() {},
+            setUIState(s: number) {
+                this.uiState = s;
+            },
+            getSRInFocusState: () => true,
+        };
+        const plugin = {
+            uiManager,
+            isInitialized: true,
+            dataManager: {
+                data: { settings: this.settings },
+                osrCore: { questionPostponementList: this.postponed },
+            },
+            historyRecorder: new HistoryRecorder(this.store, "dev1", () => true),
+        };
+        const loader = {
+            getReviewMode: () => this.mode,
+            setReviewMode: (m: FlashcardReviewMode) => (this.mode = m),
+            getSingleNote: (): null => null,
+            loadReviewQueue: () => this.loadReviewQueue(),
+        };
+        this.cm = new ContentManager(
+            {} as never,
+            plugin as never,
+            loader as never,
+            this.settings,
+            document.createElement("div"),
+        );
+        await this.cm.open();
+        return this;
+    }
+
+    async review(...responses: ReviewResponse[]): Promise<void> {
+        for (const response of responses) await this.cm._processReview(response);
+    }
+
+    async undo(times: number = 1): Promise<void> {
+        for (let i = 0; i < times; i++) await this.cm._undoLastAction();
+    }
+
+    async redo(times: number = 1): Promise<void> {
+        for (let i = 0; i < times; i++) await this.cm._redoLastUndoneAction();
+    }
+
+    async showDecks(): Promise<void> {
+        await this.cm["_showDecksList"]();
+    }
+
+    async changeMode(mode: FlashcardReviewMode): Promise<void> {
+        await this.cm["_changeReviewMode"](mode);
+    }
+
+    async startDeck(): Promise<void> {
+        await this.cm["_startReviewOfDeck"](this.cm["reviewSequencer"].originalDeckTree);
+    }
+}

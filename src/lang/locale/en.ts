@@ -58,8 +58,6 @@ const en: IBaseLocale = {
     UNDO_LAST_ACTION: "Undo last action",
     NOTHING_TO_UNDO: "Nothing to undo.",
     UNDO_DONE: "Undone: ${action}.",
-    UNDO_DONE_CARD_NOT_IN_QUEUE:
-        "Undone: ${action}. The card isn't part of this review session, so it isn't shown again here.",
     UNDO_ACTION_REVIEW: "review",
     UNDO_ACTION_SKIP: "skip",
     UNDO_ACTION_SUSPEND: "suspension",
@@ -67,8 +65,6 @@ const en: IBaseLocale = {
     REDO_LAST_ACTION: "Redo last undone action",
     NOTHING_TO_REDO: "Nothing to redo.",
     REDO_DONE: "Redone: ${action}.",
-    REDO_NOT_POSSIBLE:
-        "Can't redo: the card isn't waiting for review in this session anymore, or you left the cards.",
 
     // Usage history
     USAGE_HISTORY: "Usage history",

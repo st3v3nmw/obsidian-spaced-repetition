@@ -51,7 +51,6 @@ export interface IBaseLocale {
     UNDO_LAST_ACTION: string;
     NOTHING_TO_UNDO: string;
     UNDO_DONE: string;
-    UNDO_DONE_CARD_NOT_IN_QUEUE: string;
     UNDO_ACTION_REVIEW: string;
     UNDO_ACTION_SKIP: string;
     UNDO_ACTION_SUSPEND: string;
@@ -59,7 +58,6 @@ export interface IBaseLocale {
     REDO_LAST_ACTION: string;
     NOTHING_TO_REDO: string;
     REDO_DONE: string;
-    REDO_NOT_POSSIBLE: string;
 
     // Usage history
     USAGE_HISTORY: string;
