@@ -58,7 +58,7 @@ const uk: IBaseLocale = {
         "This action cannot be undone and might alter your notes in unwanted ways. Are you sure you want to delete this card?",
     SUSPEND_CARD: "Suspend card",
     CARD_SUSPENDED:
-        'Card suspended. It won\'t be shown again until you run "Unsuspend flashcards in this note" on its note.',
+        'Card suspended. To bring it back, undo or run "Unsuspend flashcards in this note".',
     NEW: "Нові",
 
     // Intervals and dates

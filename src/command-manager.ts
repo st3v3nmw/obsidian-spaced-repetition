@@ -535,7 +535,11 @@ export class CommandManager {
                     void this.plugin.dataManager
                         .unsuspendCardsInNote(openFile)
                         .then((unsuspendedCount: number) => {
-                            new Notice(t("CARDS_UNSUSPENDED", { count: unsuspendedCount }));
+                            new Notice(
+                                unsuspendedCount === 0
+                                    ? t("NO_SUSPENDED_CARDS")
+                                    : t("CARDS_UNSUSPENDED", { count: unsuspendedCount }),
+                            );
                         });
                 }
                 return true;

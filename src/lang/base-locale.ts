@@ -55,6 +55,7 @@ export interface IBaseLocale {
     UNDO_ACTION_SKIP: string;
     UNDO_ACTION_SUSPEND: string;
     UNDO_FAILED: string;
+    REDO_FAILED: string;
     REDO_LAST_ACTION: string;
     NOTHING_TO_REDO: string;
     REDO_DONE: string;
@@ -157,6 +158,7 @@ export interface IBaseLocale {
     // Commands
     UNSUSPEND_CARDS_IN_NOTE: string;
     CARDS_UNSUSPENDED: string;
+    NO_SUSPENDED_CARDS: string;
     REVIEW_NOTE_DIFFICULTY_CMD: string;
     REVIEW_CARD_DIFFICULTY_CMD: string;
     CRAM_ALL_CARDS: string;
