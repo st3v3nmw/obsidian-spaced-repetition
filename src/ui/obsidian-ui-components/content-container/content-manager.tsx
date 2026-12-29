@@ -285,7 +285,7 @@ export default class ContentManager {
         this._markCardShown();
         await this.cardContainer.openSession(this.sessionData, this.settings);
         this._updateUndoAvailability();
-        await this._recordCardShown();
+        this._recordCardShown();
     }
 
     private async _showNextCard(): Promise<void> {
@@ -344,7 +344,7 @@ export default class ContentManager {
             this._markCardShown();
             await this.cardContainer.drawCardFront(this.sessionData, this.settings);
             this._updateUndoAvailability();
-            await this._recordCardShown();
+            this._recordCardShown();
         } else {
             await this._showDecksList(true);
         }
@@ -431,16 +431,17 @@ export default class ContentManager {
             t("DELETE_CARD"),
             t("DELETE_CARD_CONFIRMATION"),
             t("CANCEL"),
-            async () => {
-                if (this.sessionData === null || this.reviewSequencer === null) return;
-                const card: Card = this._getCurrentCard();
-                await this._recordCardEvent(card, this._getCurrentDeckTopicPath(), (ref) => ({
-                    type: "card_deleted",
-                    ...ref,
-                }));
-                await this.reviewSequencer.deleteCurrentCardFromNote();
-                await this._showNextCard();
-            },
+            () =>
+                this._runSerialized(async () => {
+                    if (this.sessionData === null || this.reviewSequencer === null) return;
+                    const card: Card = this._getCurrentCard();
+                    await this._recordCardEvent(card, this._getCurrentDeckTopicPath(), (ref) => ({
+                        type: "card_deleted",
+                        ...ref,
+                    }));
+                    await this.reviewSequencer.deleteCurrentCardFromNote();
+                    await this._showNextCard();
+                }),
         ).open();
     }
 
@@ -473,7 +474,7 @@ export default class ContentManager {
             this._determineButtonSchedule.bind(this),
         );
 
-        await this._recordCardEvent(card, deck, (ref) => ({
+        await this._recordCardEventInTurn(card, deck, (ref) => ({
             type: "answer_shown",
             ...ref,
             msSinceCardShown,
@@ -498,13 +499,16 @@ export default class ContentManager {
         );
         await editModal
             .then(async (modifiedCardText) => {
+                await this._runSerialized(async () => {
+                    if (this.reviewSequencer === null) return;
+                    await this.reviewSequencer.updateCurrentQuestionTextAndCards(modifiedCardText);
+                    await this._recordCardEvent(
+                        this._getCurrentCard(),
+                        this._getCurrentDeckTopicPath(),
+                        (ref) => ({ type: "card_edited", ...ref }),
+                    );
+                });
                 if (this.reviewSequencer === null) return;
-                await this.reviewSequencer.updateCurrentQuestionTextAndCards(modifiedCardText);
-                await this._recordCardEvent(
-                    this._getCurrentCard(),
-                    this._getCurrentDeckTopicPath(),
-                    (ref) => ({ type: "card_edited", ...ref }),
-                );
                 this.uiManager.setUIState(currentUIState);
 
                 if (this.sessionData !== null) {
@@ -529,7 +533,7 @@ export default class ContentManager {
         if (this.reviewSequencer === null) return;
         const currentQuestion = this.reviewSequencer.currentQuestion;
         if (!currentQuestion) return;
-        await this._recordCardEvent(
+        await this._recordCardEventInTurn(
             this._getCurrentCard(),
             this._getCurrentDeckTopicPath(),
             (ref) => ({ type: "card_opened_in_note", ...ref }),
@@ -607,7 +611,7 @@ export default class ContentManager {
             this.sessionData.cardData.currentCard.scheduleInfo,
             this.sessionData.currentNote.file.path,
         );
-        void this._recordCardEvent(
+        void this._recordCardEventInTurn(
             this._getCurrentCard(),
             this._getCurrentDeckTopicPath(),
             (ref) => ({ type: "card_info_viewed", ...ref }),
@@ -921,8 +925,8 @@ export default class ContentManager {
     };
 
     /**
-     * Runs actions that change the review queue one after another, so that e.g. an undo pressed while a review is
-     * still being saved applies to that review.
+     * Runs actions that change the review queue or write to a note one after another, so that e.g. an undo pressed while a
+     * review is still being saved applies to that review. An action must not wait for another call of this.
      */
     private _runSerialized(action: () => Promise<void>): Promise<void> {
         const result: Promise<void> = this.actionQueue.then(action);
@@ -941,7 +945,8 @@ export default class ContentManager {
     }
 
     /**
-     * Records an event about a card. The card gets an id first, if it doesn't have one yet.
+     * Records an event about a card. The card gets an id first, if it doesn't have one yet. As this writes to the note, it
+     * must only be called from within _runSerialized(). Otherwise, an answer saved at the same time could be lost.
      *
      * @returns The event, or null if recording the usage history is disabled.
      */
@@ -956,12 +961,27 @@ export default class ContentManager {
         return await recorder.record(createPayload(ref), this.sessionId);
     }
 
-    private async _recordCardShown(): Promise<void> {
+    private _recordCardEventInTurn<P extends HistoryEventPayload>(
+        card: Card,
+        deck: TopicPath | null,
+        createPayload: (ref: CardRef) => P,
+    ): Promise<void> {
+        return this._runSerialized(async () => {
+            await this._recordCardEvent(card, deck, createPayload);
+        });
+    }
+
+    /**
+     * Not awaited by the caller: the card can be answered already, and Obsidian ignores clicks on a button until its last
+     * click has been handled.
+     */
+    private _recordCardShown(): void {
         const card: Card = this._getCurrentCard();
-        await this._recordCardEvent(card, this._getCurrentDeckTopicPath(), (ref) => ({
+        const mode = reviewModeName(this.reviewMode);
+        void this._recordCardEventInTurn(card, this._getCurrentDeckTopicPath(), (ref) => ({
             type: "card_shown",
             ...ref,
-            mode: reviewModeName(this.reviewMode),
+            mode,
             isNew: card.isNew,
             schedule: serializeSchedule(card.scheduleInfo),
         }));

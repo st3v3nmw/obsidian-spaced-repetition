@@ -1,7 +1,7 @@
 import moment from "moment";
 
 import { RepItemOrder } from "src/data/data-structures/deck/deck-tree-iterator";
-import { HistoryEvent } from "src/history/history-events";
+import { CardReviewedPayload, HistoryEvent } from "src/history/history-events";
 import { computeUsageStats, createDayKeyFunction } from "src/history/usage-stats";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
@@ -235,6 +235,35 @@ describe("Usage history", () => {
         const lines: string[] = h.file.content.split("\n");
         expect(lines[lines.indexOf("#flashcards Q2::A2") + 1]).toMatch(/^<!--SR:!2023-09-/);
         expect(lines[lines.indexOf("#flashcards Q3::A3") + 1]).not.toMatch(/^<!--SR:!2023-09-/);
+    });
+
+    test("Answers given while the note is still being written are saved", async () => {
+        const h = new Harness(cards(4));
+        const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        jest.spyOn(h.file, "read").mockImplementation(async () => {
+            await sleep(5);
+            return h.file.content;
+        });
+        jest.spyOn(h.file, "write").mockImplementation(async (content) => {
+            await sleep(5);
+            h.file.content = content;
+        });
+
+        const actions: Promise<unknown>[] = [h.open()];
+        for (const front of ["Q1", "Q2", "Q3", "Q4"]) {
+            while (ui.screen !== front) await sleep(1);
+            actions.push(h.showAnswer(), h.review(Good));
+        }
+        await Promise.all(actions);
+
+        expect(ui.screen).toEqual("[deck list]");
+        const ids = reviewEvents(h).map((event) => (event as CardReviewedPayload).cardId);
+        expect(new Set(ids).size).toEqual(4);
+        expect(h.file.content).toEqual(
+            ids
+                .map((id, i) => `${cards(4).split("\n")[i]}\n<!--SR:!2023-09-09,3,250,id=${id}-->`)
+                .join("\n"),
+        );
     });
 
     test("Notes with Windows line breaks can be reviewed", async () => {
