@@ -71,7 +71,7 @@ How fast you forget differs from the average that the default parameters of FSRS
 - **Test:** the weights are first fitted to the older 80% of the reviews, and have to predict the newest 20% better than the current weights do. Only then they are fitted to all reviews and used. Otherwise nothing changes.
 - **Your cards:** due dates stay as they are. The next time you review a card, its memory state is recalculated from the history with the new weights, so its next interval already fits them. Cards without a complete history continue from the memory state in the note.
 
-Under **Settings > Scheduling > FSRS-7 weights**, you can see the result of the last fit, start one yourself, enter weights from another optimizer, or go back to the default weights. Weights you entered yourself are replaced by the next automatic fit if that one is better, so turn off **Fit FSRS-7 to your reviews** to keep them.
+Under **Settings > Scheduling > FSRS advanced settings > FSRS-7 weights**, you can see the result of the last fit, start one yourself, enter weights from another optimizer, or go back to the default weights. Weights you entered yourself are replaced by the next automatic fit if that one is better, so turn off **Fit FSRS-7 to your reviews** to keep them.
 
 The weights apply to FSRS-7 cards only. They are a part of the plugin's settings, so they sync to your other devices together with these.
 

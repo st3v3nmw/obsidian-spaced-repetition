@@ -749,18 +749,20 @@ body:not(.is-mobile) #sr-modal-view {
   }
 }
 .sr-settings-tab {
-  & .sr-main-page {
-    & .setting-item {
-      flex-direction: row !important;
-      align-items: center !important;
-      & .setting-item-info {
-        align-self: unset !important;
-      }
-      & .setting-item-control {
-        width: unset !important;
-        justify-content: flex-end !important;
-      }
+  & .sr-main-page .setting-item,
+  & .setting-item.sr-settings-subpage-setting {
+    flex-direction: row !important;
+    align-items: center !important;
+    & .setting-item-info {
+      align-self: unset !important;
     }
+    & .setting-item-control {
+      width: unset !important;
+      justify-content: flex-end !important;
+    }
+  }
+  & .sr-settings-subpage-setting {
+    cursor: pointer;
   }
 }
 .is-phone .modal .sr-settings-tab {

@@ -7,6 +7,7 @@ import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
 import { DataPage } from "src/ui/obsidian-ui-components/content-container/settings-page/data-page";
 import { FlashcardsPage } from "src/ui/obsidian-ui-components/content-container/settings-page/flashcards-page";
+import { FsrsPage } from "src/ui/obsidian-ui-components/content-container/settings-page/fsrs-page";
 import { MainPage } from "src/ui/obsidian-ui-components/content-container/settings-page/main-page";
 import { NotesPage } from "src/ui/obsidian-ui-components/content-container/settings-page/notes-page";
 import { SchedulingPage } from "src/ui/obsidian-ui-components/content-container/settings-page/scheduling-page";
@@ -26,6 +27,7 @@ export type SettingsPageType =
     | "flashcards-page"
     | "notes-page"
     | "scheduling-page"
+    | "fsrs-page"
     | "ui-preferences-page"
     | "data-page"
     | "statistics-page"
@@ -41,6 +43,7 @@ export const SettingsPageTypesArray: ReadonlyArray<SettingsPageType> = [
     "flashcards-page",
     "notes-page",
     "scheduling-page",
+    "fsrs-page",
     "ui-preferences-page",
     "data-page",
     "statistics-page",
@@ -63,6 +66,8 @@ export function getPageName(pageType: SettingsPageType): string {
             return t("NOTES");
         case "scheduling-page":
             return t("SCHEDULING");
+        case "fsrs-page":
+            return t("FSRS_ADVANCED_SETTINGS");
         case "ui-preferences-page":
             return t("UI");
         case "data-page":
@@ -90,6 +95,8 @@ export function getPageIcon(pageType: SettingsPageType): string {
             return "book-text";
         case "scheduling-page":
             return "calendar";
+        case "fsrs-page":
+            return "sliders-horizontal";
         case "ui-preferences-page":
             return "presentation";
         case "data-page":
@@ -237,6 +244,27 @@ export class SettingsPageManager {
                                 this.openPage(pageType);
                             },
                             this.scrollListener.bind(this),
+                        ),
+                    );
+                    break;
+                case "fsrs-page":
+                    this.pages.push(
+                        new FsrsPage(
+                            newPageContainerEl,
+                            this.plugin,
+                            this.settingsManager,
+                            this.dataManager,
+                            pageType,
+                            (callback: () => unknown) => {
+                                this.applySettingsUpdate(callback);
+                            },
+                            this.display,
+                            (pageType: SettingsPageType) => {
+                                this.openPage(pageType);
+                            },
+                            (scrollPosition: number) => {
+                                this.scrollListener(scrollPosition);
+                            },
                         ),
                     );
                     break;

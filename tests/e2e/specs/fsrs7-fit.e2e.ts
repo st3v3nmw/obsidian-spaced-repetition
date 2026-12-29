@@ -48,14 +48,26 @@ async function weightsSetting() {
             if (!setting) throw new Error(`no "${name}" in the settings`);
             return setting;
         };
+        const openPage = () =>
+            root.querySelector(".sr-settings-page:not(.sr-is-hidden) .sr-settings-page-header")
+                ?.textContent;
         find(".sr-settings-page-title-setting", "Scheduling").click();
+        find(".setting-item", "FSRS advanced settings").click();
+        const page = openPage();
         await new Promise((resolve) => setTimeout(resolve, 1000));
         const setting = find(".setting-item", "FSRS-7 weights");
-        return {
+        const result = {
+            page,
             description: setting.querySelector(".setting-item-description")?.textContent,
             weights: setting.querySelector("textarea")?.value,
             canFit: !setting.querySelector("button")?.disabled,
+            pageBefore: "",
         };
+        root.querySelector<HTMLElement>(
+            ".sr-settings-page:not(.sr-is-hidden) .sr-settings-page-back-button",
+        )?.click();
+        result.pageBefore = openPage() ?? "";
+        return result;
     });
 }
 
@@ -90,6 +102,8 @@ describe("Fitting FSRS-7 to the usage history", function () {
         expect(settings.fsrs7Weights).toBeNull();
 
         const setting = await weightsSetting();
+        expect(setting.page).toBe("FSRS advanced settings");
+        expect(setting.pageBefore).toBe("Scheduling");
         expect(setting.description).toContain("445 usable reviews, a fit needs 1000");
         expect(setting.canFit).toBe(false);
     });

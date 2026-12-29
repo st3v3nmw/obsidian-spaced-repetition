@@ -355,6 +355,8 @@ const en: IBaseLocale = {
     CHECK_ALGORITHM_WIKI:
         'For more information, check the <a href="${algoUrl}">algorithm details</a>.',
     SM2_OSR_VARIANT: "OSR's variant of SM-2",
+    FSRS_ADVANCED_SETTINGS: "FSRS advanced settings",
+    FSRS_ADVANCED_SETTINGS_DESC: "Desired retention, and fitting FSRS-7 to your reviews.",
     FSRS7_AUTO_FIT: "Fit FSRS-7 to your reviews",
     FSRS7_AUTO_FIT_DESC:
         "Adjusts the FSRS-7 weights to your memory, using the usage history. It starts once the history has ${minimum} usable reviews, and repeats whenever there are 25% more. New weights are only used if they predict your newest reviews better than the current ones. Everything is calculated on this device.",

@@ -302,6 +302,8 @@ export interface IBaseLocale {
     ALGORITHM: string;
     CHECK_ALGORITHM_WIKI: string;
     SM2_OSR_VARIANT: string;
+    FSRS_ADVANCED_SETTINGS: string;
+    FSRS_ADVANCED_SETTINGS_DESC: string;
     FSRS7_AUTO_FIT: string;
     FSRS7_AUTO_FIT_DESC: string;
     FSRS7_WEIGHTS: string;
