@@ -66,10 +66,11 @@ class ButtonComponent {
     }
 }
 
+const moment = require("moment");
+jest.spyOn(moment, "locale");
+
 module.exports = {
-    moment: {
-        locale: jest.fn(() => "en"),
-    },
+    moment,
     PluginSettingTab: jest.fn().mockImplementation(),
     Platform: {
         get isMobile() {

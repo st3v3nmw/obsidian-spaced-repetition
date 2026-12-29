@@ -1,6 +1,7 @@
-import moment, { Moment } from "moment";
+import type { Moment } from "moment";
 
 import { ALLOWED_DATE_FORMATS, PREFERRED_DATE_FORMAT } from "src/data/constants";
+import { moment } from "src/utils/moment";
 
 // TODO: Remove moment & use the obsidian one -> Check docs
 

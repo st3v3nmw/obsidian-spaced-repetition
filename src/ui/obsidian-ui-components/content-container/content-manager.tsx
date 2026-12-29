@@ -1,4 +1,3 @@
-import { now } from "moment";
 import { App, MarkdownView, Notice, Platform } from "obsidian";
 
 import { DataManager } from "src/data/data-manager";
@@ -326,7 +325,7 @@ export default class ContentManager {
         )
             return;
 
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             this.lastPressedOnProcessReview &&
             timeNow - this.lastPressedOnProcessReview <
@@ -352,7 +351,7 @@ export default class ContentManager {
     public async _showAnswer() {
         if (this.sessionData === null) return;
 
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             this.lastPressedOnProcessReview &&
             timeNow - this.lastPressedOnProcessReview <
@@ -473,7 +472,7 @@ export default class ContentManager {
         if (this.reviewSequencer === null)
             throw new Error("Cannot suspend card: no review session is open");
 
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             timeNow - this.lastPressedOnProcessReview <
             this.dataManager.data.settings.reviewButtonDelay
@@ -497,7 +496,7 @@ export default class ContentManager {
 
     public async _processReview(response: ReviewResponse): Promise<void> {
         if (this.reviewSequencer === null) return;
-        const timeNow = now();
+        const timeNow = Date.now();
         if (
             timeNow - this.lastPressedOnProcessReview <
             this.dataManager.data.settings.reviewButtonDelay
