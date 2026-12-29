@@ -29,6 +29,14 @@
     color: var(--text-muted);
 }
 
+.sr-chart-summary {
+    text-align: center;
+}
+
+.sr-chart-summary--right {
+    text-align: right;
+}
+
 /* MARK: gridjs -> NoteStatsComponent */
 
 .gridjs *,

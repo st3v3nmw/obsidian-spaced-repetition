@@ -117,6 +117,12 @@ body .sr-deck-container .sr-tree-stats-count.sr-fg-yellow {
     var(--safe-area-inset-bottom)
   );
 }
+.sr-tab-view-content {
+  width: var(--sr-view-width);
+  max-width: var(--sr-view-width);
+  height: var(--sr-view-height);
+  max-height: var(--sr-view-height);
+}
 .sr-tab-view-content.sr-center-view {
   margin: auto;
 }
@@ -836,6 +842,12 @@ body:not(.is-phone) .sr-settings-page-content {
 }
 .sr-chart-canvas-container {
   color: var(--text-muted);
+}
+.sr-chart-summary {
+  text-align: center;
+}
+.sr-chart-summary--right {
+  text-align: right;
 }
 .gridjs *,
 .gridjs :after,
