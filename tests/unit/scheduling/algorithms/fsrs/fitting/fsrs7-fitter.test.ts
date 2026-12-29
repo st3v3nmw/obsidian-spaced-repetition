@@ -2,7 +2,6 @@ import { FSRS7_DEFAULT_WEIGHTS } from "ts-fsrs/models/fsrs-7";
 
 import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
 import { HistoryEvent } from "src/history/history-events";
-import { InMemoryHistoryStore } from "src/history/history-store";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { Fsrs7FitResult } from "src/scheduling/algorithms/fsrs/fitting/fit-weights";
 import {
@@ -12,6 +11,7 @@ import {
 import { Fsrs7MemoryStates } from "src/scheduling/algorithms/fsrs/fitting/memory-states";
 
 import { simulateLearner } from "../../../../../simulated-learner";
+import { InMemoryHistoryStore } from "../../../../helpers/in-memory-history-store";
 
 const LEARNER = simulateLearner({
     seed: 1,
