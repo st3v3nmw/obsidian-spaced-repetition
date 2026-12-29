@@ -1,13 +1,13 @@
 import { Card } from "src/data/data-structures/card/card";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
-import { DEFAULT_SETTINGS } from "src/data/settings";
+import { DEFAULT_SETTINGS, SRSettings } from "src/data/settings";
+import { createHistoryRecorder } from "src/history/create-history-recorder";
 import { CardReviewedPayload, HistoryEvent, HistoryEventPayload } from "src/history/history-events";
 import { normalizeVaultFolderPath, resolveHistoryFolder } from "src/history/history-folder";
 import { HistoryRecorder } from "src/history/history-recorder";
 import {
     AdapterHistoryStore,
     HistoryFileAdapter,
-    InMemoryHistoryStore,
     parseHistoryFile,
 } from "src/history/history-store";
 import {
@@ -22,6 +22,7 @@ import { Note } from "src/note/note";
 import { NoteFileLoader } from "src/note/note-file-loader";
 import { TextDirection } from "src/utils/strings";
 
+import { InMemoryHistoryStore } from "../helpers/in-memory-history-store";
 import { UnitTestSRFile } from "../helpers/unit-test-file";
 import { unitTestSetupStandardDataStoreAlgorithm } from "../helpers/unit-test-setup";
 
@@ -402,6 +403,77 @@ describe("HistoryRecorder", () => {
     });
 });
 
+describe("createHistoryRecorder", () => {
+    const DEVICE_ID_KEY = "spaced-repetition-history-device-id";
+
+    // Creates the recorder like the plugin does when it starts, on a device with the given local storage
+    function setup(
+        localStorage: Record<string, unknown> = {},
+        settings: Partial<SRSettings> = {},
+        manifest: { dir?: string } = { dir: ".obsidian/plugins/sr" },
+    ) {
+        const adapter = new FakeAdapter();
+        const app = {
+            vault: { adapter },
+            loadLocalStorage: (key: string): unknown => localStorage[key] ?? null,
+            saveLocalStorage: (key: string, value: unknown) => {
+                localStorage[key] = value;
+            },
+        };
+        const settingsManager = { settings: { ...DEFAULT_SETTINGS, ...settings } };
+        const create = () =>
+            createHistoryRecorder({ app, manifest } as never, settingsManager as never);
+        return { adapter, localStorage, settings: settingsManager.settings, create };
+    }
+
+    test("A new device gets an id, which is kept and names its files", async () => {
+        const { adapter, localStorage, create } = setup();
+        const first = await create().record({ type: "deck_list_shown" }, "s1");
+        const deviceId = localStorage[DEVICE_ID_KEY] as string;
+        expect(deviceId).toMatch(/^[0-9a-z]{8}$/);
+
+        // The next start of the plugin
+        const second = await create().record({ type: "deck_list_shown" }, "s2");
+        expect([first.device, second.device]).toEqual([deviceId, deviceId]);
+        expect(localStorage).toEqual({ [DEVICE_ID_KEY]: deviceId });
+
+        const files = [...adapter.files.keys()];
+        expect(files).toHaveLength(1);
+        expect(files[0]).toMatch(
+            new RegExp(`^\\.obsidian/plugins/sr/history/events-\\d{4}-\\d{2}-${deviceId}\\.jsonl$`),
+        );
+    });
+
+    test.each(["", "Dev 1", "../dev1", 42])("The invalid device id %j is rejected", (stored) => {
+        const { localStorage, create } = setup({ [DEVICE_ID_KEY]: stored });
+        expect(create).toThrow(
+            `Invalid usage history device id in local storage: ${JSON.stringify(stored)}`,
+        );
+        expect(localStorage).toEqual({ [DEVICE_ID_KEY]: stored });
+    });
+
+    test("Stores the history in the folder from the settings", () => {
+        const { create } = setup({}, { usageHistoryFolder: "/Spaced Repetition/log/" });
+        expect(create().store.location).toEqual("Spaced Repetition/log");
+    });
+
+    test("Turning the recording off and on applies right away", async () => {
+        const { adapter, settings, create } = setup({}, { recordUsageHistory: false });
+        const recorder = create();
+        expect(await recorder.record({ type: "deck_list_shown" }, "s1")).toBeNull();
+        expect(adapter.files.size).toEqual(0);
+
+        settings.recordUsageHistory = true;
+        expect(await recorder.record({ type: "deck_list_shown" }, "s1")).not.toBeNull();
+        expect(adapter.files.size).toEqual(1);
+    });
+
+    test("The plugin's folder must be known", () => {
+        const { create } = setup({}, {}, {});
+        expect(create).toThrow("The plugin's folder is unknown");
+    });
+});
+
 describe("computeUsageStats", () => {
     const dayKeyOf = createDayKeyFunction("00:00:00");
 
@@ -504,6 +576,32 @@ describe("computeUsageStats", () => {
         expect(day.undone).toEqual(2);
         // The time spent on undone actions still counts
         expect(day.timeMs).toEqual(2_500);
+    });
+
+    test("Suspended cards are counted, unless the suspension was undone", () => {
+        const start = localTs(2026, 11, 8, 10);
+        const suspend = (ts: number) =>
+            makeEvent({ type: "card_suspended", ...cardRef, msSinceCardShown: 100 }, ts);
+        const undone = suspend(start + 1_000);
+        const events: HistoryEvent[] = [
+            suspend(start),
+            undone,
+            makeEvent(
+                {
+                    type: "action_undone",
+                    undoneEventId: undone.id,
+                    undoneEventType: "card_suspended",
+                    cardId: "c1",
+                    notePath: "a.md",
+                },
+                start + 2_000,
+            ),
+        ];
+
+        const day = computeUsageStats(events, dayKeyOf, "2026-11-08").days[0];
+        expect(day.suspended).toEqual(1);
+        expect(day.undone).toEqual(1);
+        expect(day.reviews).toEqual(0);
     });
 
     test("A redone action counts once", () => {
