@@ -327,6 +327,12 @@ describe("Undo in review mode", () => {
         await c.sequencer.processReview(ReviewResponse.Good);
 
         await expect(c.sequencer.undo(snapshot)).rejects.toThrow(/never completed/);
+        await expect(c.sequencer.redo(snapshot)).rejects.toThrow(/never completed/);
+
+        c.sequencer.completeUndoSnapshot(snapshot);
+        expect(() => c.sequencer.completeUndoSnapshot(snapshot)).toThrow(/already completed/);
+        await c.sequencer.undo(snapshot);
+        expect(await c.file.read()).toEqual(c.originalText);
     });
 });
 
@@ -442,4 +448,41 @@ test("Redo re-applies the actions in order, followed by the same cards as before
     await c.sequencer.redo(skip);
     expect(c.front).toEqual("Q3");
     expect(c.remainingCount()).toEqual(1);
+});
+
+test("Redoing a review that buried the siblings buries them again", async () => {
+    const c = await UndoTestContext.create(
+        FlashcardReviewMode.Review,
+        `#flashcards ${clozeQuestion1}
+<!--SR:!2023-09-02,4,270!2023-09-02,5,270!2023-09-02,6,270-->
+
+#flashcards Q1::A1`,
+        { ...DEFAULT_SETTINGS, burySiblingCards: true },
+    );
+    const review = await c.undoable(() => c.sequencer.processReview(ReviewResponse.Good));
+    const buried: string[] = [...c.postponementList.list];
+    expect(buried).toHaveLength(1);
+    await c.sequencer.undo(review);
+    expect(c.postponementList.list).toEqual([]);
+    const write = jest.spyOn(c.postponementList, "write");
+
+    await c.sequencer.redo(review);
+    expect(c.postponementList.list).toEqual(buried);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(c.front).toEqual("Q1");
+    expect(c.remainingCount()).toEqual(1);
+
+    // They stay buried when the review is opened again, and undoing it once more brings them back
+    await c.reload();
+    expect(c.remainingCount()).toEqual(1);
+    await restoreUndoSnapshotPersistentState(review, c.postponementList);
+    await c.reload();
+    expect(c.remainingCount()).toEqual(4);
+});
+
+test("Un-burying a question that isn't buried is an error", async () => {
+    const c = await UndoTestContext.create(FlashcardReviewMode.Review, threeCardsText);
+    expect(() => c.postponementList.removeTextHash("abc")).toThrow(
+        '"abc" is not in the postponement list',
+    );
 });

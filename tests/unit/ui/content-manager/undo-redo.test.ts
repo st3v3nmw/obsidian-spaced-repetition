@@ -48,7 +48,7 @@ jest.mock("src/utils/platform-detector", () => ({
     default: () => ({ isMobile: false }),
 }));
 
-const { Again, Hard, Good, Easy } = ReviewResponse;
+const { Again, Hard, Good, Easy, Reset } = ReviewResponse;
 
 function cards(count: number): string {
     return Array.from({ length: count }, (_, i) => `#flashcards Q${i + 1}::A${i + 1}`).join("\n");
@@ -212,6 +212,14 @@ describe("Usage history", () => {
         await h.redo();
         expect(countReviews()).toEqual(1);
         expect(reviewEvents(h)).toHaveLength(1);
+    });
+
+    test("Each answer is recorded under its own name", async () => {
+        const h = await new Harness(cards(5)).open();
+        await h.review(Again, Hard, Good, Easy, Reset);
+        expect(reviewEvents(h)).toMatchObject(
+            ["again", "hard", "good", "easy", "reset"].map((response) => ({ response })),
+        );
     });
 
     test("If the history can't be written, the next answer still goes to the card on screen", async () => {

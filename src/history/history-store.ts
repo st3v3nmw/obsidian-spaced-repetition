@@ -254,25 +254,3 @@ export class AdapterHistoryStore implements IHistoryStore {
         return { events: sortEventsByTime(events), corruptLines };
     }
 }
-
-/**
- * Keeps the history in memory only. Used for unit tests.
- */
-export class InMemoryHistoryStore implements IHistoryStore {
-    public readonly location: string = "memory";
-
-    public events: HistoryEvent[] = [];
-
-    append(event: HistoryEvent): Promise<void> {
-        this.events.push(event);
-        return Promise.resolve();
-    }
-
-    readAll(): Promise<HistoryReadResult> {
-        return Promise.resolve({ events: sortEventsByTime([...this.events]), corruptLines: [] });
-    }
-
-    moveTo(_folder: string): Promise<number> {
-        return Promise.resolve(0);
-    }
-}
