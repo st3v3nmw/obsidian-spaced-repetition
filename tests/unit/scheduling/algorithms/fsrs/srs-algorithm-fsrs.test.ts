@@ -137,6 +137,14 @@ test("SM-2 schedules move to FSRS-7 on update", () => {
     expect(result.formatScheduleAsSRHtmlComment()).toMatch(/^!fsrs7,/);
 });
 
+test("Schedules of an unknown algorithm are rejected", () => {
+    const algorithm = new SrsAlgorithmFsrs(DEFAULT_SETTINGS);
+    const unknown = { algorithmType: "SM-99" } as never;
+    expect(() =>
+        algorithm.cardCalcUpdatedSchedule(ReviewResponse.Good, unknown, new CardDueDateHistogram()),
+    ).toThrow("Unsupported schedule for FSRS: SM-99");
+});
+
 test("SM-2 cards reviewed on their due date are predicted to be recalled with 90%", () => {
     const algorithm = new SrsAlgorithmFsrs(DEFAULT_SETTINGS);
     // Due today (2023-09-06), so the converted FSRS-7 state predicts 90% recall now

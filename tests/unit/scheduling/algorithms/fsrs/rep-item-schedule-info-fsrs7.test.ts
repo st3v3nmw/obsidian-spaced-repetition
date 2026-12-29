@@ -147,4 +147,11 @@ describe("SM-2 schedules converted to FSRS-7", () => {
         expect(actual.interval).toEqual(1);
         expect(actual.lastReview.format("YYYY-MM-DD")).toEqual("2023-09-09");
     });
+
+    test("throw for an interval that is too long for any stability", () => {
+        const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 1_000_000, 250);
+        expect(() => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2)).toThrow(
+            "No FSRS-7 stability fits the SM-2 interval of 1000000 days",
+        );
+    });
 });
