@@ -373,8 +373,6 @@ const en: IBaseLocale = {
         "Last fit: ${date}, to ${count} reviews. The weights were not changed, as new ones didn't predict your newest ${tested} reviews better (log loss ${fitted} instead of ${current}, lower is better).",
     FSRS7_FIT_NOW: "Fit now",
     FSRS7_FITTING: "Fitting...",
-    FSRS7_FITTED_NOTICE:
-        "FSRS-7 was fitted to your reviews. The next intervals are calculated with the new weights.",
     SWITCH_TO_FSRS_ALGORITHM: "Switch flashcard algorithm to FSRS?",
     CONFIRM_FSRS_ALGORITHM_SWITCH:
         "Switching to FSRS may cause unforseen data loss, as it is still not tested enough! Switching changes how flashcard scheduling data is formatted as cards are reviewed. this means that rewritten cards in the FSRS format, will require a lot more parameters and thus a longer, more intrusive, scheduling data comment. There is best effort backwards compatibility for the scheduling comments, in case you might want to switch back to OSR. This means your scheduling data will be rewritten to the OSR format once you review a card with OSR enabled.",

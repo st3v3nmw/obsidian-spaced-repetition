@@ -316,7 +316,6 @@ export interface IBaseLocale {
     FSRS7_FIT_REJECTED: string;
     FSRS7_FIT_NOW: string;
     FSRS7_FITTING: string;
-    FSRS7_FITTED_NOTICE: string;
     SWITCH_TO_FSRS_ALGORITHM: string;
     CONFIRM_FSRS_ALGORITHM_SWITCH: string;
     BASE_EASE: string;

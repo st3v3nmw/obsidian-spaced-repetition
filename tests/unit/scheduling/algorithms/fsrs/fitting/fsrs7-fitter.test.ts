@@ -58,7 +58,6 @@ function setup(predictions: number, overrides: Partial<SRSettings> = {}) {
         applied: null as { weights: number[] | null; memoryStates: Fsrs7MemoryStates } | null,
         fit: jest.fn((): Promise<Fsrs7FitResult> => Promise.resolve(h.result)),
         save: jest.fn(() => Promise.resolve()),
-        onAutomaticFit: jest.fn(),
         fitter: null as Fsrs7Fitter,
     };
     h.fitter = new Fsrs7Fitter({
@@ -70,7 +69,6 @@ function setup(predictions: number, overrides: Partial<SRSettings> = {}) {
         applyWeights: (memoryStates) => {
             h.applied = { weights: settings.fsrs7Weights, memoryStates };
         },
-        onAutomaticFit: h.onAutomaticFit,
     });
     return h;
 }
@@ -95,7 +93,6 @@ test("Fits by itself with enough history, and uses the better weights", async ()
     expect(h.settings.fsrs7Weights).toEqual(NEW_WEIGHTS);
     expect(h.settings.fsrs7LastFit).toMatchObject({ predictions: 1000, accepted: true });
     expect(h.save).toHaveBeenCalled();
-    expect(h.onAutomaticFit).toHaveBeenCalledWith(h.settings.fsrs7LastFit);
     // The memory states belong to the new weights
     expect(h.applied.weights).toEqual(NEW_WEIGHTS);
     expect(h.applied.memoryStates).not.toEqual(statesBefore.applied.memoryStates);

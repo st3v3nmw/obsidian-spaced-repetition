@@ -51,7 +51,6 @@ export interface Fsrs7FitterOptions {
     isCardShown: () => boolean;
     // Makes the algorithm use the weights in the settings, and these memory states for them
     applyWeights: (memoryStates: Fsrs7MemoryStates) => void;
-    onAutomaticFit: (record: Fsrs7FitRecord) => void;
 }
 
 /**
@@ -114,9 +113,8 @@ export class Fsrs7Fitter {
 
         // Reset below, so it stays set if fitting throws
         this.automaticFitFailed = true;
-        const record: Fsrs7FitRecord = await this.fit();
+        await this.fit();
         this.automaticFitFailed = false;
-        this.options.onAutomaticFit(record);
     }
 
     async readHistory(): Promise<void> {

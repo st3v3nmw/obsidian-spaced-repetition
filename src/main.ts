@@ -1,4 +1,4 @@
-import { Notice, Plugin } from "obsidian";
+import { Plugin } from "obsidian";
 
 import { CommandManager } from "src/command-manager";
 import { DataManager } from "src/data/data-manager";
@@ -8,7 +8,6 @@ import { SRSettings } from "src/data/settings";
 import { SettingsManager } from "src/data/settings-manager";
 import { createHistoryRecorder } from "src/history/create-history-recorder";
 import { HistoryRecorder } from "src/history/history-recorder";
-import { t } from "src/lang/helpers";
 import { LocaleManagerInstance } from "src/lang/locale-manager";
 import { NextNoteReviewHandler } from "src/note/next-note-review-handler";
 import { NoteReviewQueue } from "src/note/note-review-queue";
@@ -53,9 +52,6 @@ export default class SRPlugin extends Plugin {
                 isCardShown: () =>
                     ![UIState.Closed, UIState.DeckList].includes(this.uiManager.uiState),
                 applyWeights: (memoryStates) => this.dataManager.applyFsrs7Weights(memoryStates),
-                onAutomaticFit: (record) => {
-                    if (record.accepted) new Notice(t("FSRS7_FITTED_NOTICE"));
-                },
             });
             this.dataManager = new DataManager(this, pluginDataManager, settingsManager);
             const uiManager = new UIManager(this, settingsManager);
