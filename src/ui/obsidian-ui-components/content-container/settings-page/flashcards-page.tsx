@@ -157,11 +157,11 @@ export class FlashcardsPage extends SettingsPage {
                         .addOptions(
                             deckOrderEnabled
                                 ? {
-                                      // eslint-disable-next-line camelcase
+                                      // eslint-disable-next-line camelcase -- the key must match the DeckOrder enum member name
                                       PrevDeckComplete_Sequential: t(
                                           "REVIEW_DECK_ORDER_PREV_DECK_COMPLETE_SEQUENTIAL",
                                       ),
-                                      // eslint-disable-next-line camelcase
+                                      // eslint-disable-next-line camelcase -- the key must match the DeckOrder enum member name
                                       PrevDeckComplete_Random: t(
                                           "REVIEW_DECK_ORDER_PREV_DECK_COMPLETE_RANDOM",
                                       ),

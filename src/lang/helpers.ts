@@ -121,9 +121,10 @@ export function parseHTMLTags(translation: string): ITranslationElement[] {
                 const href: string = linkMatch[1];
                 const text: string = linkMatch[2];
 
-                const anchorElement: HTMLElement = activeDocument.createElement("a");
-                anchorElement.setAttribute("href", href);
-                anchorElement.setText(text);
+                const anchorElement: HTMLElement = createEl("a", {
+                    text,
+                    attr: { href },
+                });
 
                 resultArray.push({
                     element: anchorElement,
@@ -144,8 +145,7 @@ export function parseHTMLTags(translation: string): ITranslationElement[] {
                 // Here I just assume that the text is the inner text else the function will fail
                 const text: string = codeMatch[1];
 
-                const codeElement: HTMLElement = activeDocument.createElement("code");
-                codeElement.setText(text);
+                const codeElement: HTMLElement = createEl("code", { text });
 
                 resultArray.push({
                     element: codeElement,

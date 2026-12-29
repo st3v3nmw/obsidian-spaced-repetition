@@ -68,12 +68,14 @@ export class SRNoteTFile extends SRTFile implements ISRNoteTFile {
         const interval: number = scheduleInfo.interval;
         const ease: number = scheduleInfo.latestEase;
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await this.fileManager.processFrontMatter(this.tfile, (frontmatter: any) => {
-            frontmatter["sr-due"] = dueString;
-            frontmatter["sr-interval"] = interval;
-            frontmatter["sr-ease"] = ease;
-        });
+        await this.fileManager.processFrontMatter(
+            this.tfile,
+            (frontmatter: Record<string, unknown>) => {
+                frontmatter["sr-due"] = dueString;
+                frontmatter["sr-interval"] = interval;
+                frontmatter["sr-ease"] = ease;
+            },
+        );
     }
 
     /**
@@ -95,10 +97,12 @@ export class SRNoteTFile extends SRTFile implements ISRNoteTFile {
         const existing = await this.getNoteId();
         if (existing) return existing;
         const id = crypto.randomUUID();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await this.fileManager.processFrontMatter(this.tfile, (frontmatter: any) => {
-            frontmatter["sr-id"] = id;
-        });
+        await this.fileManager.processFrontMatter(
+            this.tfile,
+            (frontmatter: Record<string, unknown>) => {
+                frontmatter["sr-id"] = id;
+            },
+        );
         return id;
     }
 

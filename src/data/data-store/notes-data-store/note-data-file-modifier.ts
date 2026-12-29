@@ -91,14 +91,16 @@ export class NoteDataFileModifier implements IFileModifier {
         deleteTags: boolean,
         tagsToDelete: string[] = [],
     ) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await this.plugin.app.fileManager.processFrontMatter(file, (frontmatter: any) => {
-            delete frontmatter["sr-due"];
+        await this.plugin.app.fileManager.processFrontMatter(
+            file,
+            (frontmatter: Record<string, unknown>) => {
+                delete frontmatter["sr-due"];
 
-            delete frontmatter["sr-interval"];
+                delete frontmatter["sr-interval"];
 
-            delete frontmatter["sr-ease"];
-        });
+                delete frontmatter["sr-ease"];
+            },
+        );
 
         if (deleteTags) {
             await this.removeTagsFromFile(vault, file, tagsToDelete);
@@ -135,22 +137,24 @@ export class NoteDataFileModifier implements IFileModifier {
     }
 
     async removeTagsFromFrontmatter(vault: Vault, file: TFile, tagsToDelete: string[]) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await this.plugin.app.fileManager.processFrontMatter(file, (frontmatter: any) => {
-            const value: unknown = frontmatter["tags"];
-            // Obsidian also accepts a single string, with tags separated by commas or spaces
-            const tags: unknown = typeof value === "string" ? value.split(/[\s,]+/) : value;
-            if (!Array.isArray(tags)) return;
+        await this.plugin.app.fileManager.processFrontMatter(
+            file,
+            (frontmatter: Record<string, unknown>) => {
+                const value: unknown = frontmatter["tags"];
+                // Obsidian also accepts a single string, with tags separated by commas or spaces
+                const tags: unknown = typeof value === "string" ? value.split(/[\s,]+/) : value;
+                if (!Array.isArray(tags)) return;
 
-            const keptTags = tags.filter(
-                (tag: unknown) =>
-                    typeof tag !== "string" ||
-                    !SettingsUtil.isTagInList(tagsToDelete, "#" + tag.replace(/^#/, "")),
-            );
-            if (keptTags.length !== tags.length) {
-                frontmatter["tags"] = keptTags;
-            }
-        });
+                const keptTags = tags.filter(
+                    (tag: unknown) =>
+                        typeof tag !== "string" ||
+                        !SettingsUtil.isTagInList(tagsToDelete, "#" + tag.replace(/^#/, "")),
+                );
+                if (keptTags.length !== tags.length) {
+                    frontmatter["tags"] = keptTags;
+                }
+            },
+        );
     }
 
     /**

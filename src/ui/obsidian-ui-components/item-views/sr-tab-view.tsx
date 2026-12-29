@@ -161,7 +161,7 @@ export class SRTabView extends ItemView {
      * Ensures that resources associated with these views are properly released.
      */
 
-    // eslint-disable-next-line @typescript-eslint/require-await
+    // eslint-disable-next-line @typescript-eslint/require-await -- onClose must return a Promise to match ItemView
     async onClose() {
         // Resets the changes made in onOpen
         if (activeDocument.body.classList.contains("is-mobile")) {

@@ -1,4 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the JSX factory (h) is referenced by the compiled JSX
 import h from "vhtml";
 
 import { DataManager } from "src/data/data-manager";

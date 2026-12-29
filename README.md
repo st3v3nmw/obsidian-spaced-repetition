@@ -57,6 +57,10 @@ Fight the forgetting curve by reviewing flashcards (with SM-2-OSR or FSRS) and w
 2. Open the sidebar queue with `Spaced Repetition: Open Notes Review Queue in sidebar` (or click a note directly).
 3. Rate the note from the `⋮` menu next to the note, Obsidian's file menu, or the `Spaced Repetition: Review note as Easy / Good / Hard` commands.
 
+## Privacy
+
+The plugin makes no network requests. Your notes and review data stay in your vault. Links to the documentation open in your browser only when you click them.
+
 ## Links & Resources
 
 - [Documentation](https://stephenmwangi.com/obsidian-spaced-repetition/)

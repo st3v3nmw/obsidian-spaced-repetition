@@ -5,9 +5,6 @@ on:
         tags:
             - "*"
 
-env:
-    PLUGIN_NAME: obsidian-spaced-repetition
-
 jobs:
     e2e:
         uses: ./.github/workflows/e2e.yml
@@ -68,30 +65,18 @@ jobs:
                       build/main.js
                       styles.css
 
-            - name: Package files
-              id: package
-              run: |
-                  mkdir ${{ env.PLUGIN_NAME }}
-                  cp build/main.js manifest.json styles.css ${{ env.PLUGIN_NAME }}
-                  zip -r ${{ env.PLUGIN_NAME }}.zip ${{ env.PLUGIN_NAME }}
-                  ls
-                  echo "tag_name=$(git tag --sort version:refname | tail -n 1)" >> "$GITHUB_OUTPUT"
-
             - name: Extract release notes
               id: extract-release-notes
               uses: ffurrer2/extract-release-notes@273da39a24fb7db106a35526c8162815faffd31d # v3.1.0
               with:
                   changelog_file: docs/changelog.md
 
-            - name: Rename zip asset
-              run: mv ./${{ env.PLUGIN_NAME }}.zip ./${{ env.PLUGIN_NAME }}-${{ steps.package.outputs.tag_name }}.zip
-
             - name: Create Release and Upload Assets
               uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
               with:
                   tag: ${{ github.ref }}
                   name: ${{ github.ref_name }}
-                  artifacts: "${{ env.PLUGIN_NAME }}-${{ steps.package.outputs.tag_name }}.zip,build/main.js,manifest.json,styles.css"
+                  artifacts: "build/main.js,manifest.json,styles.css"
                   body: ${{ steps.extract-release-notes.outputs.release_notes }}
                   draft: false
                   prerelease: false

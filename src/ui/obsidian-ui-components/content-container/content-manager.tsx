@@ -107,8 +107,8 @@ export default class ContentManager {
 
         this.deckContainer = new DeckContainer(
             parentEl,
-            this._changeReviewMode.bind(this),
-            this._startReviewOfDeck.bind(this),
+            this._fireAndForget(this._changeReviewMode.bind(this)),
+            this._fireAndForget(this._startReviewOfDeck.bind(this)),
             closeModal,
         );
 
@@ -119,11 +119,11 @@ export default class ContentManager {
             parentEl,
             this._deleteCurrentCard.bind(this),
             this._showDecksList.bind(this),
-            this._doEditQuestionText.bind(this),
+            this._fireAndForget(this._doEditQuestionText.bind(this)),
             this._processReview.bind(this),
-            this._skipCurrentCard.bind(this),
+            this._fireAndForget(this._skipCurrentCard.bind(this)),
             () => this._suspendCurrentCard(),
-            this._showAnswer.bind(this),
+            this._fireAndForget(this._showAnswer.bind(this)),
             this._jumpToCurrentCard.bind(this),
             this._displayCurrentCardInfoNotice.bind(this),
             closeModal,
@@ -409,7 +409,7 @@ export default class ContentManager {
                     }
                 }
             })
-            .catch((reason) => console.log(reason));
+            .catch((reason) => console.error(reason));
     }
 
     public async _jumpToCurrentCard(): Promise<void> {
@@ -538,6 +538,14 @@ export default class ContentManager {
             reviewResponse,
             this.sessionData.cardData.currentCard,
         );
+    }
+
+    private _fireAndForget<A extends unknown[]>(
+        handler: (...args: A) => Promise<unknown>,
+    ): (...args: A) => void {
+        return (...args: A) => {
+            handler(...args).catch((reason) => console.error(reason));
+        };
     }
 
     private _clearPendingResumeTimeout(): void {
