@@ -5,8 +5,7 @@ import { FlashcardReviewMode } from "src/scheduling/flashcard-review-sequencer";
 
 /**
  * The usage history is an append-only log of everything the user does within the plugin, one JSON object per line
- * (see HistoryStore). It is the basis for the usage statistics, and is meant to be usable as input for scheduling
- * algorithms later on (e.g. optimizing FSRS parameters from the review log).
+ * (see HistoryStore). It is the basis for the usage statistics, and for fitting the FSRS-7 weights (see Fsrs7Fitter).
  *
  * Compatibility rules for changes to the event schema:
  *  - Only ever add new event types or new optional fields.

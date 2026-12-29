@@ -299,6 +299,13 @@ export class SRAlgorithmOsr implements ISRAlgorithm {
     }
 
     /**
+     * SM-2 schedules have no memory state.
+     */
+    cardUpdateMemoryState(schedule: RepItemScheduleInfo): RepItemScheduleInfo {
+        return schedule;
+    }
+
+    /**
      * Gets the note stats.
      *
      * @returns {INoteEaseList} - The note stats.

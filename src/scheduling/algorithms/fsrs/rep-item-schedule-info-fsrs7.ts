@@ -5,6 +5,7 @@ import { curve, FSRS7_MODEL_BOUNDS } from "ts-fsrs/models/fsrs-7";
 import { ISerializedScheduleEntry } from "src/data/plugin-data";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
+import type { Fsrs7MemoryState } from "src/scheduling/algorithms/fsrs/fitting/memory-states";
 import {
     clamp,
     difficultyToEase,
@@ -16,7 +17,6 @@ import {
 } from "src/scheduling/algorithms/fsrs/fsrs-helpers";
 import {
     FSRS_SCHEDULER_CARD_ID,
-    FSRS7_WEIGHTS,
     Fsrs7Card,
     parseFsrs7Card,
 } from "src/scheduling/algorithms/fsrs/fsrs-schedulers";
@@ -41,8 +41,13 @@ function sm2FastStability(stability: number): number {
     );
 }
 
-function fsrs7Recall(elapsedDays: number, stability: number, difficulty: number): number {
-    return curve(FSRS7_WEIGHTS, elapsedDays, {
+function fsrs7Recall(
+    weights: readonly number[],
+    elapsedDays: number,
+    stability: number,
+    difficulty: number,
+): number {
+    return curve(weights, elapsedDays, {
         stability,
         stabilityFast: sm2FastStability(stability),
         difficulty,
@@ -53,19 +58,30 @@ function fsrs7Recall(elapsedDays: number, stability: number, difficulty: number)
  * Finds the slow stability for which FSRS-7 predicts 90% recall after the SM-2 interval, by bisection.
  * The recall at a given time increases with the stability.
  */
-function solveSm2SlowStability(interval: number, difficulty: number): number {
+function solveSm2SlowStability(
+    weights: readonly number[],
+    interval: number,
+    difficulty: number,
+): number {
+    // With weights fitted to someone who forgets fast, recall may drop below 90% before a very long SM-2 interval is over,
+    // whatever the stability is. The highest one comes closest then.
+    if (
+        fsrs7Recall(weights, interval, FSRS7_MODEL_BOUNDS.sMax, difficulty) < SM2_RECALL_AT_DUE_DATE
+    ) {
+        return FSRS7_MODEL_BOUNDS.sMax;
+    }
+
     let low = Math.log(FSRS7_MODEL_BOUNDS.sMin);
     let high = Math.log(FSRS7_MODEL_BOUNDS.sMax);
     if (
-        fsrs7Recall(interval, Math.exp(low), difficulty) > SM2_RECALL_AT_DUE_DATE ||
-        fsrs7Recall(interval, Math.exp(high), difficulty) < SM2_RECALL_AT_DUE_DATE
+        fsrs7Recall(weights, interval, FSRS7_MODEL_BOUNDS.sMin, difficulty) > SM2_RECALL_AT_DUE_DATE
     ) {
         throw new Error(`No FSRS-7 stability fits the SM-2 interval of ${interval} days`);
     }
 
     for (let i = 0; i < SM2_SOLVER_ITERATIONS; i++) {
         const middle = (low + high) / 2;
-        if (fsrs7Recall(interval, Math.exp(middle), difficulty) < SM2_RECALL_AT_DUE_DATE) {
+        if (fsrs7Recall(weights, interval, Math.exp(middle), difficulty) < SM2_RECALL_AT_DUE_DATE) {
             low = middle;
         } else {
             high = middle;
@@ -73,7 +89,7 @@ function solveSm2SlowStability(interval: number, difficulty: number): number {
     }
 
     const stability = roundFsrsNumber(Math.exp((low + high) / 2));
-    const recall = fsrs7Recall(interval, stability, difficulty);
+    const recall = fsrs7Recall(weights, interval, stability, difficulty);
     if (Math.abs(recall - SM2_RECALL_AT_DUE_DATE) > SM2_SOLVER_TOLERANCE) {
         throw new Error(
             `FSRS-7 stability ${stability} for the SM-2 interval of ${interval} days predicts a recall of ${recall}`,
@@ -169,14 +185,18 @@ export class RepItemScheduleInfoFsrs7 extends RepItemScheduleInfo {
      * FSRS-7 forgetting curve predicts 90% recall at the due date. The difficulty is derived from the SM-2 ease.
      *
      * @param {RepItemScheduleInfo} schedule - The SM-2 schedule.
+     * @param {readonly number[]} weights - The FSRS-7 weights.
      * @returns {RepItemScheduleInfoFsrs7} - The FSRS-7 schedule.
      */
-    static fromSm2Schedule(schedule: RepItemScheduleInfo): RepItemScheduleInfoFsrs7 {
+    static fromSm2Schedule(
+        schedule: RepItemScheduleInfo,
+        weights: readonly number[],
+    ): RepItemScheduleInfoFsrs7 {
         const interval = Math.max(1, Math.round(schedule.interval));
         const dueDate = schedule.dueDate.clone();
         const lastReview = dueDate.clone().subtract(interval, "d");
         const difficulty = easeToDifficulty(schedule.latestEase);
-        const stability = solveSm2SlowStability(interval, difficulty);
+        const stability = solveSm2SlowStability(weights, interval, difficulty);
 
         return new RepItemScheduleInfoFsrs7(
             dueDate,
@@ -189,6 +209,24 @@ export class RepItemScheduleInfoFsrs7 extends RepItemScheduleInfo {
             0,
             0,
             lastReview,
+        );
+    }
+
+    /**
+     * Returns the same schedule with a different memory state.
+     */
+    withMemoryState(state: Fsrs7MemoryState): RepItemScheduleInfoFsrs7 {
+        return new RepItemScheduleInfoFsrs7(
+            this.dueDate,
+            this.interval,
+            state.difficulty,
+            state.stability,
+            state.stabilityFast,
+            this.state,
+            this.reps,
+            this.lapses,
+            this.learningSteps,
+            this.lastReview,
         );
     }
 

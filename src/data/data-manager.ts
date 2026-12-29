@@ -24,6 +24,7 @@ import { NoteReviewQueue } from "src/note/note-review-queue";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
+import { Fsrs7MemoryStates } from "src/scheduling/algorithms/fsrs/fitting/memory-states";
 import { SrsAlgorithmFsrs } from "src/scheduling/algorithms/fsrs/sr-algorithm-fsrs";
 import { ObsidianVaultNoteLinkInfoFinder } from "src/scheduling/algorithms/osr/obsidian-vault-notelink-info-finder";
 import { SRAlgorithmOsr } from "src/scheduling/algorithms/osr/srs-algorithm-osr";
@@ -220,6 +221,18 @@ export class DataManager {
             settings.algorithm === SRAlgorithmType.FSRS
                 ? new SrsAlgorithmFsrs(settings)
                 : new SRAlgorithmOsr(settings);
+        void this.plugin.fsrs7Fitter.update();
+    }
+
+    /**
+     * Makes FSRS use the weights in the settings.
+     *
+     * @param {Fsrs7MemoryStates} memoryStates - The memory states of the cards for these weights.
+     */
+    applyFsrs7Weights(memoryStates: Fsrs7MemoryStates) {
+        const algorithm = SRAlgorithm.getInstance();
+        if (algorithm instanceof SrsAlgorithmFsrs)
+            algorithm.configure(this.settingsManager.settings, memoryStates);
     }
 
     /**

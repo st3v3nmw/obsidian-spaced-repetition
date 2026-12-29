@@ -1,8 +1,10 @@
 import moment from "moment";
 import { State } from "ts-fsrs";
+import { FSRS7_DEFAULT_WEIGHTS } from "ts-fsrs/models/fsrs-7";
 
 import { DEFAULT_SETTINGS } from "src/data/settings";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
+import { parseFsrs7Weights } from "src/scheduling/algorithms/fsrs/fsrs-schedulers";
 import { RepItemScheduleInfoFsrs } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs";
 import { RepItemScheduleInfoFsrs7 } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs7";
 import { SrsAlgorithmFsrs } from "src/scheduling/algorithms/fsrs/sr-algorithm-fsrs";
@@ -141,7 +143,10 @@ test("SM-2 cards reviewed on their due date are predicted to be recalled with 90
     const algorithm = new SrsAlgorithmFsrs(DEFAULT_SETTINGS);
     // Due today (2023-09-06), so the converted FSRS-7 state predicts 90% recall now
     const legacySchedule = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-06", 12, 250);
-    const converted = RepItemScheduleInfoFsrs7.fromSm2Schedule(legacySchedule);
+    const converted = RepItemScheduleInfoFsrs7.fromSm2Schedule(
+        legacySchedule,
+        FSRS7_DEFAULT_WEIGHTS,
+    );
 
     expect(algorithm.cardRecallProbability(converted)).toBeCloseTo(0.9, 6);
     // SM-2 schedules themselves have no prediction
@@ -268,4 +273,63 @@ test("CardDueDateHistogram setter updates the due-now count", () => {
     const histogram = new CardDueDateHistogram();
     histogram.set(CardDueDateHistogram.dueNowNDays, 2);
     expect(histogram.dueNotesCount).toEqual(2);
+});
+
+describe("Different FSRS-7 weights", () => {
+    const WEIGHTS = FSRS7_DEFAULT_WEIGHTS.map((weight, i) => (i < 4 ? weight / 2 : weight));
+    const memoryState = { stability: 2, stabilityFast: 1.5, difficulty: 6 };
+    const schedule = CommentParser.parseScheduleSegment(
+        "fsrs7,2023-09-06T00:00:00.000Z,3,3,2.4,5,2,3,0,0,2023-09-03T00:00:00.000Z",
+    );
+    const algorithm = () => {
+        const result = new SrsAlgorithmFsrs(DEFAULT_SETTINGS);
+        result.configure(
+            { ...DEFAULT_SETTINGS, fsrs7Weights: WEIGHTS },
+            new Map([["a", { lastReview: "2023-09-03T00:00:00.000Z", memoryState }]]),
+        );
+        return result;
+    };
+
+    test("are used for the next review", () => {
+        const review = (a: SrsAlgorithmFsrs) =>
+            a.cardGetNewSchedule(ReviewResponse.Easy, "", new CardDueDateHistogram());
+        expect(review(algorithm()).interval).toBeLessThan(
+            review(new SrsAlgorithmFsrs(DEFAULT_SETTINGS)).interval,
+        );
+    });
+
+    test("come with recalculated memory states, everything else stays the same", () => {
+        const updated = algorithm().cardUpdateMemoryState(schedule, "a");
+        expect(updated).toMatchObject(memoryState);
+        expect(updated.dueDate).toEqual(schedule.dueDate);
+        expect(updated.interval).toEqual(schedule.interval);
+        expect((updated as RepItemScheduleInfoFsrs7).lastReview).toEqual(
+            (schedule as RepItemScheduleInfoFsrs7).lastReview,
+        );
+    });
+
+    test("don't change the memory state of cards that were reviewed since, or are unknown", () => {
+        const reviewed = CommentParser.parseScheduleSegment(
+            "fsrs7,2023-09-08T00:00:00.000Z,3,3,2.4,5,2,4,0,0,2023-09-05T00:00:00.000Z",
+        );
+        expect(algorithm().cardUpdateMemoryState(reviewed, "a")).toBe(reviewed);
+        expect(algorithm().cardUpdateMemoryState(schedule, "b")).toBe(schedule);
+        expect(algorithm().cardUpdateMemoryState(schedule, null)).toBe(schedule);
+    });
+
+    test("must be valid", () => {
+        const withWeights = (fsrs7Weights: number[]) =>
+            new SrsAlgorithmFsrs({ ...DEFAULT_SETTINGS, fsrs7Weights });
+        expect(() => withWeights([1, 2, 3])).toThrow();
+        expect(() => withWeights(WEIGHTS.map(() => 1000))).toThrow();
+    });
+});
+
+test("parseFsrs7Weights reads weights entered by the user", () => {
+    expect(parseFsrs7Weights(FSRS7_DEFAULT_WEIGHTS.join(", "))).toEqual([...FSRS7_DEFAULT_WEIGHTS]);
+    expect(parseFsrs7Weights("  ")).toBeNull();
+    expect(() => parseFsrs7Weights("1, 2, 3")).toThrow("expected 34 numbers, got 3");
+    expect(() => parseFsrs7Weights("1, two, 3")).toThrow('"two" is not a number');
+    expect(() => parseFsrs7Weights("1,,3")).toThrow('"" is not a number');
+    expect(() => parseFsrs7Weights(FSRS7_DEFAULT_WEIGHTS.map(() => 1000).join())).toThrow();
 });

@@ -1,6 +1,7 @@
 import { StorageType } from "src/data/data-store/base/data-store";
 import { t } from "src/lang/helpers";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
+import type { Fsrs7FitRecord } from "src/scheduling/algorithms/fsrs/fitting/fsrs7-fitter";
 import { pathMatchesPattern } from "src/utils/fs";
 
 export interface SRSettings {
@@ -80,6 +81,11 @@ export interface SRSettings {
     maximumInterval: number;
     maxLinkFactor: number;
     fsrsDesiredRetention: number;
+    // null: the default weights
+    fsrs7Weights: number[] | null;
+    // Whether the FSRS-7 weights are fitted to the usage history
+    fsrs7AutoFit: boolean;
+    fsrs7LastFit: Fsrs7FitRecord | null;
     startOfDay: string;
 
     // storage
@@ -175,6 +181,9 @@ export const DEFAULT_SETTINGS: SRSettings = {
     maximumInterval: 36525,
     maxLinkFactor: 1.0,
     fsrsDesiredRetention: 0.9,
+    fsrs7Weights: null,
+    fsrs7AutoFit: true,
+    fsrs7LastFit: null,
     startOfDay: "00:00:00",
 
     // storage

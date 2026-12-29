@@ -68,6 +68,7 @@
         "webdriverio": "^10.2.0"
     },
     "dependencies": {
+        "@open-spaced-repetition/binding-wasm32-wasip1": "0.6.3",
         "chart.js": "^4.6.2",
         "clozecraft": "^0.4.0",
         "gridjs": "^6.2.0",

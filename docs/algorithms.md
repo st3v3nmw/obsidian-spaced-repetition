@@ -51,7 +51,7 @@ Select FSRS under **Settings > Scheduling > Algorithm**. It applies to flashcard
 
 ### FSRS-6 and FSRS-7 { #fsrs-versions }
 
-Two versions of FSRS are in use side by side, both with their default parameters:
+Two versions of FSRS are in use side by side. FSRS-6 uses its default parameters, FSRS-7 can be [fitted to your reviews](#fsrs7-fit):
 
 | Card | FSRS version |
 | --- | --- |
@@ -61,6 +61,19 @@ Two versions of FSRS are in use side by side, both with their default parameters
 | Card that is already scheduled with FSRS-6 | FSRS-6 |
 
 FSRS-7 keeps a second memory value per card (a fast memory trace next to the slow one), and its intervals are fractional days, so a card can become due at any time of the day. The second value can only be calculated from the complete review history of a card. That's why a card that is already on FSRS-6 stays there: moving it would replace its memory state by a guess. When you reset such a card, it starts over with FSRS-7.
+
+### Fitting FSRS-7 to Your Reviews { #fsrs7-fit }
+
+How fast you forget differs from the average that the default parameters of FSRS-7 (the 34 weights) are made for. With **Fit FSRS-7 to your reviews** (on by default), the plugin calculates your own weights from the [usage history](statistics.md#usage-history), with the official [FSRS optimizer](https://github.com/open-spaced-repetition/fsrs-rs). Everything is calculated on your device, and nothing is sent anywhere.
+
+- **When:** as soon as the history has `1000` usable reviews, and again whenever there are 25% more. The plugin checks this when Obsidian starts and once a day when you review. With fewer reviews, the weights would mostly fit to chance and could be worse than the default.
+- **Usable reviews:** a card's first review only starts its memory, so the repetitions after it count. All reviews of the card have to be in the history. Cards that you reviewed before the history began don't count until you reset them.
+- **Test:** the weights are first fitted to the older 80% of the reviews, and have to predict the newest 20% better than the current weights do. Only then they are fitted to all reviews and used. Otherwise nothing changes.
+- **Your cards:** due dates stay as they are. The next time you review a card, its memory state is recalculated from the history with the new weights, so its next interval already fits them. Cards without a complete history continue from the memory state in the note.
+
+Under **Settings > Scheduling > FSRS-7 weights**, you can see the result of the last fit, start one yourself, enter weights from another optimizer, or go back to the default weights. Weights you entered yourself are replaced by the next automatic fit if that one is better, so turn off **Fit FSRS-7 to your reviews** to keep them.
+
+The weights apply to FSRS-7 cards only. They are a part of the plugin's settings, so they sync to your other devices together with these.
 
 ### Settings and Behavior
 

@@ -6,13 +6,18 @@ import { INoteEaseList } from "src/note/note-ease-list";
 import { ISRAlgorithm, SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
-import { reviewResponseToFsrsGrade } from "src/scheduling/algorithms/fsrs/fsrs-helpers";
+import { Fsrs7MemoryStates } from "src/scheduling/algorithms/fsrs/fitting/memory-states";
+import {
+    formatFsrsTimestamp,
+    reviewResponseToFsrsGrade,
+} from "src/scheduling/algorithms/fsrs/fsrs-helpers";
 import {
     createFsrs6Scheduler,
     createFsrs7Scheduler,
     FSRS_SCHEDULER_CARD_ID,
     Fsrs6Scheduler,
     Fsrs7Scheduler,
+    getFsrs7Weights,
 } from "src/scheduling/algorithms/fsrs/fsrs-schedulers";
 import { RepItemScheduleInfoFsrs } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs";
 import { RepItemScheduleInfoFsrs7 } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs7";
@@ -36,17 +41,33 @@ import { globalDateProvider } from "src/utils/dates";
  * @property {SrsAlgorithmOsr} noteDelegate - The note scheduling algorithm.
  * @property {Fsrs6Scheduler} fsrs6 - The FSRS-6 scheduler.
  * @property {Fsrs7Scheduler} fsrs7 - The FSRS-7 scheduler.
+ * @property {readonly number[]} fsrs7Weights - The weights of the FSRS-7 scheduler.
+ * @property {Fsrs7MemoryStates} memoryStates - Memory states that were recalculated with these weights.
  */
 export class SrsAlgorithmFsrs implements ISRAlgorithm {
     public readonly algorithmType: SRAlgorithmType = SRAlgorithmType.FSRS;
     private noteDelegate: SRAlgorithmOsr;
     private fsrs6: Fsrs6Scheduler;
     private fsrs7: Fsrs7Scheduler;
+    private fsrs7Weights: readonly number[];
+    private memoryStates: Fsrs7MemoryStates;
 
     constructor(settings: SRSettings) {
         this.noteDelegate = new SRAlgorithmOsr(settings);
+        this.configure(settings, new Map());
+    }
+
+    /**
+     * Uses the current settings from now on.
+     *
+     * @param {SRSettings} settings - The settings, with the FSRS-7 weights.
+     * @param {Fsrs7MemoryStates} memoryStates - The memory states of the cards for these weights, as far as known.
+     */
+    configure(settings: SRSettings, memoryStates: Fsrs7MemoryStates): void {
         this.fsrs6 = createFsrs6Scheduler(settings);
         this.fsrs7 = createFsrs7Scheduler(settings);
+        this.fsrs7Weights = getFsrs7Weights(settings);
+        this.memoryStates = memoryStates;
     }
 
     noteOnLoadedNote(path: string, note: Note, noteEase: number): void {
@@ -158,6 +179,24 @@ export class SrsAlgorithmFsrs implements ISRAlgorithm {
         return null;
     }
 
+    /**
+     * The memory state in the note was calculated with the weights in use at the last review. This returns the schedule
+     * with the memory state for the current weights, if the complete review history of the card is known.
+     */
+    cardUpdateMemoryState(
+        schedule: RepItemScheduleInfo,
+        cardId: string | null,
+    ): RepItemScheduleInfo {
+        if (!(schedule instanceof RepItemScheduleInfoFsrs7) || cardId === null) return schedule;
+
+        const recalculated = this.memoryStates.get(cardId);
+        // The card may have been reviewed since the history was read, or the history may lack its last review
+        return recalculated !== undefined &&
+            recalculated.lastReview === formatFsrsTimestamp(schedule.lastReview)
+            ? schedule.withMemoryState(recalculated.memoryState)
+            : schedule;
+    }
+
     private reviewNewCard(response: ReviewResponse): RepItemScheduleInfoFsrs7 {
         const now = globalDateProvider.now.toDate();
         const { card } = this.fsrs7.review({
@@ -173,7 +212,7 @@ export class SrsAlgorithmFsrs implements ISRAlgorithm {
             return schedule;
         }
         if (schedule instanceof RepItemScheduleInfoOsr) {
-            return RepItemScheduleInfoFsrs7.fromSm2Schedule(schedule);
+            return RepItemScheduleInfoFsrs7.fromSm2Schedule(schedule, this.fsrs7Weights);
         }
         throw new Error(`Unsupported schedule for FSRS: ${schedule.algorithmType}`);
     }

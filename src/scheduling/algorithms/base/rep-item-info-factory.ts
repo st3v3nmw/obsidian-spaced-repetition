@@ -18,14 +18,17 @@ export class RepItemScheduleFactory {
      *
      * With the FSRS setting, FSRS-6 and FSRS-7 schedules keep their model and SM-2 schedules become FSRS-7 schedules.
      * With the SM-2 setting, FSRS-6 and FSRS-7 schedules become SM-2 schedules.
+     *
+     * @param {readonly number[]} fsrs7Weights - The weights for the SM-2 schedules that become FSRS-7 schedules.
      */
     static create(
         algorithm: SRAlgorithmType,
         serializedSchedule: ISerializedScheduleEntry,
+        fsrs7Weights: readonly number[],
     ): RepItemScheduleInfo {
         switch (algorithm) {
             case SRAlgorithmType.FSRS:
-                return this.createFSRSRepItemSchedule(serializedSchedule);
+                return this.createFSRSRepItemSchedule(serializedSchedule, fsrs7Weights);
             case SRAlgorithmType.SM_2_OSR:
                 return this.createSM2RepItemSchedule(serializedSchedule);
             case SRAlgorithmType.FSRS7:
@@ -37,6 +40,7 @@ export class RepItemScheduleFactory {
 
     static createFSRSRepItemSchedule(
         serializedScheduleEntry: ISerializedScheduleEntry,
+        fsrs7Weights: readonly number[],
     ): RepItemScheduleInfoFsrs | RepItemScheduleInfoFsrs7 {
         switch (serializedScheduleEntry.algorithm) {
             case SRAlgorithmType.FSRS7: {
@@ -72,6 +76,7 @@ export class RepItemScheduleFactory {
                 // SM-2 schedules move to FSRS-7
                 return RepItemScheduleInfoFsrs7.fromSm2Schedule(
                     this.createSM2RepItemSchedule(serializedScheduleEntry),
+                    fsrs7Weights,
                 );
         }
     }

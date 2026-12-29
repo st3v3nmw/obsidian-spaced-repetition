@@ -48,4 +48,11 @@ export interface ISRAlgorithm {
      * doesn't predict it for this schedule.
      */
     cardRecallProbability(schedule: RepItemScheduleInfo): number | null;
+    /**
+     * The schedule as the algorithm sees it now, e.g. if its parameters changed since the last review of the card.
+     */
+    cardUpdateMemoryState(
+        schedule: RepItemScheduleInfo,
+        cardId: string | null,
+    ): RepItemScheduleInfo;
 }

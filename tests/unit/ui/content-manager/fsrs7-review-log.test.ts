@@ -1,10 +1,9 @@
 import { Grade } from "ts-fsrs";
-import { FSRS7Model } from "ts-fsrs/models/fsrs-7";
+import { FSRS7_DEFAULT_WEIGHTS, FSRS7Model } from "ts-fsrs/models/fsrs-7";
 
 import { CardReviewedPayload, HistoryEvent } from "src/history/history-events";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import { SRAlgorithm } from "src/scheduling/algorithms/base/sr-algorithm";
-import { FSRS7_WEIGHTS } from "src/scheduling/algorithms/fsrs/fsrs-schedulers";
 import { ISerializedFSRS7ScheduleData } from "src/scheduling/algorithms/fsrs/serialized-schedule-data";
 import { SrsAlgorithmFsrs } from "src/scheduling/algorithms/fsrs/sr-algorithm-fsrs";
 
@@ -94,7 +93,7 @@ test("The memory states of FSRS-7 can be recalculated from the answers and times
     const reviews = countedReviews(h.store.events);
     expect(reviews.map((review) => GRADES[review.response])).toEqual([1, 3, 3, 2, 4, 1, 3]);
 
-    const states = FSRS7Model.create({ config: { weights: FSRS7_WEIGHTS } }).forward({
+    const states = FSRS7Model.create({ config: { weights: FSRS7_DEFAULT_WEIGHTS } }).forward({
         history: reviews.map((review, i) => ({
             rating: GRADES[review.response],
             deltaT: i === 0 ? 0 : (review.ts - reviews[i - 1].ts) / DAY_MS,
