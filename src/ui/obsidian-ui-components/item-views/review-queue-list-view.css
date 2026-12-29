@@ -23,35 +23,26 @@
     }
 
     .sr-folder.is-collapsed {
-        /* Priority order: Overdue > Due-today > New */
-
-        /* New */
-        &:has(.sr-file--new) > .tree-item-self::after {
+        /* Priority order: Overdue > Due-today > New, a later rule wins */
+        &.sr-folder--has-new > .tree-item-self::after,
+        &.sr-folder--has-due-today > .tree-item-self::after,
+        &.sr-folder--has-due-over > .tree-item-self::after {
             margin-left: auto;
             content: "";
             width: var(--size-4-3);
             height: var(--size-4-3);
             border-radius: 50%;
+        }
+
+        &.sr-folder--has-new > .tree-item-self::after {
             background: var(--sr-color-blue);
         }
 
-        /* Overrides New */
-        &:has(.sr-file--due-today) > .tree-item-self::after {
-            margin-left: auto;
-            content: "";
-            width: var(--size-4-3);
-            height: var(--size-4-3);
-            border-radius: 50%;
+        &.sr-folder--has-due-today > .tree-item-self::after {
             background: var(--sr-color-green);
         }
 
-        /* Overrides New and Due-today */
-        &:has(.sr-file--due-over) > .tree-item-self::after {
-            margin-left: auto;
-            content: "";
-            width: var(--size-4-3);
-            height: var(--size-4-3);
-            border-radius: 50%;
+        &.sr-folder--has-due-over > .tree-item-self::after {
             background: var(--sr-color-red);
         }
     }

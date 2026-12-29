@@ -95,6 +95,14 @@ async function clickOption(label: string): Promise<void> {
     );
 }
 
+const clozeStyle = async (selector: string) =>
+    browser.execute((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const style = getComputedStyle(el);
+        return { color: style.color, decoration: style.textDecorationLine };
+    }, selector);
+
 describe("Card display", function () {
     before(async function () {
         await waitForPluginReady();
@@ -196,6 +204,14 @@ describe("Card display", function () {
             );
             expect(wrong).toBe("Pacific");
             expect(await currentCardText()).toContain("Atlantic");
+            expect(await clozeStyle(".cloze-answer-incorrect")).toEqual({
+                color: "rgb(255, 0, 0)",
+                decoration: "line-through",
+            });
+            expect(await clozeStyle(".cloze-answer-wrong")).toEqual({
+                color: "rgb(0, 128, 0)",
+                decoration: "none",
+            });
         });
 
         it("shows a typed answer that matches as correct", async function () {
@@ -211,6 +227,10 @@ describe("Card display", function () {
                 await browser.execute(() => document.querySelector(".cloze-answer-wrong")),
             ).toBeNull();
             expect(await currentCardText()).toContain("Pacific");
+            expect(await clozeStyle(".cloze-answer-correct")).toEqual({
+                color: "rgb(0, 128, 0)",
+                decoration: "none",
+            });
         });
     });
 

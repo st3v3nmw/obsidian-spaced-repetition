@@ -96,6 +96,22 @@ describe("Flashcard review", function () {
         expect(bodyClass).toBe(wantMobile);
     });
 
+    it("adjusts the mobile navbar only while the review tab is open", async function () {
+        const state = await browser.execute(() => {
+            const navbar = document.querySelector<HTMLElement>(".mobile-navbar");
+            return {
+                tabOpen: !!document.querySelector(".sr-tab-view"),
+                marked: document.body.classList.contains("sr-tab-view-open"),
+                mobile: document.body.classList.contains("is-mobile"),
+                position: navbar ? getComputedStyle(navbar).position : null,
+            };
+        });
+        expect(state.marked).toBe(state.tabOpen);
+        if (state.tabOpen && state.mobile && state.position !== null) {
+            expect(state.position).toBe("relative");
+        }
+    });
+
     it("reschedules due cards and schedules new ones when they are rated Good", async function () {
         await openDeck("africa");
         // 3 due and 1 new, and the later card is not shown.

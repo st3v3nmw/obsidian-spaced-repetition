@@ -146,13 +146,6 @@ export default tseslint.config(
         },
     },
     {
-        // TODO: Fix these and drop the downgrade. Moving inline styles to CSS classes needs a visual check.
-        files: ["src/**"],
-        rules: {
-            "obsidianmd/no-static-styles-assignment": "warn",
-        },
-    },
-    {
         files: ["tests/**"],
         rules: {
             "@typescript-eslint/no-require-imports": "off",
