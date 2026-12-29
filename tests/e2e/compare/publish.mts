@@ -9,7 +9,7 @@ import { REPORTS_BRANCH, updateReportsBranch } from "./reports-branch.mts";
 // pr-number and PNG files are read, and everything printed in the comment is escaped.
 
 export const MARKER = "<!-- e2e-report -->";
-const MAX_CAPTURES = 20;
+const MAX_COMMENT_CHARS = 60_000;
 const MAX_STATE_ROWS = 10;
 const MAX_CELL_CHARS = 160;
 const SHORT_SHA = 7;
@@ -89,7 +89,6 @@ export function renderComment(
         lines.push("", "Some specs failed on the base build, so their captures may show as new.");
     }
 
-    const shown = summary.captures.slice(0, MAX_CAPTURES);
     if (summary.captures.length === 0) {
         lines.push("", `No differences against the base in ${summary.total ?? 0} captures.`);
     } else {
@@ -99,38 +98,70 @@ export function renderComment(
         );
     }
 
-    for (const capture of shown) {
-        lines.push("", `#### ${code(capture.name)} (${capture.status})`);
-        if (capture.stateChanges.length > 0) {
-            lines.push("", "| state | before | after |", "| --- | --- | --- |");
-            for (const change of capture.stateChanges.slice(0, MAX_STATE_ROWS)) {
-                lines.push(
-                    `| ${code(change.path)} | ${code(change.before)} | ${code(change.after)} |`,
-                );
-            }
-            if (capture.stateChanges.length > MAX_STATE_ROWS) {
-                lines.push(`| ...${capture.stateChanges.length - MAX_STATE_ROWS} more | | |`);
-            }
-        }
-        const sides = SIDES.filter((side) => images.get(capture.name)?.includes(side));
-        if (sides.length > 0) {
-            const label = { base: "before", branch: "after" };
-            const url = (side: string) => `${imageUrl}/${encodeURI(capture.name)}.${side}.png`;
-            lines.push(
-                "",
-                `| ${sides.map((s) => label[s]).join(" | ")} |`,
-                `| ${sides.map(() => "---").join(" | ")} |`,
-                `| ${sides.map((s) => `<img src="${url(s)}" width="240">`).join(" | ")} |`,
-            );
-        }
+    // GitHub rejects comments over 65,536 characters, so captures are added until the budget is
+    // spent. Largest changes first, so the ones left for the artifact are the smallest.
+    let length = lines.join("\n").length;
+    let shown = 0;
+    for (const capture of [...summary.captures].sort(byChangeSize)) {
+        const block = renderCapture(capture, images, imageUrl);
+        length += block.join("\n").length + 1;
+        if (length > MAX_COMMENT_CHARS) break;
+        lines.push(...block);
+        shown++;
     }
-    if (summary.captures.length > shown.length) {
+    if (summary.captures.length > shown) {
         lines.push(
             "",
-            `${summary.captures.length - shown.length} more differences are in the run's report artifact.`,
+            `${summary.captures.length - shown} smaller differences are in the run's report artifact.`,
         );
     }
     return lines.join("\n");
+}
+
+// Size changes, new and removed captures and changed state come before pixel differences, which
+// are ordered by how many pixels changed.
+function changeWeight(capture: Capture): number {
+    const structural =
+        capture.status !== "changed" ||
+        capture.pixels === "size" ||
+        capture.stateChanges.length > 0;
+    return structural ? Number.POSITIVE_INFINITY : capture.diffPixels;
+}
+
+function byChangeSize(a: Capture, b: Capture): number {
+    const weightA = changeWeight(a);
+    const weightB = changeWeight(b);
+    if (weightA !== weightB) return weightB > weightA ? 1 : -1;
+    return a.name.localeCompare(b.name);
+}
+
+function renderCapture(
+    capture: Capture,
+    images: Map<string, string[]>,
+    imageUrl: string,
+): string[] {
+    const lines = ["", `#### ${code(capture.name)} (${capture.status})`];
+    if (capture.stateChanges.length > 0) {
+        lines.push("", "| state | before | after |", "| --- | --- | --- |");
+        for (const change of capture.stateChanges.slice(0, MAX_STATE_ROWS)) {
+            lines.push(`| ${code(change.path)} | ${code(change.before)} | ${code(change.after)} |`);
+        }
+        if (capture.stateChanges.length > MAX_STATE_ROWS) {
+            lines.push(`| ...${capture.stateChanges.length - MAX_STATE_ROWS} more | | |`);
+        }
+    }
+    const sides = SIDES.filter((side) => images.get(capture.name)?.includes(side));
+    if (sides.length > 0) {
+        const label = { base: "before", branch: "after" };
+        const url = (side: string) => `${imageUrl}/${encodeURI(capture.name)}.${side}.png`;
+        lines.push(
+            "",
+            `| ${sides.map((s) => label[s]).join(" | ")} |`,
+            `| ${sides.map(() => "---").join(" | ")} |`,
+            `| ${sides.map((s) => `<img src="${url(s)}" width="240">`).join(" | ")} |`,
+        );
+    }
+    return lines;
 }
 
 function findImages(reportDir: string, captures: Capture[]): Map<string, string[]> {
