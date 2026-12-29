@@ -21,6 +21,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
+    withoutCardIds,
     writeNote,
 } from "../helpers";
 
@@ -176,12 +177,12 @@ describe("Flashcard review", function () {
         // The marker sits right after the card that was showing, and only there.
         const lines = (await obsidianPage.read(FILES.genetics)).split("\n");
         const at = lines.findIndex((line) => line.startsWith(question));
-        expect(lines[at + 1]).toMatch(/^<!--SR:!\S+,\d+,\d+,suspended-->$/);
+        expect(lines[at + 1]).toMatch(/^<!--SR:!\S+,\d+,\d+,id=[0-9a-z]+,suspended-->$/);
         expect(lines.filter((line) => line.includes("suspended"))).toHaveLength(1);
     });
 
     it("leaves the schedule alone in cram mode", async function () {
-        const before = await obsidianPage.read(FILES.verbs);
+        const before = withoutCardIds(await obsidianPage.read(FILES.verbs));
         await closeReview();
         await startFlashcardReview("cram");
         await openDeck("verbs");
@@ -191,7 +192,7 @@ describe("Flashcard review", function () {
         await closeReview();
         await startFlashcardReview();
         await browser.waitUntil(async () => "verbs" in (await readDeckTree()));
-        expect(await obsidianPage.read(FILES.verbs)).toBe(before);
+        expect(withoutCardIds(await obsidianPage.read(FILES.verbs))).toBe(before);
         expect((await readDeckTree())["verbs"]).toEqual(DECKS.verbs);
     });
 
@@ -332,7 +333,7 @@ describe("Flashcard review", function () {
             await browser.waitUntil(treeShowing, { timeoutMsg: "the last card was not rated" });
 
             // Good on a new card writes interval 3, Easy interval 4.
-            const note = await obsidianPage.read("Options/Keys.md");
+            const note = withoutCardIds(await obsidianPage.read("Options/Keys.md"));
             expect(note).toMatch(/One::1\n<!--SR:!\S+,3,250-->/);
             expect(note).toMatch(/Two::2\n<!--SR:!\S+,4,270-->/);
         });

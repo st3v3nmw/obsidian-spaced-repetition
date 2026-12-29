@@ -178,10 +178,6 @@ export default class CardToolbarComponent {
     }
 
     /**
-     * Sets the reset button disabled state
-     * @param disabled - The disabled state
-     */
-    /**
      * Sets whether there is an action to undo / redo
      * @param canUndo - True if there is an action to undo
      * @param canRedo - True if there is an undone action to redo
@@ -192,6 +188,10 @@ export default class CardToolbarComponent {
         this.shortMenuButton.setUndoAvailable(canUndo, canRedo);
     }
 
+    /**
+     * Sets the reset button disabled state
+     * @param disabled - The disabled state
+     */
     public setResetButtonDisabled(disabled: boolean) {
         this.resetButton.buttonEl.toggleClass("mod-disabled", disabled);
         this.extendedMenuButton.setResetButtonDisabled(disabled);

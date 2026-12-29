@@ -18,6 +18,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
+    withoutCardIds,
 } from "../helpers";
 
 async function openCard(deck: string): Promise<string> {
@@ -30,7 +31,7 @@ async function openCard(deck: string): Promise<string> {
 
 // The lines of the note from the card's question on.
 async function linesFrom(file: string, question: string): Promise<string[]> {
-    const lines = (await obsidianPage.read(file)).split("\n");
+    const lines = withoutCardIds(await obsidianPage.read(file)).split("\n");
     return lines.slice(lines.findIndex((line) => line.startsWith(question)));
 }
 
@@ -42,11 +43,11 @@ describe("Card actions", function () {
     });
 
     it("skips a card without scheduling it", async function () {
-        const before = await obsidianPage.read(FILES.verbs);
+        const before = withoutCardIds(await obsidianPage.read(FILES.verbs));
         const first = await openCard("verbs");
         await clickCardMenuItem("Skip");
         await waitForNextCard(first);
-        expect(await obsidianPage.read(FILES.verbs)).toBe(before);
+        expect(withoutCardIds(await obsidianPage.read(FILES.verbs))).toBe(before);
         expect((await reviewTree())["verbs"]).toEqual(DECKS.verbs);
     });
 
