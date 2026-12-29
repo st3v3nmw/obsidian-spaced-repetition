@@ -39,7 +39,7 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
         this.canvasContainerEl.addClass("sr-chart-canvas-container");
         this.canvasEl = this.canvasContainerEl.createEl("canvas");
         this.canvasEl.id = canvasId;
-        this.summaryEl = this.containerEl.createDiv();
+        this.summaryEl = this.containerEl.createDiv({ cls: "sr-chart-summary" });
         this.summaryEl.id = summaryId;
 
         const { textColor, mutedColor, gridColor, backgroundPrimary } = this.readThemeColors();
@@ -164,9 +164,7 @@ export default class ChartComponent extends SettingsItemOverrideComponent {
         }
 
         this.summaryEl.setText(summary);
-        this.summaryEl.setCssProps({
-            "text-align": canvasId === "cardTypesChart" ? "right" : "center",
-        });
+        this.summaryEl.toggleClass("sr-chart-summary--right", canvasId === "cardTypesChart");
         this.chart = statsChart;
 
         const doc = this.canvasEl.ownerDocument;

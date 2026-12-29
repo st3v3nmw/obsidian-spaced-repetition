@@ -155,10 +155,8 @@ export class SRTabView extends ItemView {
     private setSize(widthPercent: number, heightPercent: number) {
         if (!this.viewContentEl) return;
         this.viewContentEl.setCssProps({
-            width: widthPercent + "%",
-            "max-width": widthPercent + "%",
-            height: heightPercent + "%",
-            "max-height": heightPercent + "%",
+            "--sr-view-width": widthPercent + "%",
+            "--sr-view-height": heightPercent + "%",
         });
     }
 }
