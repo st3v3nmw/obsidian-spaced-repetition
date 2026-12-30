@@ -155,13 +155,13 @@ export class SrsAlgorithmFsrs implements ISRAlgorithm {
      * The probability that the card is recalled now, as predicted by the FSRS model of its schedule.
      * It is what FSRS bases its next schedule on when the card is reviewed now.
      *
-     * @returns {number | null} - null for SM-2 schedules and new cards, which have no FSRS memory state.
+     * @returns {number | null} - null for SM-2, new cards or schedules without a last review time.
      */
     cardRecallProbability(schedule: RepItemScheduleInfo): number | null {
         const now = globalDateProvider.now.toDate();
 
         if (schedule instanceof RepItemScheduleInfoFsrs7) {
-            if (schedule.state === State.New) return null;
+            if (schedule.state === State.New || !schedule.lastReview?.isValid()) return null;
             const card = schedule.toFsrs7Card();
             return this.fsrs7.model.forgettingCurve(
                 card,
@@ -169,7 +169,7 @@ export class SrsAlgorithmFsrs implements ISRAlgorithm {
             );
         }
         if (schedule instanceof RepItemScheduleInfoFsrs) {
-            if (schedule.state === State.New) return null;
+            if (schedule.state === State.New || !schedule.lastReview?.isValid()) return null;
             const card = schedule.toFsrs6Card();
             return this.fsrs6.model.forgettingCurve(
                 card,

@@ -28,6 +28,36 @@ import { SampleItemDecks } from "../../sample-items";
 export const ui = { shown: [] as string[], screen: "" };
 export const notices: string[] = [];
 
+// The edit window and the confirmation window that are open, if any
+export const dialogs = {
+    save: null as ((text: string) => void) | null,
+    cancel: null as (() => void) | null,
+    confirm: null as (() => Promise<void>) | null,
+};
+
+export function editModalMock() {
+    return {
+        FlashcardEditModal: {
+            Prompt: () =>
+                new Promise<string>((resolve, reject) => {
+                    dialogs.save = resolve;
+                    dialogs.cancel = () => reject(new Error("No input provided."));
+                }),
+        },
+    };
+}
+
+export function confirmationModalMock() {
+    return {
+        ConfirmationModal: class {
+            constructor(...args: unknown[]) {
+                dialogs.confirm = args[args.length - 1] as () => Promise<void>;
+            }
+            open() {}
+        },
+    };
+}
+
 function show(screen: string): void {
     ui.screen = screen;
     ui.shown.push(screen);
@@ -86,6 +116,7 @@ export class Harness {
         ui.shown = [];
         ui.screen = "";
         notices.length = 0;
+        dialogs.save = dialogs.cancel = dialogs.confirm = null;
     }
 
     async loadReviewQueue(): Promise<FlashcardReviewSequencer> {
@@ -171,6 +202,22 @@ export class Harness {
 
     async review(...responses: ReviewResponse[]): Promise<void> {
         for (const response of responses) await this.settled(this.cm._processReview(response));
+    }
+
+    async skip(): Promise<void> {
+        await this.settled(this.cm._skipCurrentCard());
+    }
+
+    async editCard(): Promise<void> {
+        await this.settled(this.cm["_doEditQuestionText"]());
+    }
+
+    async deleteCard(): Promise<void> {
+        await this.settled(this.cm._deleteCurrentCard());
+    }
+
+    async resetCard(): Promise<void> {
+        await this.settled(this.cm["_resetCurrentCard"]());
     }
 
     async showAnswer(): Promise<void> {

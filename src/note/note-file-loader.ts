@@ -1,3 +1,4 @@
+import { Card } from "src/data/data-structures/card/card";
 import { Question } from "src/data/data-structures/card/questions/question";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
 import { ISRNoteTFile } from "src/data/data-structures/file/note-file";
@@ -13,7 +14,10 @@ export class NoteFileLoader {
     noteFile: ISRNoteTFile;
     settings: SRSettings;
 
-    constructor(settings: SRSettings) {
+    constructor(
+        settings: SRSettings,
+        private readonly cardIdOwners?: Map<string, Card>,
+    ) {
         this.settings = settings;
     }
 
@@ -34,7 +38,7 @@ export class NoteFileLoader {
             onlyKeepQuestionsWithTopicPath,
         );
 
-        const result: Note = new Note(noteFile, questionList);
+        const result: Note = new Note(noteFile, questionList, this.cardIdOwners);
         return result;
     }
 }

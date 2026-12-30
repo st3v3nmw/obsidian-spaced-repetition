@@ -1,7 +1,7 @@
 import { Notice, Setting, SettingGroup } from "obsidian";
 import { FSRS7_DEFAULT_WEIGHTS } from "ts-fsrs/models/fsrs-7";
 
-import { DEFAULT_SETTINGS } from "src/data/settings";
+import { DEFAULT_SETTINGS, isValidFsrsDesiredRetention } from "src/data/settings";
 import { t } from "src/lang/helpers";
 import {
     Fsrs7FitRecord,
@@ -50,9 +50,11 @@ export class FsrsPage extends SettingsPage {
                         .setValue(this.settingsManager.settings.fsrsDesiredRetention.toString())
                         .onChange((value) => {
                             this.applySettingsUpdate(async () => {
-                                const numValue = Number.parseFloat(value);
-                                if (Number.isNaN(numValue) || numValue <= 0 || numValue > 1) {
-                                    new Notice("FSRS desired retention must be between 0 and 1.");
+                                const numValue = Number(value);
+                                if (!isValidFsrsDesiredRetention(numValue)) {
+                                    new Notice(
+                                        "FSRS desired retention must be greater than 0 and less than 1.",
+                                    );
                                     text.setValue(
                                         this.settingsManager.settings.fsrsDesiredRetention.toString(),
                                     );

@@ -79,7 +79,7 @@ The weights apply to FSRS-7 cards only. They are a part of the plugin's settings
 
 FSRS rates every card review as **Again**, **Hard**, **Good**, or **Easy**:
 
-- **FSRS desired retention:** target probability of recalling a card when it comes due (default `0.9`, must be greater than `0` and at most `1`). Higher retention means more frequent reviews.
+- **FSRS desired retention:** target probability of recalling a card when it comes due (default `0.9`, must be greater than `0` and less than `1`). Higher retention means more frequent reviews.
 - **Maximum interval in days:** caps how far ahead a card can be scheduled.
 - **Short-term learning steps:** enabled automatically (`1m` and `10m` for learning, `10m` for relearning). If you finish all other due cards while a card is waiting on a short-term step, the review view shows a countdown until the next step is due.
 

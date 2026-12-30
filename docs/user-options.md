@@ -117,7 +117,7 @@ Only shown if **Algorithm** is `FSRS`.
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| **FSRS desired retention** | `0.9` | Target recall probability when a card comes due (must be greater than `0` and at most `1`). |
+| **FSRS desired retention** | `0.9` | Target recall probability when a card comes due (must be greater than `0` and less than `1`). |
 | **Fit FSRS-7 to your reviews** | On | Calculates the FSRS-7 weights from your usage history once it has `1000` usable reviews, and again after every 25% more. See [Fitting FSRS-7 to Your Reviews](algorithms.md#fsrs7-fit). |
 | **FSRS-7 weights** | Empty (default weights) | The 34 weights in use, separated by commas. Shows the result of the last fit. **Fit now** starts a fit, the reset button goes back to the default weights. |
 

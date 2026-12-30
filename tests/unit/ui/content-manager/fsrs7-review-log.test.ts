@@ -106,3 +106,22 @@ test("The memory states of FSRS-7 can be recalculated from the answers and times
         expect(logged.difficulty).toBeCloseTo(states[i].difficulty, 5);
     });
 });
+
+test.each([
+    "fsrs,2023-09-05T00:00:00.000Z,2,2,5,2,1,0,0,-",
+    "fsrs7,2023-09-05T00:00:00.000Z,2,2,1.6,5,2,1,0,0,-",
+])("Reviews a card with no last review timestamp and logs unknown recall (%s)", async (segment) => {
+    (globalThis as unknown as { activeDocument: Document }).activeDocument = document;
+    jest.useFakeTimers({ now: Date.parse("2023-09-06T08:00:00Z") });
+    const h = new Harness(`#flashcards Q1::A1 <!--SR:!${segment},id=original-->`);
+    SRAlgorithm.instance = new SrsAlgorithmFsrs(h.settings);
+    await h.open();
+    expect(ui.screen).toBe("Q1");
+    await h.review(Good);
+    const reviews = countedReviews(h.store.events);
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0].recallProbability).toBeNull();
+    expect(h.file.content).toContain("2023-09-06T08:00:00.000Z,id=original");
+    await h.undo();
+    expect(h.file.content).toContain(segment + ",id=original");
+});

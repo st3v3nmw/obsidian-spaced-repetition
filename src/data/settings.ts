@@ -202,6 +202,10 @@ export const DEFAULT_SETTINGS: SRSettings = {
     preferredLocale: "-",
 };
 
+export function isValidFsrsDesiredRetention(value: number): boolean {
+    return Number.isFinite(value) && value > 0 && value < 1;
+}
+
 export function upgradeSettings(settings: SRSettings) {
     if (settings.showRibbonIcon) {
         settings.showRibbonIcon = DEFAULT_SETTINGS.showRibbonIcon;
@@ -260,7 +264,8 @@ export function upgradeSettings(settings: SRSettings) {
         settings.scheduleDataVaultLocation = DEFAULT_SETTINGS.scheduleDataVaultLocation;
     }
 
-    if (settings.fsrsDesiredRetention === null || settings.fsrsDesiredRetention === undefined) {
+    // Older versions accepted 100%, which ts-fsrs rejects during scheduler creation.
+    if (!isValidFsrsDesiredRetention(settings.fsrsDesiredRetention)) {
         settings.fsrsDesiredRetention = DEFAULT_SETTINGS.fsrsDesiredRetention;
     }
 

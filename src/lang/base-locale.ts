@@ -54,6 +54,7 @@ export interface IBaseLocale {
     UNDO_ACTION_REVIEW: string;
     UNDO_ACTION_SKIP: string;
     UNDO_ACTION_SUSPEND: string;
+    SAVE_FAILED: string;
     UNDO_FAILED: string;
     REDO_FAILED: string;
     REDO_LAST_ACTION: string;
@@ -318,6 +319,7 @@ export interface IBaseLocale {
     FSRS7_FITTING: string;
     SWITCH_TO_FSRS_ALGORITHM: string;
     CONFIRM_FSRS_ALGORITHM_SWITCH: string;
+    FSRS_RETENTION_RESET: string;
     BASE_EASE: string;
     BASE_EASE_DESC: string;
     BASE_EASE_MIN_WARNING: string;

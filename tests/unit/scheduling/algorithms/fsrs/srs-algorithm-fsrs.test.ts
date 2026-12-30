@@ -2,7 +2,7 @@ import moment from "moment";
 import { State } from "ts-fsrs";
 import { FSRS7_DEFAULT_WEIGHTS } from "ts-fsrs/models/fsrs-7";
 
-import { DEFAULT_SETTINGS } from "src/data/settings";
+import { DEFAULT_SETTINGS, upgradeSettings } from "src/data/settings";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
 import { parseFsrs7Weights } from "src/scheduling/algorithms/fsrs/fsrs-schedulers";
 import { RepItemScheduleInfoFsrs } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs";
@@ -17,6 +17,16 @@ import { setupStaticDateProvider20230906 } from "src/utils/dates";
 beforeAll(() => {
     setupStaticDateProvider20230906();
 });
+
+test.each([1, 0, -0.01, 1.01, Number.NaN, Number.POSITIVE_INFINITY])(
+    "Invalid stored retention %s falls back to the default before FSRS starts",
+    (fsrsDesiredRetention) => {
+        const settings = { ...DEFAULT_SETTINGS, fsrsDesiredRetention };
+        upgradeSettings(settings);
+        expect(settings.fsrsDesiredRetention).toBe(DEFAULT_SETTINGS.fsrsDesiredRetention);
+        expect(() => new SrsAlgorithmFsrs(settings)).not.toThrow();
+    },
+);
 
 test("creates short-term FSRS-7 schedules for new cards", () => {
     const algorithm = new SrsAlgorithmFsrs(DEFAULT_SETTINGS);

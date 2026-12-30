@@ -167,6 +167,16 @@ export class AdapterHistoryStore implements IHistoryStore {
         return this.enqueue(async () => {
             const oldFolder: string = this.folder;
             if (newFolder === oldFolder) return 0;
+            // A case-only or Unicode normalization change may resolve to the same folder.
+            // Merging a file with itself would append it and then delete the only copy.
+            if (
+                newFolder.normalize().toUpperCase() === oldFolder.normalize().toUpperCase() &&
+                (await this.adapter.exists(newFolder))
+            ) {
+                throw new Error(
+                    "Choose a different history folder. These paths may refer to the same folder.",
+                );
+            }
             // Files are about to move away, even if the move fails halfway
             this.knownFiles.clear();
 

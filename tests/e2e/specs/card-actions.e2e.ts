@@ -106,6 +106,49 @@ describe("Card actions", function () {
         );
     });
 
+    it("goes on with the review after an edit was cancelled", async function () {
+        await openCard("verbs");
+        await showAnswer();
+        const card = await currentCardText();
+        await clickCardMenuItem("Edit Card");
+        await clickVisible(".sr-edit-modal .sr-cancel-button");
+        await browser.waitUntil(
+            async () => browser.execute(() => document.querySelector(".sr-edit-modal") === null),
+            { timeoutMsg: "the edit window never closed" },
+        );
+        expect(await currentCardText()).toBe(card);
+        await clickVisible(".sr-good-button");
+        await waitForNextCard(card);
+    });
+
+    it("tells when an answer can't be saved, and keeps the card", async function () {
+        const question = await openCard("verbs");
+        const note = await obsidianPage.read(FILES.verbs);
+        await obsidianPage.write(FILES.verbs, note.replace(question, `${question} (fixed)`));
+        await showAnswer();
+        const card = await currentCardText();
+        await clickVisible(".sr-good-button");
+        await browser.waitUntil(
+            async () =>
+                browser.execute(() =>
+                    [...document.querySelectorAll(".notice")].some((n) =>
+                        n.textContent?.startsWith("Could not save: The text of a card in"),
+                    ),
+                ),
+            { timeoutMsg: "no notice that the answer was not saved" },
+        );
+        expect(await currentCardText()).toBe(card);
+
+        // Reopening the review loads the changed card
+        await openCard("verbs");
+        const changed = await obsidianPage.read(FILES.verbs);
+        await showAnswer();
+        await clickVisible(".sr-good-button");
+        await browser.waitUntil(async () => (await obsidianPage.read(FILES.verbs)) !== changed, {
+            timeoutMsg: "the answer was not saved after reopening the review",
+        });
+    });
+
     it("edits the text of a card", async function () {
         const question = await openCard("genetics");
         await clickCardMenuItem("Edit Card");
