@@ -184,3 +184,24 @@ test("Goes back to the default weights", async () => {
     expect(h.save).toHaveBeenCalled();
     expect(h.applied.weights).toBeNull();
 });
+
+test("Keeps the weights that the user entered while fitting", async () => {
+    const h = setup(MIN_PREDICTIONS_TO_FIT, { fsrs7AutoFit: false });
+    await h.fitter.update();
+    const entered = FSRS7_DEFAULT_WEIGHTS.map((weight, i) => (i === 3 ? weight + 2 : weight));
+    let finish: (result: Fsrs7FitResult) => void;
+    h.fit.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+
+    const fitting = h.fitter.fit();
+    await h.fitter.setWeights(entered);
+    finish(h.result);
+    expect(await fitting).toBeNull();
+    expect(h.settings.fsrs7Weights).toEqual(entered);
+    expect(h.settings.fsrs7LastFit).toBeNull();
+    expect(h.applied.weights).toEqual(entered);
+
+    // The next fit is compared to them
+    expect(await h.fitter.fit()).toMatchObject({ accepted: true });
+    expect(h.fit).toHaveBeenLastCalledWith(expect.objectContaining({ currentWeights: entered }));
+    expect(h.settings.fsrs7Weights).toEqual(NEW_WEIGHTS);
+});

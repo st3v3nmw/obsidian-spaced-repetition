@@ -62,7 +62,7 @@ export class Fsrs7Fitter {
     private lastUpdate: number | null = null;
     // Set while the algorithm doesn't use the current weights yet, because a card was shown when they changed
     private isApplyPending: boolean = false;
-    private running: Promise<Fsrs7FitRecord> | null = null;
+    private running: Promise<Fsrs7FitRecord | null> | null = null;
     // An automatic fit that failed isn't tried again until the plugin is reloaded, it would most likely fail again
     private automaticFitFailed: boolean = false;
 
@@ -124,8 +124,10 @@ export class Fsrs7Fitter {
 
     /**
      * Fits the weights to the history as it was last read. They are only used if they are better than the current ones.
+     *
+     * @returns {Promise<Fsrs7FitRecord | null>} - Null if the user changed the weights in the meantime. Those are kept.
      */
-    fit(): Promise<Fsrs7FitRecord> {
+    fit(): Promise<Fsrs7FitRecord | null> {
         if (!this.hasEnoughHistory) {
             throw new Error(
                 `Fitting FSRS-7 needs ${MIN_PREDICTIONS_TO_FIT} predictions, there are ${this.predictionCount}`,
@@ -160,12 +162,15 @@ export class Fsrs7Fitter {
         );
     }
 
-    private async runFit(): Promise<Fsrs7FitRecord> {
+    private async runFit(): Promise<Fsrs7FitRecord | null> {
         const predictions: number = this.predictionCount;
+        const weightsBefore: number[] | null = this.options.getSettings().fsrs7Weights;
         const { weights, ...test } = await this.options.fit({
             sequences: this.sequences.map(({ reviews }) => reviews),
             currentWeights: getFsrs7Weights(this.options.getSettings()),
         });
+        // The fit was compared to weights that aren't used anymore
+        if (this.options.getSettings().fsrs7Weights !== weightsBefore) return null;
 
         const record: Fsrs7FitRecord = {
             fittedAt: new Date().toISOString(),
