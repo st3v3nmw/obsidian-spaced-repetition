@@ -116,3 +116,9 @@ test("Tests the weights with the newest fifth of the reviews, which they don't k
     const unknown = reviews.flat().filter((review) => review.ts > newestKnown);
     expect(reviews.flat().length - fittedTo[0].flat().length).toEqual(unknown.length);
 });
+
+test("Can't compare weights without predictions", () => {
+    expect(() => predictionLogLoss([[{ ts: 0, grade: 3 }]], FSRS7_DEFAULT_WEIGHTS, 0)).toThrow(
+        "There are no predictions to calculate the log loss of",
+    );
+});
