@@ -323,12 +323,11 @@ describe("Flashcard review", function () {
             await useSettings();
             await startFlashcardReview();
             await openDeck("keys");
-            const press = async (key: string) => {
+            const pressSpaceForAnswer = async () => {
                 await browser.keys("Space");
                 await browser.waitUntil(answerShowing, {
                     timeoutMsg: "Space did not show the answer",
                 });
-                await browser.keys(key);
             };
             const saved = async (card: string) => {
                 const { interval, ease } = comment(
@@ -341,11 +340,22 @@ describe("Flashcard review", function () {
             // Reset moves the new card to the end. The other number keys are the ones of Anki.
             for (const key of ["0", "Space", "2", "3", "4"]) {
                 const card = await currentCardText();
-                await press(key);
+                await pressSpaceForAnswer();
+                await browser.keys(key);
                 await waitForNextCard(card);
             }
             expect(await currentCardText()).toContain("One");
-            await press("1");
+            await pressSpaceForAnswer();
+            // The buttons show their keys.
+            const shownKeys = await browser.execute(() =>
+                ["again", "hard", "good", "easy"].map((rating) => {
+                    const button = document.querySelector(`.sr-${rating}-button`);
+                    if (!button) throw new Error(`no ${rating} button`);
+                    return getComputedStyle(button, "::after").content;
+                }),
+            );
+            expect(shownKeys).toEqual(['"1"', '"2"', '"3"', '"4"']);
+            await browser.keys("1");
             await browser.waitUntil(treeShowing, { timeoutMsg: "the last card was not rated" });
 
             expect(await saved("One::1")).toEqual([0, 230]);

@@ -82,6 +82,7 @@ body:not(.is-mobile)
 body:not(.is-mobile)
     .sr-card-container:not(.sr-custom-hotkeys)
     .sr-response-button.sr-show-answer-button,
+body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-again-button,
 body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-hard-button,
 body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-good-button,
 body:not(.is-mobile) .sr-card-container:not(.sr-custom-hotkeys) .sr-response-button.sr-easy-button {
@@ -114,18 +115,24 @@ body:not(.is-mobile)
 
 body:not(.is-mobile)
     .sr-card-container:not(.sr-custom-hotkeys)
-    .sr-response-button.sr-hard-button::after {
+    .sr-response-button.sr-again-button::after {
     content: "1";
 }
 
 body:not(.is-mobile)
     .sr-card-container:not(.sr-custom-hotkeys)
-    .sr-response-button.sr-good-button::after {
+    .sr-response-button.sr-hard-button::after {
     content: "2";
 }
 
 body:not(.is-mobile)
     .sr-card-container:not(.sr-custom-hotkeys)
-    .sr-response-button.sr-easy-button::after {
+    .sr-response-button.sr-good-button::after {
     content: "3";
+}
+
+body:not(.is-mobile)
+    .sr-card-container:not(.sr-custom-hotkeys)
+    .sr-response-button.sr-easy-button::after {
+    content: "4";
 }
