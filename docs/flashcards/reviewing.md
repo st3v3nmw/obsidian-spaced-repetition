@@ -97,9 +97,10 @@ Default keyboard shortcuts work on **desktop** (ignored while typing inside a te
 | Key | Card Front | Card Back |
 | --- | --- | --- |
 | `Space` or `Enter` | Show Answer | Rate **Good** |
-| `1` (or Numpad `1`) | | Rate **Hard** |
-| `2` (or Numpad `2`) | | Rate **Good** |
-| `3` (or Numpad `3`) | | Rate **Easy** |
+| `1` (or Numpad `1`) | | Rate **Again** |
+| `2` (or Numpad `2`) | | Rate **Hard** |
+| `3` (or Numpad `3`) | | Rate **Good** |
+| `4` (or Numpad `4`) | | Rate **Easy** |
 | `0` (or Numpad `0`) | | Reset card's progress (immediate) |
 | `S` | Skip card | Skip card |
 | `J` | Jump to card / open in background | Jump to card / open in background |
@@ -107,11 +108,11 @@ Default keyboard shortcuts work on **desktop** (ignored while typing inside a te
 | `Ctrl+Z` (`Cmd+Z` on macOS) | Undo last action | Undo last action |
 | `Ctrl+Shift+Z` or `Ctrl+Y` (`Cmd+Shift+Z` on macOS) | Redo last undone action | Redo last undone action |
 
-**Again** has no built-in shortcut key by default. Click the **Again** button, or enable custom hotkeys below to assign a key to `Spaced Repetition: Review card as Again`.
+The rating keys `1` to `4` are the same as in Anki.
 
 ### Custom Hotkeys
 
-To rebind card review shortcuts (including **Again**):
+To rebind card review shortcuts:
 
 1. Enable **Open in new tab** under **Settings > User Interface > Integration into Obsidian**.
 2. Enable **Use custom hotkeys** right below it (desktop only, requires **Open in new tab**).

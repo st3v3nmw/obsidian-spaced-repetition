@@ -30,9 +30,10 @@ When reviewing flashcards on desktop with **Use custom hotkeys** turned off (the
 | Key | Card Front | Card Back |
 | --- | --- | --- |
 | `Space` or `Enter` | Show Answer | Rate **Good** |
-| `1` (or Numpad `1`) | | Rate **Hard** |
-| `2` (or Numpad `2`) | | Rate **Good** |
-| `3` (or Numpad `3`) | | Rate **Easy** |
+| `1` (or Numpad `1`) | | Rate **Again** |
+| `2` (or Numpad `2`) | | Rate **Hard** |
+| `3` (or Numpad `3`) | | Rate **Good** |
+| `4` (or Numpad `4`) | | Rate **Easy** |
 | `0` (or Numpad `0`) | | Reset card's progress (immediate) |
 | `S` | Skip card | Skip card |
 | `J` | Jump to card / open in background | Jump to card / open in background |
@@ -42,7 +43,7 @@ When reviewing flashcards on desktop with **Use custom hotkeys** turned off (the
 
 [Undo](flashcards/reviewing.md#undo-redo) also works in the deck list, for example after the last card of a deck.
 
-Shortcuts are ignored while typing inside an input box (such as cloze input fields or the Edit Card modal) and do not run on mobile. **Again** has no built-in default shortcut. To bind a key to **Again** or customize any card shortcut, enable custom hotkeys below.
+Shortcuts are ignored while typing inside an input box (such as cloze input fields or the Edit Card modal) and do not run on mobile. To customize the card shortcuts, enable custom hotkeys below.
 
 ---
 

@@ -465,7 +465,7 @@ export class CardContainer {
 
         // "@" suspends the card, like in Anki. It is matched on the typed character rather than the physical key,
         // because its position differs between keyboard layouts (e.g. Shift+2 on US layouts, which must not be
-        // treated as "Digit2" = Good)
+        // treated as "Digit2" = Hard)
         if (e.key === "@") {
             void this.suspendCardHandler();
             consumeKeyEvent();
@@ -492,12 +492,13 @@ export class CardContainer {
                     consumeKeyEvent();
                 }
                 break;
+            // The ratings have the same keys as in Anki
             case "Numpad1":
             case "Digit1":
                 if (this.cardState !== CardState.Back) {
                     break;
                 }
-                void this.processReviewHandler(ReviewResponse.Hard);
+                void this.processReviewHandler(ReviewResponse.Again);
                 consumeKeyEvent();
                 break;
             case "Numpad2":
@@ -505,11 +506,19 @@ export class CardContainer {
                 if (this.cardState !== CardState.Back) {
                     break;
                 }
-                void this.processReviewHandler(ReviewResponse.Good);
+                void this.processReviewHandler(ReviewResponse.Hard);
                 consumeKeyEvent();
                 break;
             case "Numpad3":
             case "Digit3":
+                if (this.cardState !== CardState.Back) {
+                    break;
+                }
+                void this.processReviewHandler(ReviewResponse.Good);
+                consumeKeyEvent();
+                break;
+            case "Numpad4":
+            case "Digit4":
                 if (this.cardState !== CardState.Back) {
                     break;
                 }

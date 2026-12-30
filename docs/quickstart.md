@@ -42,7 +42,7 @@ You can also put `#flashcards` (or `#flashcards/quickstart`) in your note's YAML
 1. Click the **Review flashcards** icon (stacked cards) on the left ribbon, or open the Command Palette and run `Spaced Repetition: Review flashcards from all notes`.
 2. In the deck list, select **quickstart** (or **All Decks**).
 3. Read the front of the card, then press `Space` or `Enter` (or click **Show Answer**) to reveal the back.
-4. Rate how well you recalled the answer using **Again**, **Hard**, **Good**, or **Easy** (or press `1` for Hard, `2` for Good, `3` for Easy, or `Space`/`Enter` for Good).
+4. Rate how well you recalled the answer using **Again**, **Hard**, **Good**, or **Easy** (or press `1` for Again, `2` for Hard, `3` for Good, `4` for Easy, or `Space`/`Enter` for Good).
 
 After you review a card, the plugin writes a hidden scheduling comment right below it in your note:
 
