@@ -6,7 +6,6 @@ import { Question } from "src/data/data-structures/card/questions/question";
 import { SRSettings } from "src/data/settings";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
 import { CardStorageMetadata, CommentParser } from "src/utils/comment-parser";
-import { MultiLineTextFinder } from "src/utils/strings";
 
 export class NotesDataStore implements IDataStore {
     public readonly storageType = StorageType.NOTES;
@@ -102,26 +101,10 @@ export class NotesDataStore implements IDataStore {
      * @returns
      */
     async write(question: Question): Promise<void> {
-        const fileText: string = await question.note.file.read();
-        const newText: string = question.updateQuestionWithinNoteText(fileText, this.settings);
-        await question.note.file.write(newText);
-        question.hasChanged = false;
+        await question.writeQuestion(this.settings);
     }
 
-    /**
-     * Deletes a question from the data store.
-     *
-     * @param question
-     * @returns
-     */
     async delete(question: Question): Promise<void> {
-        const fileText: string = await question.note.file.read();
-        const originalText: string = question.questionText.original;
-        const newText = MultiLineTextFinder.findAndReplace(fileText, originalText, "");
-
-        // Only write if note hasn't changed
-        if (newText) {
-            await question.note.file.write(newText);
-        }
+        await question.note.writeQuestions(this.settings, [question], true);
     }
 }

@@ -16,7 +16,6 @@ import {
 } from "src/data/data-structures/deck/deck-tree-iterator";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
 import { SRSettings } from "src/data/settings";
-import { assertQuestionTextUnchangedInNote } from "src/history/ensure-card-id";
 import { Note } from "src/note/note";
 import { ISRAlgorithm } from "src/scheduling/algorithms/base/isr-algorithm";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
@@ -115,6 +114,26 @@ function sameCards(a: Card[], b: Card[]): boolean {
     return a.length === b.length && a.every((card, i) => card === b[i]);
 }
 
+// Only advance the in-memory state when the note write succeeds. In particular,
+// a failed undo or redo must still attempt the write on the next try.
+async function saveCardState(
+    card: Card,
+    schedule: RepItemScheduleInfo | null,
+    suspended: boolean,
+): Promise<void> {
+    const { scheduleInfo, isSuspended } = card;
+    if (scheduleInfo === schedule && isSuspended === suspended) return;
+    card.scheduleInfo = schedule;
+    card.isSuspended = suspended;
+    try {
+        await DataStore.getInstance().writeSchedule(card.question);
+    } catch (error) {
+        card.scheduleInfo = scheduleInfo;
+        card.isSuspended = isSuspended;
+        throw error;
+    }
+}
+
 /**
  * Restores the stored state of the card (schedule, suspended flag) and the postponement list to how they were before
  * the action of the snapshot.
@@ -137,18 +156,18 @@ export async function restoreUndoSnapshotPersistentState(
     );
 
     const card: Card = snapshot.card;
-    if (card.scheduleInfo !== snapshot.scheduleInfo || card.isSuspended !== snapshot.isSuspended) {
-        await assertQuestionTextUnchangedInNote(card);
-        card.scheduleInfo = snapshot.scheduleInfo;
-        card.isSuspended = snapshot.isSuspended;
-        await DataStore.getInstance().writeSchedule(card.question);
-    }
+    await saveCardState(card, snapshot.scheduleInfo, snapshot.isSuspended);
 
     if (toRemove.length > 0) {
         for (const textHash of toRemove) {
             questionPostponementList.removeTextHash(textHash);
         }
-        await questionPostponementList.write();
+        try {
+            await questionPostponementList.write();
+        } catch (error) {
+            questionPostponementList.add(card.question);
+            throw error;
+        }
     }
 }
 
@@ -400,8 +419,7 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
         const card: Card | null = this.currentCard;
         if (card === null) throw new Error("suspendCurrentCard: There is no current card");
 
-        card.isSuspended = true;
-        await DataStore.getInstance().writeSchedule(card.question);
+        await saveCardState(card, card.scheduleInfo, true);
 
         // Remove from the remaining deck tree first. In cram mode the original and the remaining deck tree can be
         // the same object, and the iterator requires the card to still be present.
@@ -434,11 +452,9 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             //  (1) the user reviewed with easy/good/hard (either a new or due card),
             //  (2) or reset a due card
             // Nothing to do if a user resets a new card
-            this.currentCard.scheduleInfo = this.determineCardSchedule(response, this.currentCard);
-            shortTermRequeue = this.getShortTermRequeueMode(this.currentCard.scheduleInfo);
-
-            // Update the source file with the updated schedule
-            await DataStore.getInstance().writeSchedule(this.currentQuestion);
+            const schedule = this.determineCardSchedule(response, this.currentCard);
+            shortTermRequeue = this.getShortTermRequeueMode(schedule);
+            await saveCardState(this.currentCard, schedule, this.currentCard.isSuspended);
 
             if (oldSchedule) {
                 const now: number = globalDateProvider.now.valueOf();
@@ -687,15 +703,15 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
         const { card, after } = snapshot;
         if (after === null) throw new Error("redo: the undo snapshot was never completed");
 
-        if (card.scheduleInfo !== after.scheduleInfo || card.isSuspended !== after.isSuspended) {
-            await assertQuestionTextUnchangedInNote(card);
-            card.scheduleInfo = after.scheduleInfo;
-            card.isSuspended = after.isSuspended;
-            await DataStore.getInstance().writeSchedule(card.question);
-        }
+        await saveCardState(card, after.scheduleInfo, after.isSuspended);
         if (snapshot.postponedTextHashesAdded.length > 0) {
             this.questionPostponementList.add(card.question);
-            await this.questionPostponementList.write();
+            try {
+                await this.questionPostponementList.write();
+            } catch (error) {
+                this.questionPostponementList.removeTextHash(card.question.questionText.textHash);
+                throw error;
+            }
         }
         this.restoreQueue(after.queue);
     }
@@ -738,8 +754,28 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             // Questions that were edited, added or deleted since then don't match. Writing them fails with an error.
             if (matches.length !== questions.length) continue;
             questions.forEach((question, i) => {
-                question.questionText.original = matches[i].questionText.original;
-                question.cards.forEach((card, j) => (card.id = matches[i].cards[j].id));
+                const match = matches[i];
+                // A reload can also pick up edits made outside this review. Keep the old
+                // original in that case, so the note writer rejects the stale snapshot.
+                if (
+                    question.questionText.obsidianBlockId !== match.questionText.obsidianBlockId ||
+                    question.questionText.formatTopicAndQuestion() !==
+                        match.questionText.formatTopicAndQuestion() ||
+                    question.cards.length !== match.cards.length ||
+                    !question.cards.every((card, j) => {
+                        const other = match.cards[j];
+                        return (
+                            (card.id === null || card.id === other.id) &&
+                            card.isSuspended === other.isSuspended &&
+                            card.scheduleInfo?.formatScheduleAsSRHtmlComment() ===
+                                other.scheduleInfo?.formatScheduleAsSRHtmlComment()
+                        );
+                    })
+                )
+                    return;
+                if (!question.cards.some((card, j) => card.id !== match.cards[j].id)) return;
+                question.questionText.original = match.questionText.original;
+                question.cards.forEach((card, j) => (card.id = match.cards[j].id));
             });
         }
     }

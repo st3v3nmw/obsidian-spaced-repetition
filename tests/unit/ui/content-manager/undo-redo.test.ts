@@ -290,3 +290,66 @@ test("An answer key pressed twice quickly only grades the visible card", async (
     expect(reviewEvents(h)).toHaveLength(1);
     expect(ui.screen).toEqual("Q2");
 });
+
+test("A second answer at the end of the deck cannot grade a skipped card after reload", async () => {
+    const h = await new Harness(cards(2)).open();
+    await h.skip();
+    await h.showAnswer();
+    await Promise.all([h.review(Good), h.review(Easy)]);
+    expect(ui.shown).toEqual(["Q1", "Q2", "[deck list]"]);
+    await h.review(Easy);
+    expect(reviewEvents(h)).toHaveLength(1);
+});
+
+test("Failed undo and redo writes are actually retried on disk", async () => {
+    const h = await new Harness(cards(3)).open();
+    await h.review(Good, Good);
+    const reviewed = h.file.content;
+    const write = jest.spyOn(h.file, "write");
+    write.mockRejectedValueOnce(new Error("disk full"));
+    await expect(h.undo()).rejects.toThrow("disk full");
+    expect(h.file.content).toBe(reviewed);
+    await h.undo();
+    const undone = h.file.content;
+    expect(undone).not.toBe(reviewed);
+    write.mockRejectedValueOnce(new Error("disk full"));
+    await expect(h.redo()).rejects.toThrow("disk full");
+    expect(h.file.content).toBe(undone);
+    await h.redo();
+    expect(h.file.content).toBe(reviewed);
+});
+
+test("Undo after a queue reload leaves external schedule changes intact", async () => {
+    const h = await new Harness(cards(3)).open();
+    await h.review(Good);
+    await h.showDecks();
+    const changed = h.file.content.replace(
+        /<!--SR:![^,]+,[^,]+,[^,]+,id=/,
+        "<!--SR:!2024-02-02,150,300,id=",
+    );
+    expect(changed).not.toBe(h.file.content);
+    h.file.content = changed;
+    await h.changeMode(FlashcardReviewMode.Cram);
+    await expect(h.undo()).rejects.toThrow("changed in the note");
+    expect(h.file.content).toBe(changed);
+});
+
+test("Undo retries a failed write of the sibling postponement list", async () => {
+    const h = await new Harness("#flashcards ==aa== and ==bb==", RepItemOrder.DueFirstSequential, {
+        burySiblingCards: true,
+    }).open();
+    await h.review(Good);
+    const postponed = h.postponed.getTextHashes();
+    expect(postponed).toHaveLength(1);
+    const write = jest.spyOn(h.postponed, "write").mockRejectedValueOnce(new Error("disk full"));
+    await expect(h.undo()).rejects.toThrow("disk full");
+    expect(h.postponed.getTextHashes()).toEqual(postponed);
+    await h.undo();
+    expect(h.postponed.getTextHashes()).toEqual([]);
+    expect(write).toHaveBeenCalledTimes(2);
+    write.mockRejectedValueOnce(new Error("disk full"));
+    await expect(h.redo()).rejects.toThrow("disk full");
+    expect(h.postponed.getTextHashes()).toEqual([]);
+    await h.redo();
+    expect(h.postponed.getTextHashes()).toEqual(postponed);
+});

@@ -172,6 +172,10 @@ export class Harness {
         for (const response of responses) await this.settled(this.cm._processReview(response));
     }
 
+    async skip(): Promise<void> {
+        await this.settled(this.cm._skipCurrentCard());
+    }
+
     async showAnswer(): Promise<void> {
         await this.settled(this.cm._showAnswer());
     }
