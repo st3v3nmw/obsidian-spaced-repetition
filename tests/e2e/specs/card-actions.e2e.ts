@@ -166,7 +166,11 @@ describe("Card actions", function () {
                 (await obsidianPage.read(FILES.genetics)).includes(`${question} (edited)::`),
             { timeoutMsg: "the edited text never reached the note" },
         );
-        expect(await currentCardText()).toContain(`${question} (edited)`);
+        // The card is drawn again after the note was written
+        await browser.waitUntil(
+            async () => (await currentCardText()).includes(`${question} (edited)`),
+            { timeoutMsg: "the edited text was not shown" },
+        );
     });
 
     it("opens the note of the card", async function () {
