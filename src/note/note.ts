@@ -15,6 +15,11 @@ function questionKey(text: string): string {
         .join("\n");
 }
 
+// Without the extension, so that a note comes before its copies: "Note.md" would be sorted after "Note 1.md".
+function isPathBefore(path: string, otherPath: string): boolean {
+    return path.replace(/\.md$/, "") < otherPath.replace(/\.md$/, "");
+}
+
 export class Note {
     file: ISRNoteTFile;
     questionList: Question[];
@@ -39,7 +44,10 @@ export class Note {
                 const id = card.id;
                 if (id === null) continue;
                 const owner = owners?.get(id);
-                if (seen.has(id) || (owner && owner.question.note.filePath < this.filePath)) {
+                if (
+                    seen.has(id) ||
+                    (owner && isPathBefore(owner.question.note.filePath, this.filePath))
+                ) {
                     card.id = null;
                     continue;
                 }
@@ -90,6 +98,22 @@ export class Note {
         console.debug(str);
     }
 
+    /**
+     * Saves what changed while the note was loaded: schedules that don't belong to any card were dropped.
+     *
+     * If that fails, they stay in the note, where they do no harm. So it's only logged, because one such note must not
+     * keep all other notes from being loaded.
+     */
+    async saveChangesFromLoading(settings: SRSettings): Promise<void> {
+        if (!this.hasChanged) return;
+        try {
+            await this.writeNoteFile(settings);
+        } catch (error) {
+            console.error(`SR: Could not remove surplus schedules from "${this.filePath}"`, error);
+            this.questionList.forEach((question) => (question.hasChanged = false));
+        }
+    }
+
     async writeNoteFile(settings: SRSettings): Promise<void> {
         await this.writeQuestions(
             settings,
@@ -132,16 +156,19 @@ export class Note {
                 const original = question.questionText.original;
                 const key = questionKey(original);
                 const matches = positions.get(key) ?? [];
-                const originals = loaded.get(key);
+                // Empty if the question was deleted
+                const originals = loaded.get(key) ?? [];
                 const start = matches[originals.indexOf(question)];
                 const count = key.split("\n").length;
-                if (
-                    matches.length !== originals.length ||
-                    start === undefined ||
-                    questionKey(lines.slice(start, start + count).join("\n")) !== key
-                ) {
+                if (matches.length !== originals.length || start === undefined) {
                     throw new Error(
                         `The text of a card in "${this.filePath}" changed in the note since it was loaded. Reopen the review to reload it.`,
+                    );
+                }
+                // The parser skips HTML comments, and closes code blocks that aren't closed
+                if (questionKey(lines.slice(start, start + count).join("\n")) !== key) {
+                    throw new Error(
+                        `A card in "${this.filePath}" can't be saved, because it contains an HTML comment or a code block that isn't closed properly.`,
                     );
                 }
 

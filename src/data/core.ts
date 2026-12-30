@@ -419,9 +419,7 @@ export class OsrCore {
     async loadNote(noteFile: ISRNoteTFile, topicPath: TopicPath): Promise<Note | null> {
         const loader: NoteFileLoader = new NoteFileLoader(this.settings, this.cardIdOwners);
         const note: Note | null = await loader.load(noteFile, this.defaultTextDirection, topicPath);
-        if (note !== null && note.hasChanged) {
-            await note.writeNoteFile(this.settings);
-        }
+        await note?.saveChangesFromLoading(this.settings);
         return note;
     }
 
