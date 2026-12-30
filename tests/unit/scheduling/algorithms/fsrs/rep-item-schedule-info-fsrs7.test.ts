@@ -177,6 +177,19 @@ describe("SM-2 schedules converted to FSRS-7", () => {
         expect(actual.stability).toEqual(FSRS7_MODEL_BOUNDS.sMax);
     });
 
+    test("throw if the formula of ts-fsrs predicts more than 90% for any stability", () => {
+        const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 4, 270);
+        const tooHigh: typeof curve = (weights, elapsedDays, state) => ({
+            ...actualCurve(weights, elapsedDays, state),
+            retrievability: 0.95,
+        });
+        jest.mocked(curve).withImplementation(tooHigh, () => {
+            expect(() =>
+                RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS),
+            ).toThrow("No FSRS-7 stability fits the SM-2 interval of 4 days");
+        });
+    });
+
     test("throw if the formula of ts-fsrs never predicts 90%", () => {
         const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 4, 270);
         const convert = () => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);

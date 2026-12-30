@@ -114,3 +114,21 @@ test("Includes reviews that were done with SM-2", () => {
     expect(sequences[0].reviews).toHaveLength(2);
     expect(sequences[0].lastReview).toBeNull();
 });
+
+test("Goes on after a reset card that has a schedule without a last review", () => {
+    const resetSchedule = {
+        algorithm: "FSRS-7",
+        scheduleData: { lastReview: "-" },
+    } as unknown as CardReviewedPayload["scheduleBefore"];
+    const events = [
+        review(0, "good", newCard),
+        review(1, "reset"),
+        review(2, "easy", { scheduleBefore: resetSchedule }),
+    ];
+    expect(gradesOf(events)).toEqual([[3], [4]]);
+});
+
+test("Throws for a review without a schedule", () => {
+    const broken = review(0, "good", { ...newCard, scheduleAfter: null });
+    expect(() => completeReviewSequences([broken])).toThrow(`Review ${broken.id} has no schedule`);
+});
