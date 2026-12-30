@@ -1,7 +1,7 @@
 import { Notice, Setting, SettingGroup } from "obsidian";
 
 import { DataManager } from "src/data/data-manager";
-import { DEFAULT_SETTINGS } from "src/data/settings";
+import { DEFAULT_SETTINGS, isValidFsrsDesiredRetention } from "src/data/settings";
 import { SettingsManager } from "src/data/settings-manager";
 import { t, tHTML } from "src/lang/helpers";
 import SRPlugin from "src/main";
@@ -287,10 +287,10 @@ export class SchedulingPage extends SettingsPage {
                             .setValue(this.settingsManager.settings.fsrsDesiredRetention.toString())
                             .onChange((value) => {
                                 applySettingsUpdate(async () => {
-                                    const numValue = Number.parseFloat(value);
-                                    if (Number.isNaN(numValue) || numValue <= 0 || numValue > 1) {
+                                    const numValue = Number(value);
+                                    if (!isValidFsrsDesiredRetention(numValue)) {
                                         new Notice(
-                                            "FSRS desired retention must be between 0 and 1.",
+                                            "FSRS desired retention must be greater than 0 and less than 1.",
                                         );
                                         text.setValue(
                                             this.settingsManager.settings.fsrsDesiredRetention.toString(),

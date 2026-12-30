@@ -100,7 +100,7 @@ See [Repetition Algorithms](algorithms.md) for formulas and switching details.
 | Setting | Default | Description |
 | --- | --- | --- |
 | **Algorithm** | `OSR's variant of SM-2` | Choose between `SM-2-OSR` and `FSRS` for flashcards and clozes. Whole-note review always uses SM-2-OSR. |
-| **FSRS desired retention** *(FSRS only)* | `0.9` | Target recall probability when a card comes due (must be greater than `0` and at most `1`). |
+| **FSRS desired retention** *(FSRS only)* | `0.9` | Target recall probability when a card comes due (must be greater than `0` and less than `1`). |
 | **Base ease** *(SM-2-OSR only)* | `250` | Starting ease for new cards and notes (minimum `130`). |
 | **Maximum link contribution** *(SM-2-OSR only)* | `100%` | Maximum weight (`0%` to `100%`) that linked notes' ease contributes to a new note's initial ease. |
 | **Interval change when you review a flashcard/note as hard** *(SM-2-OSR only)* | `50%` | Multiplier (`1%` to `99%`) applied to the interval when rating **Hard**. |
