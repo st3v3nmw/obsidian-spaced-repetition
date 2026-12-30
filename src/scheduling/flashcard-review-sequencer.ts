@@ -600,9 +600,14 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             this.settings,
         );
 
+        const previousText: string = q.actualQuestion;
         q.actualQuestion = text;
-
-        await this.currentQuestion.writeQuestion(this.settings);
+        try {
+            await question.writeQuestion(this.settings);
+        } catch (error) {
+            q.actualQuestion = previousText;
+            throw error;
+        }
 
         if (cardFrontBackList.length !== question.cards.length) {
             console.warn("SR: Cards count does not match question text. Skipping redraw.");

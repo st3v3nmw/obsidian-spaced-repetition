@@ -182,9 +182,10 @@ export default class ContentManager {
             this.plugin,
             this.settings,
             parentEl,
-            this._deleteCurrentCard.bind(this),
+            this._fireAndForget(this._deleteCurrentCard.bind(this)),
             this._showDecksList.bind(this),
             this._fireAndForget(this._doEditQuestionText.bind(this)),
+            this._fireAndForget(this._resetCurrentCard.bind(this)),
             this._processReview.bind(this),
             this._fireAndForget(this._skipCurrentCard.bind(this)),
             () => this._suspendCurrentCard(),
@@ -410,7 +411,7 @@ export default class ContentManager {
 
     // MARK: Card button handlers
 
-    public _deleteCurrentCard() {
+    public async _deleteCurrentCard(): Promise<void> {
         if (
             this.sessionData === null ||
             this.reviewSequencer === null ||
@@ -428,22 +429,47 @@ export default class ContentManager {
         }
         this.lastPressedOnProcessReview = timeNow;
 
+        if (!(await this._isShownCardSettled())) return;
+
+        const shownCount: number = this.shownCount;
         new ConfirmationModal(
             this.app,
             t("DELETE_CARD"),
             t("DELETE_CARD_CONFIRMATION"),
-            t("CANCEL"),
+            undefined,
             () =>
                 this._runSerialized(async () => {
-                    if (this.sessionData === null || this.reviewSequencer === null) return;
-                    const card: Card = this._getCurrentCard();
-                    await this._recordCardEvent(card, this._getCurrentDeckTopicPath(), (ref) => ({
-                        type: "card_deleted",
-                        ...ref,
-                    }));
-                    await this.reviewSequencer.deleteCurrentCardFromNote();
-                    await this._showNextCard();
+                    const ref = await this._withFailureNotice("SAVE_FAILED", async () => {
+                        this._assertCardStillShown(shownCount);
+                        const recorder = this.plugin.historyRecorder;
+                        // Before the card is deleted, as this writes an id to the note if the card has none
+                        const cardRef: CardRef | null = recorder.enabled
+                            ? await recorder.cardRef(
+                                  this._getCurrentCard(),
+                                  this._getCurrentDeckTopicPath(),
+                              )
+                            : null;
+                        await this.reviewSequencer.deleteCurrentCardFromNote();
+                        return cardRef;
+                    });
+                    try {
+                        if (ref !== null) await this._recordEvent({ type: "card_deleted", ...ref });
+                    } finally {
+                        await this._showNextCard();
+                    }
                 }),
+        ).open();
+    }
+
+    private async _resetCurrentCard(): Promise<void> {
+        if (!(await this._isShownCardSettled())) return;
+
+        new ConfirmationModal(
+            this.app,
+            t("DELETE_SCHEDULING_DATA_OF_CURRENT_CARD"),
+            t("CONFIRM_SCHEDULING_DATA_DELETION_OF_CURRENT_CARD"),
+            t("SCHEDULING_DATA_DELETION_IN_PROGRESS_OF_CURRENT_CARD"),
+            () => this._processReview(ReviewResponse.Reset),
         ).open();
     }
 
@@ -484,51 +510,56 @@ export default class ContentManager {
     }
 
     private async _doEditQuestionText(): Promise<void> {
-        if (this.reviewSequencer === null) return;
-        const currentCard: Card | null = this.reviewSequencer.currentCard;
+        if (this.reviewSequencer === null || !(await this._isShownCardSettled())) return;
+        const shownCount: number = this.shownCount;
         const currentQ: Question = this.reviewSequencer.currentQuestion;
 
-        // Just the question/answer text; without any preceding topic tag
-        const textPrompt = currentQ.questionText.actualQuestion;
-        const currentUIState = this.uiManager.uiState;
-        this.uiManager.setUIState(UIState.EditModal);
-        const editModal = FlashcardEditModal.Prompt(
+        const editing: Promise<string> = FlashcardEditModal.Prompt(
             this.app,
             this.settings,
-            currentCard,
-            textPrompt,
+            this.reviewSequencer.currentCard,
+            // Just the question/answer text; without any preceding topic tag
+            currentQ.questionText.actualQuestion,
             currentQ.questionText.textDirection,
         );
-        await editModal
-            .then(async (modifiedCardText) => {
-                await this._runSerialized(async () => {
-                    if (this.reviewSequencer === null) return;
-                    await this.reviewSequencer.updateCurrentQuestionTextAndCards(modifiedCardText);
-                    await this._recordCardEvent(
-                        this._getCurrentCard(),
-                        this._getCurrentDeckTopicPath(),
-                        (ref) => ({ type: "card_edited", ...ref }),
-                    );
-                });
-                if (this.reviewSequencer === null) return;
+        const currentUIState = this.uiManager.uiState;
+        this.uiManager.setUIState(UIState.EditModal);
+        let modifiedCardText: string;
+        try {
+            modifiedCardText = await editing;
+        } catch {
+            // The edit was cancelled
+            return;
+        } finally {
+            // Unless the review was closed in the meantime
+            if (this.uiManager.uiState === UIState.EditModal) {
                 this.uiManager.setUIState(currentUIState);
+            }
+        }
 
-                if (this.sessionData !== null) {
-                    if (this.uiManager.uiState === UIState.CardFront) {
-                        await this.cardContainer.drawCardFront(this.sessionData, this.settings);
-                    }
+        await this._runSerialized(async () => {
+            await this._withFailureNotice("SAVE_FAILED", async () => {
+                this._assertCardStillShown(shownCount);
+                await this.reviewSequencer.updateCurrentQuestionTextAndCards(modifiedCardText);
+            });
+            await this._recordCardEvent(
+                this._getCurrentCard(),
+                this._getCurrentDeckTopicPath(),
+                (ref) => ({ type: "card_edited", ...ref }),
+            );
+        });
 
-                    if (this.uiManager.uiState === UIState.CardBack) {
-                        await this.cardContainer.drawBack(
-                            this.sessionData,
-                            this.reviewMode,
-                            this.settings,
-                            this._determineButtonSchedule.bind(this),
-                        );
-                    }
-                }
-            })
-            .catch((reason) => console.error(reason));
+        if (this.sessionData === null) return;
+        if (this.uiManager.uiState === UIState.CardFront) {
+            await this.cardContainer.drawCardFront(this.sessionData, this.settings);
+        } else if (this.uiManager.uiState === UIState.CardBack) {
+            await this.cardContainer.drawBack(
+                this.sessionData,
+                this.reviewMode,
+                this.settings,
+                this._determineButtonSchedule.bind(this),
+            );
+        }
     }
 
     public async _jumpToCurrentCard(): Promise<void> {
@@ -650,12 +681,26 @@ export default class ContentManager {
     }
 
     /**
+     * Waits until the previous action is saved. If that shows another card, a dialog opened now would be about a card that
+     * the user didn't choose.
+     *
+     * @returns {Promise<boolean>} - False if another card is shown by then.
+     */
+    private async _isShownCardSettled(): Promise<boolean> {
+        const shownCount: number = this.shownCount;
+        await this.actionQueue;
+        return shownCount === this.shownCount;
+    }
+
+    private _assertCardStillShown(shownCount: number): void {
+        if (shownCount !== this.shownCount) throw new Error("Another card is shown by now.");
+    }
+
+    /**
      * Performs an undoable action on the current card, shows the next card, and records the action.
      */
     private async _performAction(action: UndoableAction): Promise<void> {
         if (this.reviewSequencer === null || !this.reviewSequencer.hasCurrentCard) return;
-        // A new action makes the undone actions impossible to redo, like in any editor
-        this._clearRedoStack();
 
         const sequencer: IFlashcardReviewSequencer = this.reviewSequencer;
         const card: Card = this._getCurrentCard();
@@ -671,17 +716,22 @@ export default class ContentManager {
             action.type === "card_reviewed" ? sequencer.currentCardRecallProbability() : null;
 
         const snapshot: ReviewUndoSnapshot = sequencer.createUndoSnapshot();
-        switch (action.type) {
-            case "card_reviewed":
-                await sequencer.processReview(action.response);
-                break;
-            case "card_skipped":
-                sequencer.skipCurrentCard();
-                break;
-            case "card_suspended":
-                await sequencer.suspendCurrentCard();
-                break;
-        }
+        // If this fails, the card stays on screen. It can be skipped, or answered again.
+        await this._withFailureNotice("SAVE_FAILED", async () => {
+            switch (action.type) {
+                case "card_reviewed":
+                    await sequencer.processReview(action.response);
+                    break;
+                case "card_skipped":
+                    sequencer.skipCurrentCard();
+                    break;
+                case "card_suspended":
+                    await sequencer.suspendCurrentCard();
+                    break;
+            }
+        });
+        // A new action makes the undone actions impossible to redo, like in any editor
+        this._clearRedoStack();
         const upcoming: Card | undefined = this.upcomingCards.pop();
         if (upcoming !== undefined) {
             sequencer.focusCard(upcoming, snapshot.sessionTopicPath);
@@ -837,15 +887,15 @@ export default class ContentManager {
     }
 
     /**
-     * Undo & redo are triggered from key presses and buttons, so without the notice an error would only show up in the
+     * The actions are triggered from key presses and buttons, so without the notice an error would only show up in the
      * developer console.
      */
-    private async _withFailureNotice(
-        message: "UNDO_FAILED" | "REDO_FAILED",
-        action: () => Promise<void>,
-    ): Promise<void> {
+    private async _withFailureNotice<T>(
+        message: "SAVE_FAILED" | "UNDO_FAILED" | "REDO_FAILED",
+        action: () => Promise<T>,
+    ): Promise<T> {
         try {
-            await action();
+            return await action();
         } catch (error) {
             new Notice(
                 t(message, {

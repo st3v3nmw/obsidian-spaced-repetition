@@ -271,9 +271,7 @@ export class DataManager {
             this.plugin.getObsidianRtlSetting(),
             folderTopicPath,
         );
-        if (note && note.hasChanged) {
-            await note.writeNoteFile(this.settingsManager.settings);
-        }
+        await note?.saveChangesFromLoading(this.settingsManager.settings);
         return note;
     }
 

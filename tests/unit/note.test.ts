@@ -426,6 +426,65 @@ Q2::A2
         },
     );
 
+    // Obsidian names a copy of "Biology.md" like the first one, macOS and iCloud like the others
+    test.each(["Biology 1.md", "Biology copy.md", "Biology (conflict).md"])(
+        "The original note keeps its ids, not its copy %s",
+        async (copyPath) => {
+            const loader = new NoteFileLoader(DEFAULT_SETTINGS, new Map());
+            const text = "#flashcards Q::A <!--SR:!2023-09-02,4,270,id=original-->";
+            const load = async (path: string) => {
+                const file = new UnitTestSRFile(text, path);
+                return await loader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+            };
+            const [copy, original] = [await load(copyPath), await load("Biology.md")];
+            expect(original.questionList[0].cards[0].id).toBe("original");
+            expect(copy.questionList[0].cards[0].id).toBeNull();
+        },
+    );
+
+    test.each([
+        ["an HTML comment", "Q\n?\nA\n<!-- to do -->\nmore"],
+        ["a code block that isn't closed", "Q\n?\n```\ncode"],
+    ])("Tells why a card with %s can't be saved", async (_, card) => {
+        const file = new UnitTestSRFile("#flashcards\n\n" + card, "n.md");
+        const note = await noteFileLoader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+        await expect(ensureCardId(note.questionList[0].cards[0])).rejects.toThrow(
+            'A card in "n.md" can\'t be saved, because it contains an HTML comment',
+        );
+        expect(file.content).toBe("#flashcards\n\n" + card);
+    });
+
+    test("A note whose surplus schedules can't be removed is still loaded", async () => {
+        const schedules = "<!--SR:!2023-09-02,4,270!2023-09-02,4,270-->";
+        const text = `#flashcards\n\nQ1\n?\nA1\n<!-- to do -->\nmore\n${schedules}\n\nQ2::A2`;
+        const file = new UnitTestSRFile(text);
+        const note = await noteFileLoader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+        const error = jest.spyOn(console, "error").mockImplementation(() => {});
+        await note.saveChangesFromLoading(DEFAULT_SETTINGS);
+        expect(error).toHaveBeenCalledTimes(1);
+        error.mockRestore();
+        expect(file.content).toBe(text);
+
+        // The other cards of the note can be saved
+        const id = await ensureCardId(note.questionList[1].cards[0]);
+        note.questionList[1].hasChanged = true;
+        await note.writeNoteFile(DEFAULT_SETTINGS);
+        expect(file.content).toContain("Q2::A2\n<!--SR:!2000-01-01,1,250,id=" + id);
+    });
+
+    test("Surplus schedules are removed while loading", async () => {
+        const file = new UnitTestSRFile(
+            "#flashcards Q::A <!--SR:!2023-09-02,4,270!2023-09-02,5,270-->",
+        );
+        const note = await noteFileLoader.load(file, TextDirection.Ltr, TopicPath.emptyPath);
+        await note.saveChangesFromLoading(DEFAULT_SETTINGS);
+        const saved = file.content;
+        expect(saved).toBe("#flashcards Q::A\n<!--SR:!2023-09-02,4,270-->");
+        const process = jest.spyOn(file, "process");
+        await note.saveChangesFromLoading(DEFAULT_SETTINGS);
+        expect(process).not.toHaveBeenCalled();
+    });
+
     test("ensureCardId throws if the card's text changed in the note", async () => {
         const file: UnitTestSRFile = new UnitTestSRFile(`#flashcards/test
 Q1::A1
