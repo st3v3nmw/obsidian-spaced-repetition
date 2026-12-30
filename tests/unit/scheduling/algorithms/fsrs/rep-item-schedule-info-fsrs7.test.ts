@@ -1,5 +1,6 @@
 import moment from "moment";
 import { State } from "ts-fsrs";
+import type * as Fsrs7 from "ts-fsrs/models/fsrs-7";
 import { curve, FSRS7_DEFAULT_WEIGHTS, FSRS7_MODEL_BOUNDS } from "ts-fsrs/models/fsrs-7";
 
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
@@ -7,6 +8,12 @@ import { easeToDifficulty } from "src/scheduling/algorithms/fsrs/fsrs-helpers";
 import { RepItemScheduleInfoFsrs7 } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs7";
 import { RepItemScheduleInfoOsr } from "src/scheduling/algorithms/osr/rep-item-schedule-info-osr";
 import { setupStaticDateProvider20230906 } from "src/utils/dates";
+
+// The real formula, unless a test replaces it
+jest.mock("ts-fsrs/models/fsrs-7", () => {
+    const actual = jest.requireActual<typeof Fsrs7>("ts-fsrs/models/fsrs-7");
+    return { ...actual, curve: jest.fn(actual.curve) };
+});
 
 beforeAll(() => {
     setupStaticDateProvider20230906();
@@ -97,6 +104,7 @@ test("refuses to convert an invalid schedule to a ts-fsrs card", () => {
 });
 
 describe("SM-2 schedules converted to FSRS-7", () => {
+    const { curve: actualCurve } = jest.requireActual<typeof Fsrs7>("ts-fsrs/models/fsrs-7");
     const recallAt = (schedule: RepItemScheduleInfoFsrs7, elapsedDays: number) =>
         curve(FSRS7_DEFAULT_WEIGHTS, elapsedDays, schedule).retrievability;
 
@@ -167,5 +175,20 @@ describe("SM-2 schedules converted to FSRS-7", () => {
         const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 1_000_000, 250);
         const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);
         expect(actual.stability).toEqual(FSRS7_MODEL_BOUNDS.sMax);
+    });
+
+    test("throw if the formula of ts-fsrs never predicts 90%", () => {
+        const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 4, 270);
+        const convert = () => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);
+        const jump: typeof curve = (weights, elapsedDays, state) => ({
+            ...actualCurve(weights, elapsedDays, state),
+            retrievability: state.stability < 10 ? 0.8 : 0.95,
+        });
+        jest.mocked(curve).withImplementation(jump, () => {
+            expect(convert).toThrow(
+                /^FSRS-7 stability 10 for the SM-2 interval of 4 days predicts a recall of 0\.95$/,
+            );
+        });
+        expect(convert).not.toThrow();
     });
 });
