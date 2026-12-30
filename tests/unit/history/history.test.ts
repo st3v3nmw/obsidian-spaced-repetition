@@ -212,6 +212,26 @@ describe("AdapterHistoryStore", () => {
 });
 
 describe("AdapterHistoryStore.moveTo", () => {
+    test.each(["History", "Histo\u0301ry"])(
+        "Does not merge an aliased folder into itself (%s)",
+        async (folder) => {
+            const adapter = new FakeAdapter();
+            const store = new AdapterHistoryStore(adapter, folder, "dev1");
+            const event = makeEvent({ type: "deck_list_shown" }, localTs(2026, 11, 1, 12));
+            await store.append(event);
+            const original = new Map(adapter.files);
+            const target = folder.normalize().toLowerCase();
+            jest.spyOn(adapter, "exists").mockImplementation((path) => {
+                const actual = path.replace(target, folder);
+                return Promise.resolve(adapter.folders.has(actual) || adapter.files.has(actual));
+            });
+            await expect(store.moveTo(target)).rejects.toThrow(/same folder/);
+            expect(store.location).toBe(folder);
+            expect(adapter.files).toEqual(original);
+            expect((await store.readAll()).events).toEqual([event]);
+        },
+    );
+
     test("Moves the history files and stores new events in the new folder", async () => {
         const adapter = new FakeAdapter();
         const store = new AdapterHistoryStore(adapter, ".obsidian/plugins/sr/history", "dev1");
@@ -688,6 +708,11 @@ describe("computeUsageStats", () => {
 });
 
 describe("createDayKeyFunction", () => {
+    test("Uses the local boundary on both European daylight saving transitions", () => {
+        const key = createDayKeyFunction("04:00:00");
+        expect(key(localTs(2026, 3, 29, 4, 30))).toBe("2026-03-29");
+        expect(key(localTs(2026, 10, 25, 3, 30))).toBe("2026-10-24");
+    });
     test("Rejects an invalid start of day", () => {
         expect(() => createDayKeyFunction("4am")).toThrow(/Invalid start of day/);
     });

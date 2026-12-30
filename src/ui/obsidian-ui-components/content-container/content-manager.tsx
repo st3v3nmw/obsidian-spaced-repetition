@@ -263,6 +263,8 @@ export default class ContentManager {
     // MARK: Content Manager
 
     private async _showDecksList(reloadReviewQueue: boolean = false): Promise<void> {
+        // Invalidate queued key presses before a reload can select an unseen card.
+        this.shownCount++;
         this._clearPendingResumeTimeout();
         if (reloadReviewQueue) {
             this.reviewSequencer = await this.reviewQueueLoader.loadReviewQueue();
@@ -639,7 +641,11 @@ export default class ContentManager {
     private _runForShownCard(action: UndoableAction): Promise<void> {
         const shownCount: number = this.shownCount;
         return this._runSerialized(async () => {
-            if (shownCount === this.shownCount) await this._performAction(action);
+            if (shownCount !== this.shownCount) return;
+            const state = this.uiManager.uiState;
+            if (state === UIState.CardFront || state === UIState.CardBack) {
+                await this._performAction(action);
+            }
         });
     }
 

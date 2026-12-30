@@ -32,10 +32,11 @@ export interface ISRFile {
      * Use this for read-only parsing (e.g. extracting flashcards during a sync) so that
      * the full vault scan doesn't trigger a fresh disk read for every note on every review.
      * Do NOT use it when about to modify-and-write the file (a stale cached copy could clobber
-     * a recent change) — use {@link read} for read-modify-write paths.
+     * a recent change) — use {@link process} for read-modify-write paths.
      */
     cachedRead(): Promise<string>;
     write(content: string): Promise<void>;
+    process(update: (content: string) => string): Promise<void>;
 }
 
 // The Obsidian frontmatter cache doesn't include the line number for the specific tag.
@@ -231,6 +232,10 @@ export abstract class SRTFile implements ISRFile {
      */
     async cachedRead(): Promise<string> {
         return await this.vault.cachedRead(this.file);
+    }
+
+    async process(update: (content: string) => string): Promise<void> {
+        await this.vault.process(this.file, update);
     }
 
     /**

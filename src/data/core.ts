@@ -1,3 +1,4 @@
+import { Card } from "src/data/data-structures/card/card";
 import { QuestionPostponementList } from "src/data/data-structures/card/questions/question-postponement-list";
 import { Deck, DeckTreeFilter } from "src/data/data-structures/deck/deck";
 import { DeckTreeStatsCalculator } from "src/data/data-structures/deck/deck-tree-stats-calculator";
@@ -36,6 +37,7 @@ export class OsrCore {
     private _questionPostponementList: QuestionPostponementList;
     private _noteReviewQueue: NoteReviewQueue;
 
+    readonly cardIdOwners = new Map<string, Card>();
     private fullDeckTree: Deck | null = null;
     private _reviewableDeckTree: Deck = new Deck("root", null);
     private _remainingDeckTree: Deck | null = null;
@@ -194,6 +196,7 @@ export class OsrCore {
         this._noteReviewQueue.init();
 
         // reset flashcards stuff
+        this.cardIdOwners.clear();
         this.fullDeckTree = new Deck("root", null);
     }
 
@@ -414,7 +417,7 @@ export class OsrCore {
      * @returns {Promise<Note | null>} - A promise that resolves with the loaded note.
      */
     async loadNote(noteFile: ISRNoteTFile, topicPath: TopicPath): Promise<Note | null> {
-        const loader: NoteFileLoader = new NoteFileLoader(this.settings);
+        const loader: NoteFileLoader = new NoteFileLoader(this.settings, this.cardIdOwners);
         const note: Note | null = await loader.load(noteFile, this.defaultTextDirection, topicPath);
         if (note !== null && note.hasChanged) {
             await note.writeNoteFile(this.settings);

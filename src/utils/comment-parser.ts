@@ -53,19 +53,17 @@ export class CommentParser {
         const fields: string[] = segment.split(",");
         const metadata: CardStorageMetadata = { isSuspended: false, id: null };
 
+        let seenId = false;
         while (fields.length > 0) {
             const field: string = fields[fields.length - 1].trim();
             if (field === SR_SUSPENDED_FLAG) {
                 metadata.isSuspended = true;
             } else if (field.startsWith(SR_CARD_ID_PREFIX)) {
                 const id: string = field.slice(SR_CARD_ID_PREFIX.length);
-                if (!isValidCardId(id)) {
-                    throw new Error(`Invalid card id "${id}" in scheduling comment "${segment}"`);
-                }
-                if (metadata.id !== null) {
-                    throw new Error(`More than one card id in scheduling comment "${segment}"`);
-                }
-                metadata.id = id;
+                // Treat damaged or ambiguous ids as missing. Keep the schedule and
+                // suspension flag, and let normal review assign a fresh id.
+                metadata.id = !seenId && isValidCardId(id) ? id : null;
+                seenId = true;
             } else {
                 break;
             }

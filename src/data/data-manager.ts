@@ -256,7 +256,10 @@ export class DataManager {
      * @returns {Promise<Note | null>} - A promise that resolves with the loaded note or null if not found.
      */
     async loadNote(noteFile: TFile): Promise<Note | null> {
-        const loader: NoteFileLoader = new NoteFileLoader(this.settingsManager.settings);
+        const loader: NoteFileLoader = new NoteFileLoader(
+            this.settingsManager.settings,
+            this._osrCore?.cardIdOwners,
+        );
         const srFile: ISRNoteTFile = this.createSRNoteTFile(noteFile);
         const folderTopicPath: TopicPath = TopicPath.getFolderPathFromFilename(
             srFile,

@@ -277,24 +277,16 @@ describe("Card ids", () => {
         ]);
     });
 
-    test("Invalid card id throws", () => {
-        expect(() =>
-            DataStore.getInstance().createCardMetadataList("A::B <!--SR:!2023-09-02,4,270,id=-->"),
-        ).toThrow(/Invalid card id/);
-        expect(() =>
-            DataStore.getInstance().createCardMetadataList(
-                "A::B <!--SR:!2023-09-02,4,270,id=a b-->",
-            ),
-        ).toThrow(/Invalid card id/);
-    });
-
-    test("Two card ids for one card throws", () => {
-        expect(() =>
-            DataStore.getInstance().createCardMetadataList(
-                "A::B <!--SR:!2023-09-02,4,270,id=abc,id=def-->",
-            ),
-        ).toThrow(/More than one card id/);
-    });
+    test.each(["id=", "id=a b", "id=abc,id=def", "id=abc,id=", "id=abc,id=def,id=ghi"])(
+        "Ignores invalid or ambiguous ids while keeping other fields (%s)",
+        (flags) => {
+            const text = `A::B <!--SR:!2023-09-02,4,270,${flags},suspended-->`;
+            expect(DataStore.getInstance().createCardMetadataList(text)).toEqual([
+                { id: null, isSuspended: true },
+            ]);
+            expect(DataStore.getInstance().createSchedule(text, null)[0].interval).toBe(4);
+        },
+    );
 });
 
 test("preserves fractional SM-2 intervals in sibling card comments", () => {

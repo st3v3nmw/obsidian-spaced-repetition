@@ -56,10 +56,17 @@ export function createDayKeyFunction(startOfDay: string): (ts: number) => string
     if (parts.length !== 3 || parts.some((part) => !/^\d{1,2}$/.test(part))) {
         throw new Error(`Invalid start of day "${startOfDay}", expected "HH:mm:ss"`);
     }
-    const offsetMs: number =
-        ((parseInt(parts[0]) * 60 + parseInt(parts[1])) * 60 + parseInt(parts[2])) * 1000;
+    const [hour, minute, second] = parts.map(Number);
+    const boundary = hour * 3600 + minute * 60 + second;
 
-    return (ts: number) => moment(ts - offsetMs).format(DAY_KEY_FORMAT);
+    return (ts: number) => {
+        // Compare wall-clock times. On a DST transition day, subtracting a fixed
+        // duration can put a review on the wrong side of the day boundary.
+        const local = moment(ts);
+        const seconds = local.hours() * 3600 + local.minutes() * 60 + local.seconds();
+        if (seconds < boundary) local.subtract(1, "day");
+        return local.format(DAY_KEY_FORMAT);
+    };
 }
 
 export function addDaysToDayKey(day: string, days: number): string {
