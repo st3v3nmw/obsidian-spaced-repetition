@@ -235,6 +235,9 @@ export abstract class SRTFile implements ISRFile {
     }
 
     async process(update: (content: string) => string): Promise<void> {
+        if (this.vault.getAbstractFileByPath(this.file.path) === null) {
+            throw new Error(`The note "${this.file.path}" doesn't exist anymore.`);
+        }
         await this.vault.process(this.file, update);
     }
 

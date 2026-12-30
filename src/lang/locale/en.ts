@@ -61,6 +61,7 @@ const en: IBaseLocale = {
     UNDO_ACTION_REVIEW: "review",
     UNDO_ACTION_SKIP: "skip",
     UNDO_ACTION_SUSPEND: "suspension",
+    SAVE_FAILED: "Could not save: ${error}",
     UNDO_FAILED: "Could not undo: ${error}",
     REDO_FAILED: "Could not redo: ${error}",
     REDO_LAST_ACTION: "Redo last undone action",

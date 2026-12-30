@@ -540,6 +540,10 @@ export class CommandManager {
                                     ? t("NO_SUSPENDED_CARDS")
                                     : t("CARDS_UNSUSPENDED", { count: unsuspendedCount }),
                             );
+                        })
+                        .catch((error: Error) => {
+                            new Notice(t("SAVE_FAILED", { error: error.message }));
+                            throw error;
                         });
                 }
                 return true;

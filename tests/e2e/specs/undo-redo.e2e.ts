@@ -28,6 +28,18 @@ async function waitForCard(text: string): Promise<void> {
     await waitForNextCard();
 }
 
+// Cards with math or embedded notes take a while to draw.
+async function delayDrawing(ms: number): Promise<void> {
+    await browser.executeObsidian(({ obsidian }, delay) => {
+        const renderer = obsidian.MarkdownRenderer as any;
+        renderer.originalRender ??= renderer.render;
+        renderer.render = async (...args: unknown[]) => {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            await renderer.originalRender(...args);
+        };
+    }, ms);
+}
+
 // Runs with the default settings, where the next card is drawn at random.
 describe("Undo and redo", function () {
     before(async function () {
@@ -71,5 +83,22 @@ describe("Undo and redo", function () {
         await waitForCard(third);
         await answer("easy");
         expect(await currentCardText()).toBe(fourth);
+    });
+
+    it("shows only the card that was undone, even if the answer is still being drawn", async function () {
+        const last = await currentCardText();
+        await browser.keys(["Control", "z"]);
+        await waitForNextCard(last);
+        const card = await currentCardText();
+        await answer("good");
+        await delayDrawing(200);
+        await showAnswer();
+        await browser.keys(["Control", "z"]);
+        await waitForCard(card);
+        // Long enough for the drawing of the answer to end
+        await browser.pause(1000);
+        expect(await currentCardText()).toBe(card);
+        await waitForNextCard();
+        await delayDrawing(0);
     });
 });
