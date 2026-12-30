@@ -1,7 +1,11 @@
+import { Notice } from "obsidian";
+
 import { DEFAULT_DATA, PluginData } from "src/data/plugin-data";
 import { DEFAULT_SETTINGS, SRSettings, upgradeSettings } from "src/data/settings";
+import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
 import { setDebugParser } from "src/parser";
+import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 
 /**
  * Custom error class for plugin data errors.
@@ -45,11 +49,26 @@ export class PluginDataManager {
      */
     async loadData(): Promise<void> {
         const loadedData: PluginData = (await this.plugin.loadData()) as PluginData;
+        const savedRetention: number | undefined = loadedData?.settings?.fsrsDesiredRetention;
         if (loadedData?.settings) upgradeSettings(loadedData.settings);
         this._pluginData = Object.assign({}, DEFAULT_DATA, loadedData);
         this._pluginData.settings = Object.assign({}, DEFAULT_SETTINGS, this._pluginData.settings);
 
         setDebugParser(this._pluginData.settings.showParserDebugMessages);
+
+        // Changes how often cards are shown, so it must not happen unnoticed. Saved, so that it's only told once.
+        const { algorithm, fsrsDesiredRetention } = this._pluginData.settings;
+        if (
+            algorithm === SRAlgorithmType.FSRS &&
+            savedRetention !== undefined &&
+            savedRetention !== fsrsDesiredRetention
+        ) {
+            await this.savePluginData();
+            new Notice(
+                t("FSRS_RETENTION_RESET", { saved: savedRetention, current: fsrsDesiredRetention }),
+                0,
+            );
+        }
     }
 
     /**
