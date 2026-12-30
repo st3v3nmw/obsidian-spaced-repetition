@@ -155,6 +155,7 @@ export class Harness {
             getSRInFocusState: () => true,
         };
         const plugin = {
+            fsrs7Fitter: { updateIfDue: () => Promise.resolve() },
             uiManager,
             isInitialized: true,
             dataManager: {

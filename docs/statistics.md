@@ -62,7 +62,7 @@ By default, the files are in the `history` folder of the plugin's folder (`.obsi
 
 ### Using the Review Log
 
-The history contains the complete review log of each card, for example to fit the parameters of a scheduling algorithm. To read it:
+The plugin uses the history to [fit FSRS-7 to your reviews](algorithms.md#fsrs7-fit). It contains the complete review log of each card, so you can also use it with other tools. To read it:
 
 1. Read the lines of all files and sort them by `ts` (milliseconds since the epoch).
 2. Apply `action_undone` (ignore the event `undoneEventId`) and `action_redone` (the event `redoneEventId` counts again, at its original time) in that order.

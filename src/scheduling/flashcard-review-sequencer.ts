@@ -406,7 +406,9 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             throw new Error("currentCardRecallProbability: There is no current card");
         return card.scheduleInfo === null
             ? null
-            : this.srsAlgorithm.cardRecallProbability(card.scheduleInfo);
+            : this.srsAlgorithm.cardRecallProbability(
+                  this.srsAlgorithm.cardUpdateMemoryState(card.scheduleInfo, card.id),
+              );
     }
 
     /**
@@ -574,7 +576,7 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             if (card.hasSchedule) {
                 result = this.srsAlgorithm.cardCalcUpdatedSchedule(
                     response,
-                    card.scheduleInfo,
+                    this.srsAlgorithm.cardUpdateMemoryState(card.scheduleInfo, card.id),
                     this.dueDateFlashcardHistogram,
                 );
             } else {

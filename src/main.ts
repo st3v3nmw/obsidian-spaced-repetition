@@ -11,10 +11,12 @@ import { HistoryRecorder } from "src/history/history-recorder";
 import { LocaleManagerInstance } from "src/lang/locale-manager";
 import { NextNoteReviewHandler } from "src/note/next-note-review-handler";
 import { NoteReviewQueue } from "src/note/note-review-queue";
+import { fitInWorker } from "src/scheduling/algorithms/fsrs/fitting/fit-in-worker";
+import { Fsrs7Fitter } from "src/scheduling/algorithms/fsrs/fitting/fsrs7-fitter";
 import { ReminderManager } from "src/scheduling/reminder-manager";
 import { registerClozeMathMacro } from "src/ui/cloze-math-macro";
 import { REVIEW_QUEUE_VIEW_TYPE } from "src/ui/obsidian-ui-components/item-views/review-queue-list-view";
-import { UIManager } from "src/ui/ui-manager";
+import { UIManager, UIState } from "src/ui/ui-manager";
 import { TextDirection } from "src/utils/strings";
 
 export default class SRPlugin extends Plugin {
@@ -25,6 +27,7 @@ export default class SRPlugin extends Plugin {
     private _commandManager: CommandManager | null = null;
     private _reminderManager: ReminderManager | null = null;
     private _historyRecorder: HistoryRecorder | null = null;
+    private _fsrs7Fitter: Fsrs7Fitter | null = null;
     public isInitialized: boolean = false;
 
     async onload(): Promise<void> {
@@ -41,6 +44,15 @@ export default class SRPlugin extends Plugin {
             );
 
             this._historyRecorder = createHistoryRecorder(this, settingsManager);
+            this._fsrs7Fitter = new Fsrs7Fitter({
+                getSettings: () => settingsManager.settings,
+                saveSettings: () => settingsManager.save(),
+                getStore: () => this.historyRecorder.store,
+                fit: fitInWorker,
+                isCardShown: () =>
+                    ![UIState.Closed, UIState.DeckList].includes(this.uiManager.uiState),
+                applyWeights: (memoryStates) => this.dataManager.applyFsrs7Weights(memoryStates),
+            });
             this.dataManager = new DataManager(this, pluginDataManager, settingsManager);
             const uiManager = new UIManager(this, settingsManager);
             this.uiManager = uiManager;
@@ -98,6 +110,11 @@ export default class SRPlugin extends Plugin {
     get historyRecorder(): HistoryRecorder {
         if (this._historyRecorder === null) throw new Error("History recorder not initialized!!!");
         return this._historyRecorder;
+    }
+
+    get fsrs7Fitter(): Fsrs7Fitter {
+        if (this._fsrs7Fitter === null) throw new Error("FSRS-7 fitter not initialized!!!");
+        return this._fsrs7Fitter;
     }
 
     get uiManager(): UIManager {

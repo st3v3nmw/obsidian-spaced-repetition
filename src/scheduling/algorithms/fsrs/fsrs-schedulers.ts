@@ -9,7 +9,7 @@ import {
     schedulerStatsMiddleware,
 } from "ts-fsrs/middlewares";
 import { FSRS6Model, migrateFSRS6Parameters } from "ts-fsrs/models/fsrs-6";
-import { FSRS7_DEFAULT_WEIGHTS, FSRS7Model } from "ts-fsrs/models/fsrs-7";
+import { checkFSRS7Parameters, FSRS7_DEFAULT_WEIGHTS, FSRS7Model } from "ts-fsrs/models/fsrs-7";
 
 import { SRSettings } from "src/data/settings";
 
@@ -50,8 +50,34 @@ const fsrs7Definition = defineScheduler({ model: FSRS7Model, chrono: dateChrono 
 const LEARNING_STEPS = ["1m", "10m"] as const;
 const RELEARNING_STEPS = ["10m"] as const;
 
-// The 34 FSRS-7 weights, the same for all cards
-export const FSRS7_WEIGHTS: readonly number[] = FSRS7_DEFAULT_WEIGHTS;
+/**
+ * The 34 FSRS-7 weights, the same for all cards: the ones in the settings, or the default weights.
+ */
+export function getFsrs7Weights(settings: SRSettings): readonly number[] {
+    return settings.fsrs7Weights === null
+        ? FSRS7_DEFAULT_WEIGHTS
+        : checkFSRS7Parameters(settings.fsrs7Weights);
+}
+
+/**
+ * Parses FSRS-7 weights entered by the user, throwing if they aren't valid.
+ *
+ * @param {string} input - The weights separated by commas, or an empty string for the default weights.
+ * @returns {number[] | null} - The weights, or null for the default weights.
+ */
+export function parseFsrs7Weights(input: string): number[] | null {
+    if (input.trim() === "") return null;
+
+    const weights: number[] = input.split(",").map((part) => {
+        const weight: number = part.trim() === "" ? Number.NaN : Number(part);
+        if (!Number.isFinite(weight)) throw new Error(`"${part.trim()}" is not a number`);
+        return weight;
+    });
+    if (weights.length !== FSRS7_DEFAULT_WEIGHTS.length) {
+        throw new Error(`expected ${FSRS7_DEFAULT_WEIGHTS.length} numbers, got ${weights.length}`);
+    }
+    return [...checkFSRS7Parameters(weights)];
+}
 
 // ts-fsrs uses the card id only to seed the fuzzing of intervals, which is disabled.
 // The schedule of a card doesn't know the card's id, so all cards share this one.
@@ -77,7 +103,7 @@ export function createFsrs6Scheduler(settings: SRSettings) {
 export function createFsrs7Scheduler(settings: SRSettings) {
     return fsrs7Definition.create({
         config: {
-            weights: FSRS7_WEIGHTS,
+            weights: getFsrs7Weights(settings),
             fractionalDays: true,
             enableShortTerm: true,
             desiredRetention: settings.fsrsDesiredRetention,

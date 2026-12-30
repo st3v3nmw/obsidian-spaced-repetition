@@ -358,6 +358,22 @@ const en: IBaseLocale = {
     CHECK_ALGORITHM_WIKI:
         'For more information, check the <a href="${algoUrl}">algorithm details</a>.',
     SM2_OSR_VARIANT: "OSR's variant of SM-2",
+    FSRS_ADVANCED_SETTINGS: "FSRS advanced settings",
+    FSRS_ADVANCED_SETTINGS_DESC: "Desired retention, and fitting FSRS-7 to your reviews.",
+    FSRS7_AUTO_FIT: "Fit FSRS-7 to your reviews",
+    FSRS7_AUTO_FIT_DESC:
+        "Adjusts the FSRS-7 weights to your memory, using the usage history. It starts once the history has ${minimum} usable reviews, and repeats whenever there are 25% more. New weights are only used if they predict your newest reviews better than the current ones. Everything is calculated on this device.",
+    FSRS7_WEIGHTS: "FSRS-7 weights",
+    FSRS7_WEIGHTS_DESC: "Leave empty for the default weights.",
+    FSRS7_WEIGHTS_INVALID: "These are not valid FSRS-7 weights: ${error}",
+    FSRS7_USABLE_REVIEWS:
+        "Your usage history has ${count} usable reviews, a fit needs ${minimum}. Usable are repeated reviews of cards whose first review (or reset) is in the history.",
+    FSRS7_FIT_ACCEPTED:
+        "Last fit: ${date}, to ${count} reviews. The new weights are in use, as they predicted your newest ${tested} reviews better than the ones before (log loss ${fitted} instead of ${current}, lower is better).",
+    FSRS7_FIT_REJECTED:
+        "Last fit: ${date}, to ${count} reviews. The weights were not changed, as new ones didn't predict your newest ${tested} reviews better (log loss ${fitted} instead of ${current}, lower is better).",
+    FSRS7_FIT_NOW: "Fit now",
+    FSRS7_FITTING: "Fitting...",
     SWITCH_TO_FSRS_ALGORITHM: "Switch flashcard algorithm to FSRS?",
     CONFIRM_FSRS_ALGORITHM_SWITCH:
         "Switching to FSRS may cause unforseen data loss, as it is still not tested enough! Switching changes how flashcard scheduling data is formatted as cards are reviewed. this means that rewritten cards in the FSRS format, will require a lot more parameters and thus a longer, more intrusive, scheduling data comment. There is best effort backwards compatibility for the scheduling comments, in case you might want to switch back to OSR. This means your scheduling data will be rewritten to the OSR format once you review a card with OSR enabled.",

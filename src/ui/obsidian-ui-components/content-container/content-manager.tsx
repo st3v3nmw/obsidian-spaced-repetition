@@ -209,6 +209,7 @@ export default class ContentManager {
         if (this.sessionId !== null) {
             void this._recordEvent({ type: "session_ended" });
         }
+        void this.plugin.fsrs7Fitter.updateIfDue();
     }
 
     public async open() {
@@ -278,6 +279,7 @@ export default class ContentManager {
         this._clearRedoStack();
         this.upcomingCards = [];
         await this._recordEvent({ type: "deck_list_shown" });
+        void this.plugin.fsrs7Fitter.updateIfDue();
     }
 
     private async _reviewDeck(deck: Deck): Promise<void> {

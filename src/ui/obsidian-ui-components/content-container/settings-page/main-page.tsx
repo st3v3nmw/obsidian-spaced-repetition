@@ -51,6 +51,8 @@ export class MainPage extends SettingsPage {
         );
         SettingsPageTypesArray.forEach((pageType) => {
             if (pageType === "main-page") return;
+            // Opened from the scheduling page
+            if (pageType === "fsrs-page") return;
             if (pageType === "statistics-page" || pageType === "usage-history-page") return;
             mainSettingsGroup.addSetting((setting: Setting) => {
                 setting.setName(getPageName(pageType)).addButton((button: ButtonComponent) => {

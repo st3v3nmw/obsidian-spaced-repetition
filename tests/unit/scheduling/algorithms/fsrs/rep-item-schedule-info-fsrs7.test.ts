@@ -1,11 +1,10 @@
 import moment from "moment";
 import { State } from "ts-fsrs";
 import type * as Fsrs7 from "ts-fsrs/models/fsrs-7";
-import { curve } from "ts-fsrs/models/fsrs-7";
+import { curve, FSRS7_DEFAULT_WEIGHTS, FSRS7_MODEL_BOUNDS } from "ts-fsrs/models/fsrs-7";
 
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
 import { easeToDifficulty } from "src/scheduling/algorithms/fsrs/fsrs-helpers";
-import { FSRS7_WEIGHTS } from "src/scheduling/algorithms/fsrs/fsrs-schedulers";
 import { RepItemScheduleInfoFsrs7 } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs7";
 import { RepItemScheduleInfoOsr } from "src/scheduling/algorithms/osr/rep-item-schedule-info-osr";
 import { setupStaticDateProvider20230906 } from "src/utils/dates";
@@ -107,11 +106,11 @@ test("refuses to convert an invalid schedule to a ts-fsrs card", () => {
 describe("SM-2 schedules converted to FSRS-7", () => {
     const { curve: actualCurve } = jest.requireActual<typeof Fsrs7>("ts-fsrs/models/fsrs-7");
     const recallAt = (schedule: RepItemScheduleInfoFsrs7, elapsedDays: number) =>
-        curve(FSRS7_WEIGHTS, elapsedDays, schedule).retrievability;
+        curve(FSRS7_DEFAULT_WEIGHTS, elapsedDays, schedule).retrievability;
 
     test("keep their due date and are predicted to be recalled with 90% on it", () => {
         const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 4, 270);
-        const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2);
+        const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);
 
         expect(actual).toBeInstanceOf(RepItemScheduleInfoFsrs7);
         expect(actual).toMatchObject({
@@ -139,7 +138,7 @@ describe("SM-2 schedules converted to FSRS-7", () => {
         [36525, 250],
     ])("work for an interval of %i days and an ease of %i", (interval, ease) => {
         const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", interval, ease);
-        const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2);
+        const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);
 
         expect(actual.interval).toEqual(interval);
         expect(recallAt(actual, interval)).toBeCloseTo(0.9, 6);
@@ -147,33 +146,49 @@ describe("SM-2 schedules converted to FSRS-7", () => {
         expect(() => actual.toFsrs7Card()).not.toThrow();
     });
 
+    test("get the highest stability if fitted weights can't predict 90% after such a long time", () => {
+        // Fitted to a simulated learner who forgets three times as fast
+        const weights = [
+            0.0828, 2.2953, 3.7963, 11.9077, 6.2512, 0.5717, 3.7965, 1.8804, 0.0333, 1.2897, 0.6884,
+            0.5573, 0.8166, 0.6225, 1.0739, 1.3192, 0.6389, 3.8624, 0.4429, 0.1009, 1.8648, 0.6323,
+            1.1561, 0.1685, 0.05, 0.249, 0.8662, 0.1555, 0.7187, 0, 0.5128, 0.3352, 0.5803, 0.3085,
+        ];
+        const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 36525, 130);
+        const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, weights);
+
+        expect(actual.stability).toEqual(FSRS7_MODEL_BOUNDS.sMax);
+        expect(curve(weights, 36525, actual).retrievability).toBeLessThan(0.9);
+        expect(() => actual.toFsrs7Card()).not.toThrow();
+    });
+
     test("treat an SM-2 interval of 0 days as 1 day", () => {
         const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(
             RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 0, 250),
+            FSRS7_DEFAULT_WEIGHTS,
         );
 
         expect(actual.interval).toEqual(1);
         expect(actual.lastReview.format("YYYY-MM-DD")).toEqual("2023-09-09");
     });
 
-    test("throw for an interval that is too long for any stability", () => {
+    test("get the highest stability for an interval that is too long for any stability", () => {
         const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 1_000_000, 250);
-        expect(() => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2)).toThrow(
-            "No FSRS-7 stability fits the SM-2 interval of 1000000 days",
-        );
+        const actual = RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);
+        expect(actual.stability).toEqual(FSRS7_MODEL_BOUNDS.sMax);
     });
 
     test("throw if the formula of ts-fsrs never predicts 90%", () => {
         const sm2 = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-10", 4, 270);
+        const convert = () => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2, FSRS7_DEFAULT_WEIGHTS);
         const jump: typeof curve = (weights, elapsedDays, state) => ({
             ...actualCurve(weights, elapsedDays, state),
             retrievability: state.stability < 10 ? 0.8 : 0.95,
         });
         jest.mocked(curve).withImplementation(jump, () => {
-            expect(() => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2)).toThrow(
+            expect(convert).toThrow(
                 /^FSRS-7 stability 10 for the SM-2 interval of 4 days predicts a recall of 0\.95$/,
             );
         });
-        expect(() => RepItemScheduleInfoFsrs7.fromSm2Schedule(sm2)).not.toThrow();
+        expect(convert).not.toThrow();
     });
 });
