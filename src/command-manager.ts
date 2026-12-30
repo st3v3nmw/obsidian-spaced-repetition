@@ -50,6 +50,8 @@ export class CommandManager {
         this.plugin.removeCommand("srs-card-review-open-in-background");
         this.plugin.removeCommand("srs-card-review-skip");
         this.plugin.removeCommand("srs-card-review-suspend");
+        this.plugin.removeCommand("srs-card-review-undo");
+        this.plugin.removeCommand("srs-card-review-redo");
     }
 
     /**
@@ -269,6 +271,61 @@ export class CommandManager {
         });
 
         this.plugin.addCommand({
+            id: "srs-card-review-undo",
+            name: t("UNDO_LAST_ACTION"),
+            repeatable: false,
+            checkCallback: (checking: boolean) => {
+                if (
+                    this.plugin.isInitialized &&
+                    (this.uiManager.uiState === UIState.DeckList ||
+                        this.uiManager.uiState === UIState.CardBack ||
+                        this.uiManager.uiState === UIState.CardFront) &&
+                    this.uiManager.isSRInFocus &&
+                    this.uiManager.contentManager !== null &&
+                    this.uiManager.contentManager.canUndo &&
+                    !(
+                        activeDocument.activeElement !== null &&
+                        (activeDocument.activeElement.nodeName === "TEXTAREA" ||
+                            activeDocument.activeElement.nodeName === "INPUT")
+                    )
+                ) {
+                    if (!checking) {
+                        void this.uiManager.contentManager._undoLastAction();
+                    }
+                    return true;
+                }
+                return false;
+            },
+        });
+
+        this.plugin.addCommand({
+            id: "srs-card-review-redo",
+            name: t("REDO_LAST_ACTION"),
+            repeatable: false,
+            checkCallback: (checking: boolean) => {
+                if (
+                    this.plugin.isInitialized &&
+                    (this.uiManager.uiState === UIState.CardBack ||
+                        this.uiManager.uiState === UIState.CardFront) &&
+                    this.uiManager.isSRInFocus &&
+                    this.uiManager.contentManager !== null &&
+                    this.uiManager.contentManager.canRedo &&
+                    !(
+                        activeDocument.activeElement !== null &&
+                        (activeDocument.activeElement.nodeName === "TEXTAREA" ||
+                            activeDocument.activeElement.nodeName === "INPUT")
+                    )
+                ) {
+                    if (!checking) {
+                        void this.uiManager.contentManager._redoLastUndoneAction();
+                    }
+                    return true;
+                }
+                return false;
+            },
+        });
+
+        this.plugin.addCommand({
             id: "srs-card-review-reset-progress",
             name: t("RESET_CARD_PROGRESS"),
             repeatable: false,
@@ -478,7 +535,15 @@ export class CommandManager {
                     void this.plugin.dataManager
                         .unsuspendCardsInNote(openFile)
                         .then((unsuspendedCount: number) => {
-                            new Notice(t("CARDS_UNSUSPENDED", { count: unsuspendedCount }));
+                            new Notice(
+                                unsuspendedCount === 0
+                                    ? t("NO_SUSPENDED_CARDS")
+                                    : t("CARDS_UNSUSPENDED", { count: unsuspendedCount }),
+                            );
+                        })
+                        .catch((error: Error) => {
+                            new Notice(t("SAVE_FAILED", { error: error.message }));
+                            throw error;
                         });
                 }
                 return true;

@@ -68,13 +68,14 @@
         "webdriverio": "^10.2.0"
     },
     "dependencies": {
+        "@open-spaced-repetition/binding-wasm32-wasip1": "0.6.3",
         "chart.js": "^4.6.2",
         "clozecraft": "^0.4.0",
         "gridjs": "^6.2.0",
         "minimatch": "^11.0.23",
         "pagerank.js": "^1.0.2",
         "short-uuid": "^6.0.3",
-        "ts-fsrs": "5.4.2"
+        "ts-fsrs": "6.0.0"
     },
     "packageManager": "pnpm@11.6.0",
     "engines": {

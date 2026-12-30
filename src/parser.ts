@@ -214,6 +214,7 @@ export function parse(text: string, options: ParserOptions): ParsedQuestionInfo[
 
             cardType = null;
             cardText = "";
+            firstLineNo = i + 1;
         } else if (currentTrimmed === options.multilineCardSeparator) {
             // Ignore card if the front of the card is empty
             if (cardText.length > 1) {

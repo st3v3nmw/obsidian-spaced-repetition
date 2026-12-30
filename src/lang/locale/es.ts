@@ -55,7 +55,7 @@ const es: IBaseLocale = {
         "Esta acción no se puede deshacer y podría alterar tus notas de forma no deseada. ¿Seguro que quieres eliminar esta tarjeta?",
     SUSPEND_CARD: "Suspend card",
     CARD_SUSPENDED:
-        'Card suspended. It won\'t be shown again until you run "Unsuspend flashcards in this note" on its note.',
+        'Card suspended. To bring it back, undo or run "Unsuspend flashcards in this note".',
     NEW: "Nuevo",
 
     // Intervals and dates

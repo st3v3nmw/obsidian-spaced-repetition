@@ -269,10 +269,14 @@ export class SRAlgorithmOsr implements ISRAlgorithm {
         cardSchedule: RepItemScheduleInfo,
         dueDateFlashcardHistogram: DueDateHistogram,
     ): RepItemScheduleInfo {
-        const cardScheduleOsr: RepItemScheduleInfoOsr = cardSchedule;
+        // An FSRS-7 card continues with whole days. SM-2 intervals can be fractional, those must not be rounded.
+        const currentInterval: number =
+            cardSchedule.algorithmType === SRAlgorithmType.FSRS7
+                ? Math.round(cardSchedule.interval)
+                : cardSchedule.interval;
         const schedObj: Record<string, number> = osrSchedule(
             response,
-            cardScheduleOsr.interval,
+            currentInterval,
             cardSchedule.latestEase,
             cardSchedule.delayedBeforeReviewTicks,
             this.settings,
@@ -283,6 +287,22 @@ export class SRAlgorithmOsr implements ISRAlgorithm {
         const dueDate = globalDateProvider.today.add(interval, "d");
         const delayBeforeReview = 0;
         return new RepItemScheduleInfoOsr(dueDate, interval, ease, delayBeforeReview);
+    }
+
+    /**
+     * SM-2 doesn't predict recall probabilities.
+     *
+     * @returns {null}
+     */
+    cardRecallProbability(_schedule: RepItemScheduleInfo): number | null {
+        return null;
+    }
+
+    /**
+     * SM-2 schedules have no memory state.
+     */
+    cardUpdateMemoryState(schedule: RepItemScheduleInfo): RepItemScheduleInfo {
+        return schedule;
     }
 
     /**

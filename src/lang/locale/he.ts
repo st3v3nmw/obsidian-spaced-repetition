@@ -55,7 +55,7 @@ const he: IBaseLocale = {
         "לא ניתן לבטל פעולה זו והיא עלולה לשנות את הפתקים שלך באופן לא רצוי. האם אתה בטוח שברצונך למחוק כרטיס זה?",
     SUSPEND_CARD: "Suspend card",
     CARD_SUSPENDED:
-        'Card suspended. It won\'t be shown again until you run "Unsuspend flashcards in this note" on its note.',
+        'Card suspended. To bring it back, undo or run "Unsuspend flashcards in this note".',
     NEW: "חדש",
 
     // Intervals and dates

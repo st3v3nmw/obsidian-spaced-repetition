@@ -49,11 +49,37 @@ FSRS (Free Spaced Repetition Scheduler) models your probability of recalling a c
 
 Select FSRS under **Settings > Scheduling > Algorithm**. It applies to flashcards and clozes only. Whole-note reviews continue to use SM-2-OSR.
 
+### FSRS-6 and FSRS-7 { #fsrs-versions }
+
+Two versions of FSRS are in use side by side. FSRS-6 uses its default parameters, FSRS-7 can be [fitted to your reviews](#fsrs7-fit):
+
+| Card | FSRS version |
+| --- | --- |
+| New card | FSRS-7 |
+| Card that you reset | FSRS-7 |
+| SM-2-OSR card, when you review it the next time | FSRS-7 |
+| Card that is already scheduled with FSRS-6 | FSRS-6 |
+
+FSRS-7 keeps a second memory value per card (a fast memory trace next to the slow one), and its intervals are fractional days, so a card can become due at any time of the day. The second value can only be calculated from the complete review history of a card. That's why a card that is already on FSRS-6 stays there: moving it would replace its memory state by a guess. When you reset such a card, it starts over with FSRS-7.
+
+### Fitting FSRS-7 to Your Reviews { #fsrs7-fit }
+
+How fast you forget differs from the average that the default parameters of FSRS-7 (the 34 weights) are made for. With **Fit FSRS-7 to your reviews** (on by default), the plugin calculates your own weights from the [usage history](statistics.md#usage-history), with the official [FSRS optimizer](https://github.com/open-spaced-repetition/fsrs-rs). Everything is calculated on your device, and nothing is sent anywhere.
+
+- **When:** as soon as the history has `1000` usable reviews, and again whenever there are 25% more. The plugin checks this when Obsidian starts and once a day when you review. With fewer reviews, the weights would mostly fit to chance and could be worse than the default.
+- **Usable reviews:** a card's first review only starts its memory, so the repetitions after it count. All reviews of the card have to be in the history. Cards that you reviewed before the history began don't count until you reset them.
+- **Test:** the weights are first fitted to the older 80% of the reviews, and have to predict the newest 20% better than the current weights do. Only then they are fitted to all reviews and used. Otherwise nothing changes.
+- **Your cards:** due dates stay as they are. The next time you review a card, its memory state is recalculated from the history with the new weights, so its next interval already fits them. Cards without a complete history continue from the memory state in the note.
+
+Under **Settings > Scheduling > FSRS advanced settings > FSRS-7 weights**, you can see the result of the last fit, start one yourself, enter weights from another optimizer, or go back to the default weights. Weights you entered yourself are replaced by the next automatic fit if that one is better, so turn off **Fit FSRS-7 to your reviews** to keep them.
+
+The weights apply to FSRS-7 cards only. They are a part of the plugin's settings, so they sync to your other devices together with these.
+
 ### Settings and Behavior
 
 FSRS rates every card review as **Again**, **Hard**, **Good**, or **Easy**:
 
-- **FSRS desired retention:** target probability of recalling a card when it comes due (default `0.9`, must be greater than `0` and at most `1`). Higher retention means more frequent reviews.
+- **FSRS desired retention:** target probability of recalling a card when it comes due (default `0.9`, must be greater than `0` and less than `1`). Higher retention means more frequent reviews.
 - **Maximum interval in days:** caps how far ahead a card can be scheduled.
 - **Short-term learning steps:** enabled automatically (`1m` and `10m` for learning, `10m` for relearning). If you finish all other due cards while a card is waiting on a short-term step, the review view shows a countdown until the next step is due.
 
@@ -63,12 +89,16 @@ SM-2 settings such as Base ease, Easy bonus, Load balancer, and Maximum link con
 
 Switching algorithms does not rewrite your entire vault at once. Existing cards are converted one by one the next time you review them:
 
-- **SM-2-OSR to FSRS:** the plugin estimates initial FSRS stability and difficulty from the card's existing interval and ease, then saves the longer FSRS comment format on review.
+- **SM-2-OSR to FSRS:** the plugin estimates the FSRS-7 memory state from the card's existing interval and ease, then saves the longer FSRS comment format on review. It assumes that the probability of recall drops to 90% on the card's due date, and that the fast stability is 80% of the slow stability, the ratio FSRS-7 uses for new cards. Your following reviews correct this estimate.
 - **FSRS back to SM-2-OSR:** the plugin converts the card back into the shorter SM-2 comment format on its next review.
 
 !!! warning "Back up your vault before switching to FSRS"
 
     FSRS is newer in this plugin and stores more parameters per card than SM-2-OSR. Back up your vault before switching a large collection of flashcards.
+
+!!! warning "Update the plugin on all your devices"
+
+    Versions of the plugin without FSRS-7 can't read FSRS-7 schedules, and overwrite them when you review such a card or a sibling of it.
 
 ---
 

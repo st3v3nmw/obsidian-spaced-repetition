@@ -26,6 +26,13 @@ What is the capital of Kenya?::Nairobi
 <!--SR:!fsrs,2026-04-15T09:00:00.000Z,12,28.4,5.1,2,3,0,0,2026-04-03T09:00:00.000Z-->
 ```
 
+Cards scheduled with [FSRS-7](algorithms.md#fsrs-versions) start with `fsrs7` and store the fast stability after the stability:
+
+```markdown
+What is the capital of Kenya?::Nairobi
+<!--SR:!fsrs7,2026-04-15T09:14:24.000Z,10.07143659,5.69148946,32.23815599,3.49771674,2,2,0,0,2026-04-05T07:31:31.879Z-->
+```
+
 When a single flashcard block generates multiple cards (such as a bidirectional card or multi-deletion cloze), each card gets its own `!` entry in order inside the same comment:
 
 ```markdown
@@ -34,6 +41,8 @@ Bonjour:::Hello
 ```
 
 Unreviewed sibling cards use `2000-01-01` as a placeholder until reviewed. SM-2 and FSRS entries can also sit in the same comment while transitioning between algorithms. Suspended cards append `,suspended` to their entry (`<!--SR:!2026-04-15,51,230,suspended-->`).
+
+When the [usage history](statistics.md#usage-history) is on, each card also gets a permanent id the first time it is shown in a session (`<!--SR:!2026-04-15,51,230,id=k2n8x0c4qz7m-->`). A card that was never reviewed gets an entry with the placeholder date and its id. Keep the id when you edit a card. When copying a card, remove the id from the copy to keep the original card’s history. If the plugin finds duplicate ids during a vault scan, the first card in file path and note order keeps the id. Other copies receive new ids when shown. Events already recorded under a shared id stay together.
 
 By default, comments go on the line below the card. Turn on **Save scheduling comment on the same line as the flashcard's last line?** under **Settings > Data** to place comments inline (applies to all card types except cards ending in a fenced code block, and keeps Markdown lists intact).
 

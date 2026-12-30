@@ -269,40 +269,17 @@ export class SchedulingPage extends SettingsPage {
         if (this.settingsManager.settings.algorithm === SRAlgorithmType.FSRS) {
             algorithmGroup.addSetting((setting: Setting) => {
                 setting
-                    .setName("FSRS desired retention")
-                    .setDesc("Target recall probability used by FSRS for flashcard scheduling.")
-                    .addExtraButton((button) => {
-                        button
-                            .setIcon("reset")
-                            .setTooltip(t("RESET_DEFAULT"))
-                            .onClick(async () => {
-                                this.settingsManager.settings.fsrsDesiredRetention =
-                                    DEFAULT_SETTINGS.fsrsDesiredRetention;
-                                await this.settingsManager.save();
-                                this.display();
-                            });
-                    })
-                    .addText((text) =>
-                        text
-                            .setValue(this.settingsManager.settings.fsrsDesiredRetention.toString())
-                            .onChange((value) => {
-                                applySettingsUpdate(async () => {
-                                    const numValue = Number.parseFloat(value);
-                                    if (Number.isNaN(numValue) || numValue <= 0 || numValue > 1) {
-                                        new Notice(
-                                            "FSRS desired retention must be between 0 and 1.",
-                                        );
-                                        text.setValue(
-                                            this.settingsManager.settings.fsrsDesiredRetention.toString(),
-                                        );
-                                        return;
-                                    }
-
-                                    this.settingsManager.settings.fsrsDesiredRetention = numValue;
-                                    await this.settingsManager.save();
-                                });
-                            }),
-                    );
+                    .setName(t("FSRS_ADVANCED_SETTINGS"))
+                    .setDesc(t("FSRS_ADVANCED_SETTINGS_DESC"))
+                    .addButton((button) => {
+                        button.setIcon("chevron-right");
+                        button.buttonEl.addClass("clickable-icon");
+                    });
+                setting.settingEl.addClass("sr-settings-subpage-setting");
+                // Includes clicks on the button
+                setting.settingEl.addEventListener("click", () => {
+                    this.openPage("fsrs-page");
+                });
             });
         }
 

@@ -106,7 +106,7 @@ export class UIManager {
         // Closes all still open tab views when the plugin is loaded, because it causes bugs / empty windows otherwise
         this.tabViewManager.closeAllTabViews();
         await this.sidebarManager.activateReviewQueueViewPanel();
-        await this.whenMetadataCacheReady();
+        await this.plugin.dataManager.whenNotesIndexed(METADATA_CACHE_TIMEOUT_MS);
         await this.plugin.dataManager.sync();
 
         await this.statusBarManager.createStatusBarItems();
@@ -114,23 +114,6 @@ export class UIManager {
         this.sidebarManager.init();
 
         this.registerSRFocusListener();
-    }
-
-    // A note that is not indexed yet looks like a note without tags, so a scan before that skips it.
-    private async whenMetadataCacheReady(): Promise<void> {
-        const { vault, metadataCache } = this.plugin.app;
-        const indexed = () => vault.getMarkdownFiles().every((f) => metadataCache.getFileCache(f));
-        if (indexed()) return;
-
-        await new Promise<void>((resolve) => {
-            const done = () => {
-                metadataCache.offref(ref);
-                window.clearTimeout(timer);
-                resolve();
-            };
-            const ref = metadataCache.on("resolved", () => indexed() && done());
-            const timer = window.setTimeout(done, METADATA_CACHE_TIMEOUT_MS);
-        });
     }
 
     public destroy() {

@@ -68,6 +68,24 @@ describe("Vault changes while Obsidian is running", function () {
         expect((await waitForTree("asia", 4))["asia"].new).toBe(4);
     });
 
+    it("loads all cards even if one note can't be tidied up", async function () {
+        const total = (await readDeckTree())["All Decks"].total;
+        const odd = "Flashcards/Odd.md";
+        // One schedule too many, on a card that can't be saved because of the HTML comment
+        const schedules = "<!--SR:!2026-01-01,4,250!2026-01-01,4,250-->";
+        await obsidianPage.write(
+            odd,
+            `#flashcards/odd\n\nQuestion\n?\nAnswer\n<!-- to do -->\nmore\n${schedules}\n`,
+        );
+        expect((await waitForTree("odd", 1))["All Decks"].total).toBe(total + 1);
+
+        await browser.execute(async (file) => {
+            const app = (window as any).app;
+            await app.vault.delete(app.vault.getAbstractFileByPath(file));
+        }, odd);
+        await browser.waitUntil(async () => !("odd" in (await reopenReview())));
+    });
+
     it("keeps the schedule and the queue entry when a note is renamed", async function () {
         await browser.execute(
             async (from, to) => {

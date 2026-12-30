@@ -25,20 +25,24 @@
 
 /* Kept important: Obsidian's mobile layout stacks setting items with a more specific rule */
 .sr-settings-tab {
-    & .sr-main-page {
-        & .setting-item {
-            flex-direction: row !important;
-            align-items: center !important;
+    & .sr-main-page .setting-item,
+    & .setting-item.sr-settings-subpage-setting {
+        flex-direction: row !important;
+        align-items: center !important;
 
-            & .setting-item-info {
-                align-self: unset !important;
-            }
-
-            & .setting-item-control {
-                width: unset !important;
-                justify-content: flex-end !important;
-            }
+        & .setting-item-info {
+            align-self: unset !important;
         }
+
+        & .setting-item-control {
+            width: unset !important;
+            justify-content: flex-end !important;
+        }
+    }
+
+    /* A setting that opens another page */
+    & .sr-settings-subpage-setting {
+        cursor: pointer;
     }
 }
 

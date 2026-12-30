@@ -16,6 +16,7 @@ import {
     reviewCards,
     reviewTree,
     waitForPluginReady,
+    withoutCardIds,
     writeNote,
 } from "../helpers";
 
@@ -35,7 +36,8 @@ const FORMATS = {
 type Format = keyof typeof FORMATS;
 
 const DATE = String.raw`\d{4}-\d{2}-\d{2}`;
-const SR = String.raw`<!--SR:!${DATE},3,250-->`;
+const ID = String.raw`,id=[0-9a-z]+`;
+const SR = String.raw`<!--SR:!${DATE},3,250${ID}-->`;
 const CALLOUT = String.raw`\n> \[!sr\|card-metadata\]\s*\n>\s*`;
 
 const read = (format: string) => obsidianPage.read(`Formats/${format}.md`);
@@ -48,7 +50,7 @@ async function reviewFormat(format: Format): Promise<string> {
     await reviewCards(CARD_COUNT, "good");
     // One comment per question. The cloze note holds two cards in one comment.
     await browser.waitUntil(
-        async () => ((await read(format)).match(/<!--SR:/g) ?? []).length >= 4,
+        async () => (withoutCardIds(await read(format)).match(/<!--SR:/g) ?? []).length >= 4,
         {
             timeoutMsg: "the cards were not all scheduled",
         },
@@ -142,7 +144,7 @@ describe("Scheduling storage", function () {
             expect(note).toMatch(new RegExp(`Multi line answer\\n${SR}\\n`));
             // A cloze note keeps one entry per card in its single comment.
             expect(note).toMatch(
-                new RegExp(`==second== words\\n${SR.replace("-->", "")}!${DATE},3,250-->\\n`),
+                new RegExp(`==second== words\\n${SR.replace("-->", "")}!${DATE},3,250${ID}-->\\n`),
             );
         });
 

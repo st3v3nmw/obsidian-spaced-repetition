@@ -807,3 +807,28 @@ describe("RepItemOrder.DueFirstRandomDeckAndCard", () => {
         expect(decks.slice(0, 2)).toEqual(["flashcards", "science"]);
     });
 });
+
+describe("setCurrentRepItem", () => {
+    test("Throws for a card that isn't waiting below the deck", async () => {
+        const deck: Deck = await SampleItemDecks.createDeckFromText(
+            "#flashcards/math Q1::A1\n#flashcards/science Q2::A2",
+            TopicPath.emptyPath,
+        );
+        const iterator = new DeckTreeIterator(
+            {
+                repItemOrder: RepItemOrder.DueFirstSequential,
+                deckOrder: DeckOrder.PrevDeckComplete_Sequential,
+            },
+            deck,
+        );
+        const math = new TopicPath(["flashcards", "math"]);
+        const science = new TopicPath(["flashcards", "science"]);
+        const [card] = deck.getDeck(math).newRepItems;
+
+        expect(() => iterator.setCurrentRepItem(card, science, null)).toThrow(
+            'Card "Q1" not found below deck "flashcards/science"',
+        );
+        iterator.setCurrentRepItem(card, math, null);
+        expect(iterator.currentRepItem).toBe(card);
+    });
+});

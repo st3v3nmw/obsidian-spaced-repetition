@@ -42,6 +42,16 @@ export interface IIteratorOrder {
 }
 
 /**
+ * Where the iterator is, see IDeckTreeIterator.getPosition().
+ */
+export interface IteratorPosition {
+    readonly deckArray: Deck[];
+    readonly deckIdx: number | null;
+    readonly cardListType: RepItemState | null;
+    readonly cardIdx: number | null;
+}
+
+/**
  * Represents the DeckTree iterator.
  *
  * @interface IDeckTreeIterator
@@ -78,6 +88,29 @@ export interface IDeckTreeIterator {
      * Moves the current repetition item to the end of the list.
      */
     moveCurrentRepItemToEndOfList(): void;
+    /**
+     * Makes the given card the current card (e.g. to show it again after undoing its review).
+     *
+     * Unlike nextRepItem(), the previous current card stays in the decks. Throws if the card isn't within the
+     * topic path.
+     *
+     * @param {Card} card - The card. Must be within the base deck tree below topicPath.
+     * @param {TopicPath} topicPath - The new iterator topic path (see setIteratorTopicPath()).
+     * @param {TopicPath | null} preferredDeckTopicPath - For a card within several decks: the deck to prefer.
+     */
+    setCurrentRepItem(
+        card: Card,
+        topicPath: TopicPath,
+        preferredDeckTopicPath: TopicPath | null,
+    ): void;
+    /**
+     * The current position. Only valid together with the content the decks have right now.
+     */
+    getPosition(): IteratorPosition;
+    /**
+     * Goes back to a position. The decks must have the content they had when it was taken.
+     */
+    setPosition(position: IteratorPosition): void;
     /**
      * Moves to the next repetition item.
      *
@@ -229,6 +262,10 @@ class SingleDeckIterator {
         this.cardIdx = null;
     }
 
+    setCurrentCard(cardListType: RepItemState, cardIdx: number): void {
+        this.setCardListType(cardListType, cardIdx);
+    }
+
     ensureCurrentCard() {
         if (this.cardIdx === null || this.cardListType === null) throw new Error("no current card");
     }
@@ -324,6 +361,60 @@ export class DeckTreeIterator implements IDeckTreeIterator {
         const iteratorDeck: Deck = this.baseDeckTree.getDeck(topicPath);
         this.deckArray = DeckTreeIterator.filterForDecksWithCards(iteratorDeck.toDeckArray());
         this.setDeckIdx(null);
+    }
+
+    setCurrentRepItem(
+        card: Card,
+        topicPath: TopicPath,
+        preferredDeckTopicPath: TopicPath | null,
+    ): void {
+        this.setIteratorTopicPath(topicPath);
+
+        const containsCard = (deck: Deck): boolean =>
+            deck.newRepItems.includes(card) || deck.dueRepItems.includes(card);
+        const candidateIndices: number[] = [];
+        for (let i = 0; i < this.deckArray.length; i++) {
+            if (containsCard(this.deckArray[i])) candidateIndices.push(i);
+        }
+        if (candidateIndices.length === 0) {
+            throw new Error(
+                `setCurrentRepItem: Card "${card.front}" not found below deck "${topicPath.path.join("/")}"`,
+            );
+        }
+
+        const preferredPath: string | null =
+            preferredDeckTopicPath === null ? null : preferredDeckTopicPath.path.join("/");
+        const deckIdx: number =
+            candidateIndices.find(
+                (i) => this.deckArray[i].getTopicPath().path.join("/") === preferredPath,
+            ) ?? candidateIndices[0];
+
+        this.setDeckIdx(deckIdx);
+        const deck: Deck = this.deckArray[deckIdx];
+        const newIdx: number = deck.newRepItems.indexOf(card);
+        if (newIdx !== -1) {
+            this.singleDeckIterator.setCurrentCard(RepItemState.NewItem, newIdx);
+        } else {
+            this.singleDeckIterator.setCurrentCard(
+                RepItemState.DueItem,
+                deck.dueRepItems.indexOf(card),
+            );
+        }
+    }
+
+    getPosition(): IteratorPosition {
+        return {
+            deckArray: [...this.deckArray],
+            deckIdx: this.deckIdx ?? null,
+            cardListType: this.singleDeckIterator.cardListType ?? null,
+            cardIdx: this.singleDeckIterator.cardIdx ?? null,
+        };
+    }
+
+    setPosition(position: IteratorPosition): void {
+        this.deckArray = [...position.deckArray];
+        this.setDeckIdx(position.deckIdx);
+        this.singleDeckIterator.setCurrentCard(position.cardListType, position.cardIdx);
     }
 
     private static filterForDecksWithCards(sourceArray: Deck[]): Deck[] {
