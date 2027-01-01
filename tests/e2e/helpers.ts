@@ -266,6 +266,12 @@ export async function noteStatusBarText(): Promise<string> {
     );
 }
 
+// The usage history gives each card a random id the first time it is shown. A card that was only shown gets a comment
+// with the placeholder date, so it goes too. What is left is what a review writes.
+export function withoutCardIds(note: string): string {
+    return note.replace(/,id=[0-9a-z]+/g, "").replace(/\n<!--SR:(!2000-01-01,1,250)+-->/g, "");
+}
+
 export function isoDate(offsetDays = 0): string {
     const date = new Date();
     date.setDate(date.getDate() + offsetDays);

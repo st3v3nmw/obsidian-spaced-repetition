@@ -6,6 +6,8 @@ import { DataStoreAlgorithm } from "src/data/data-store/base/data-store-algorith
 import { NoteDataFileModifier } from "src/data/data-store/notes-data-store/note-data-file-modifier";
 import { NoteDataStoreAlgorithmOsr } from "src/data/data-store/notes-data-store/note-data-store-algorithm-osr";
 import { NotesDataStore } from "src/data/data-store/notes-data-store/notes-data-store";
+import { Card } from "src/data/data-structures/card/card";
+import { generateCardId } from "src/data/data-structures/card/card-id";
 import { QuestionPostponementList } from "src/data/data-structures/card/questions/question-postponement-list";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
 import { ISRNoteTFile, SRNoteTFile } from "src/data/data-structures/file/note-file";
@@ -13,6 +15,7 @@ import { PluginData } from "src/data/plugin-data";
 import { PluginDataManager } from "src/data/plugin-data-manager";
 import { SettingsUtil, SRSettings } from "src/data/settings";
 import { SettingsManager } from "src/data/settings-manager";
+import { reviewResponseName } from "src/history/history-events";
 import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
 import { Note } from "src/note/note";
@@ -25,6 +28,9 @@ import { SrsAlgorithmFsrs } from "src/scheduling/algorithms/fsrs/sr-algorithm-fs
 import { ObsidianVaultNoteLinkInfoFinder } from "src/scheduling/algorithms/osr/obsidian-vault-notelink-info-finder";
 import { SRAlgorithmOsr } from "src/scheduling/algorithms/osr/srs-algorithm-osr";
 
+// Obsidian indexes a changed note within milliseconds
+const REINDEX_TIMEOUT_MS = 1000;
+
 /**
  * Manages all the data related systems of the Spaced Repetition plugin and exposes them to the other parts of the plugin.
  *
@@ -36,6 +42,8 @@ export class DataManager {
     public settingsManager: SettingsManager; // TODO: Refactor so that the plugin data manager and the settings manager are separate from the data manager
     private _osrCore: OsrCore | null = null;
     private _syncLock = false;
+    // Notes that Obsidian didn't index in time. Waiting for them again would delay every scan.
+    private notesNotIndexed: Set<string> = new Set();
 
     constructor(
         plugin: SRPlugin,
@@ -125,6 +133,7 @@ export class DataManager {
         this._syncLock = true;
 
         try {
+            await this.whenNotesIndexed(REINDEX_TIMEOUT_MS);
             this.osrCore.loadInitialStateOfCore();
 
             const notes: TFile[] = this.plugin.app.vault.getMarkdownFiles();
@@ -137,6 +146,42 @@ export class DataManager {
         } finally {
             this._syncLock = false;
         }
+    }
+
+    /**
+     * Waits until Obsidian has indexed all notes. A note that is not indexed yet looks like a note without tags, so a
+     * scan would skip its cards. That is the case at startup, and for a moment after each change of a note, e.g. when a
+     * review was just saved.
+     *
+     * @param {number} timeoutMs - How long to wait at most.
+     */
+    async whenNotesIndexed(timeoutMs: number): Promise<void> {
+        const { vault, metadataCache } = this.plugin.app;
+        const getMissing = (): TFile[] =>
+            vault.getMarkdownFiles().filter((note) => {
+                if (metadataCache.getFileCache(note)) {
+                    this.notesNotIndexed.delete(note.path);
+                    return false;
+                }
+                return !this.notesNotIndexed.has(note.path);
+            });
+        if (getMissing().length === 0) return;
+
+        await new Promise<void>((resolve) => {
+            const done = () => {
+                refs.forEach((ref) => metadataCache.offref(ref));
+                window.clearTimeout(timer);
+                resolve();
+            };
+            const check = () => {
+                if (getMissing().length === 0) done();
+            };
+            const refs = [metadataCache.on("changed", check), metadataCache.on("resolved", check)];
+            const timer = window.setTimeout(() => {
+                getMissing().forEach((note) => this.notesNotIndexed.add(note.path));
+                done();
+            }, timeoutMs);
+        });
     }
 
     /**
@@ -211,7 +256,10 @@ export class DataManager {
      * @returns {Promise<Note | null>} - A promise that resolves with the loaded note or null if not found.
      */
     async loadNote(noteFile: TFile): Promise<Note | null> {
-        const loader: NoteFileLoader = new NoteFileLoader(this.settingsManager.settings);
+        const loader: NoteFileLoader = new NoteFileLoader(
+            this.settingsManager.settings,
+            this._osrCore?.cardIdOwners,
+        );
         const srFile: ISRNoteTFile = this.createSRNoteTFile(noteFile);
         const folderTopicPath: TopicPath = TopicPath.getFolderPathFromFilename(
             srFile,
@@ -223,9 +271,7 @@ export class DataManager {
             this.plugin.getObsidianRtlSetting(),
             folderTopicPath,
         );
-        if (note && note.hasChanged) {
-            await note.writeNoteFile(this.settingsManager.settings);
-        }
+        await note?.saveChangesFromLoading(this.settingsManager.settings);
         return note;
     }
 
@@ -239,9 +285,34 @@ export class DataManager {
         const note: Note | null = await this.loadNote(noteFile);
         if (note === null) throw new Error(`Could not load note: ${noteFile.path}`);
 
+        const unsuspendedCards: Card[] = note.questionList.flatMap((question) =>
+            question.cards.filter((card) => card.isSuspended),
+        );
+        const recorder = this.plugin.historyRecorder;
+        if (recorder.enabled) {
+            // Cards suspended before card ids existed don't have one yet. They get it with the same write.
+            for (const card of unsuspendedCards) {
+                if (card.id === null) {
+                    card.id = generateCardId();
+                    card.question.hasChanged = true;
+                }
+            }
+        }
+
         const unsuspendedCount: number = note.unsuspendAllCards();
+        if (unsuspendedCount !== unsuspendedCards.length) {
+            throw new Error("unsuspendCardsInNote: unexpected number of unsuspended cards");
+        }
         if (unsuspendedCount > 0) {
             await note.writeNoteFile(this.settingsManager.settings);
+            if (recorder.enabled) {
+                for (const card of unsuspendedCards) {
+                    await recorder.record(
+                        { type: "card_unsuspended", ...(await recorder.cardRef(card, null)) },
+                        null,
+                    );
+                }
+            }
             await this.sync();
         }
         return unsuspendedCount;
@@ -276,6 +347,10 @@ export class DataManager {
             noteSrTFile,
             response,
             this.settingsManager.settings,
+        );
+        await this.plugin.historyRecorder.record(
+            { type: "note_reviewed", notePath: note.path, response: reviewResponseName(response) },
+            null,
         );
 
         new Notice(t("RESPONSE_RECEIVED"));

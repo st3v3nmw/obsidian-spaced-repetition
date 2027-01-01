@@ -10,7 +10,10 @@ import {
     CardFrontBackUtil,
 } from "src/data/data-structures/card/questions/question-type";
 import { Deck } from "src/data/data-structures/deck/deck";
-import { IDeckTreeIterator } from "src/data/data-structures/deck/deck-tree-iterator";
+import {
+    IDeckTreeIterator,
+    IteratorPosition,
+} from "src/data/data-structures/deck/deck-tree-iterator";
 import { TopicPath } from "src/data/data-structures/deck/topic-path";
 import { SRSettings } from "src/data/settings";
 import { Note } from "src/note/note";
@@ -41,6 +44,130 @@ export interface IFlashcardReviewSequencer {
     processReview(response: ReviewResponse): Promise<void>;
     updateCurrentQuestionTextAndCards(text: string): Promise<void>;
     deleteCurrentCardFromNote(): Promise<void>;
+
+    createUndoSnapshot(): ReviewUndoSnapshot;
+    completeUndoSnapshot(snapshot: ReviewUndoSnapshot): void;
+    undo(snapshot: ReviewUndoSnapshot): Promise<void>;
+    redo(snapshot: ReviewUndoSnapshot): Promise<void>;
+    focusCard(card: Card, topicPath: TopicPath): boolean;
+    adoptCardIds(later: IFlashcardReviewSequencer): void;
+}
+
+/**
+ * Everything needed to undo an action on the current card (review, reset, skip, suspend).
+ *
+ * Created by createUndoSnapshot() right before the action, and completed by completeUndoSnapshot() right after it.
+ */
+export interface ReviewUndoSnapshot {
+    readonly card: Card;
+    readonly scheduleInfo: RepItemScheduleInfo | null;
+    readonly isSuspended: boolean;
+    // The sequencer's topic path (the deck chosen for review), and the deck the card was shown in
+    readonly sessionTopicPath: TopicPath;
+    readonly deckTopicPath: TopicPath | null;
+    readonly queueBefore: QueueState;
+    readonly postponedTextHashesBefore: string[];
+    // Questions that the action added to the postponement list (burying siblings). Null until completed.
+    postponedTextHashesAdded: string[] | null;
+    after: {
+        scheduleInfo: RepItemScheduleInfo | null;
+        isSuspended: boolean;
+        queue: QueueState;
+    } | null;
+}
+
+interface DeckCards {
+    readonly newItems: Card[];
+    readonly dueItems: Card[];
+}
+
+/**
+ * The complete state of the review queue, including which card is shown.
+ */
+export interface QueueState {
+    readonly decks: Map<Deck, DeckCards>;
+    readonly position: IteratorPosition;
+    readonly pendingCards: PendingCard[];
+    readonly topicPath: TopicPath;
+    readonly histogram: Map<number, number>;
+}
+
+/**
+ * The questions of the deck tree by note and text (without the schedule), in the order they have in the note.
+ */
+function groupQuestionsByText(deckTree: Deck): Map<string, Question[]> {
+    const questions: Set<Question> = new Set(
+        deckTree
+            .getFlattenedRepItemArray(RepItemState.AnyItem, true)
+            .map((card: Card) => card.question),
+    );
+    const result: Map<string, Question[]> = new Map();
+    for (const question of [...questions].sort((a, b) => a.lineNo - b.lineNo)) {
+        const key: string = `${question.questionText.textHash} ${question.note.filePath}`;
+        result.set(key, [...(result.get(key) ?? []), question]);
+    }
+    return result;
+}
+
+function sameCards(a: Card[], b: Card[]): boolean {
+    return a.length === b.length && a.every((card, i) => card === b[i]);
+}
+
+// Only advance the in-memory state when the note write succeeds. In particular,
+// a failed undo or redo must still attempt the write on the next try.
+async function saveCardState(
+    card: Card,
+    schedule: RepItemScheduleInfo | null,
+    suspended: boolean,
+): Promise<void> {
+    const { scheduleInfo, isSuspended } = card;
+    if (scheduleInfo === schedule && isSuspended === suspended) return;
+    card.scheduleInfo = schedule;
+    card.isSuspended = suspended;
+    try {
+        await DataStore.getInstance().writeSchedule(card.question);
+    } catch (error) {
+        card.scheduleInfo = scheduleInfo;
+        card.isSuspended = isSuspended;
+        throw error;
+    }
+}
+
+/**
+ * Restores the stored state of the card (schedule, suspended flag) and the postponement list to how they were before
+ * the action of the snapshot.
+ *
+ * This only touches what is persisted, not the review queue, so it also works after the review queue was reloaded.
+ */
+export async function restoreUndoSnapshotPersistentState(
+    snapshot: ReviewUndoSnapshot,
+    questionPostponementList: IQuestionPostponementList,
+): Promise<void> {
+    if (snapshot.postponedTextHashesAdded === null) {
+        throw new Error(
+            "restoreUndoSnapshotPersistentState: the undo snapshot was never completed",
+        );
+    }
+    // The list is emptied every day, so an entry can be gone already
+    const postponed: string[] = questionPostponementList.getTextHashes();
+    const toRemove: string[] = snapshot.postponedTextHashesAdded.filter((textHash) =>
+        postponed.includes(textHash),
+    );
+
+    const card: Card = snapshot.card;
+    await saveCardState(card, snapshot.scheduleInfo, snapshot.isSuspended);
+
+    if (toRemove.length > 0) {
+        for (const textHash of toRemove) {
+            questionPostponementList.removeTextHash(textHash);
+        }
+        try {
+            await questionPostponementList.write();
+        } catch (error) {
+            questionPostponementList.add(card.question);
+            throw error;
+        }
+    }
 }
 
 /**
@@ -126,6 +253,8 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
     private dueDateFlashcardHistogram: DueDateHistogram;
     private pendingCards: PendingCard[] = [];
     private currentTopicPath: TopicPath = TopicPath.emptyPath;
+    private lastCapturedDecks: Map<Deck, DeckCards> = new Map();
+    private deletedQuestions: Set<Question> = new Set();
 
     constructor(
         reviewMode: FlashcardReviewMode,
@@ -275,8 +404,7 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
         const card: Card | null = this.currentCard;
         if (card === null) throw new Error("suspendCurrentCard: There is no current card");
 
-        card.isSuspended = true;
-        await DataStore.getInstance().writeSchedule(card.question);
+        await saveCardState(card, card.scheduleInfo, true);
 
         // Remove from the remaining deck tree first. In cram mode the original and the remaining deck tree can be
         // the same object, and the iterator requires the card to still be present.
@@ -309,11 +437,9 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             //  (1) the user reviewed with easy/good/hard (either a new or due card),
             //  (2) or reset a due card
             // Nothing to do if a user resets a new card
-            this.currentCard.scheduleInfo = this.determineCardSchedule(response, this.currentCard);
-            shortTermRequeue = this.getShortTermRequeueMode(this.currentCard.scheduleInfo);
-
-            // Update the source file with the updated schedule
-            await DataStore.getInstance().writeSchedule(this.currentQuestion);
+            const schedule = this.determineCardSchedule(response, this.currentCard);
+            shortTermRequeue = this.getShortTermRequeueMode(schedule);
+            await saveCardState(this.currentCard, schedule, this.currentCard.isSuspended);
 
             if (oldSchedule) {
                 const now: number = globalDateProvider.now.valueOf();
@@ -456,9 +582,14 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
             this.settings,
         );
 
+        const previousText: string = q.actualQuestion;
         q.actualQuestion = text;
-
-        await this.currentQuestion.writeQuestion(this.settings);
+        try {
+            await question.writeQuestion(this.settings);
+        } catch (error) {
+            q.actualQuestion = previousText;
+            throw error;
+        }
 
         if (cardFrontBackList.length !== question.cards.length) {
             console.warn("SR: Cards count does not match question text. Skipping redraw.");
@@ -472,9 +603,174 @@ export class FlashcardReviewSequencer implements IFlashcardReviewSequencer {
         });
     }
 
+    createUndoSnapshot(): ReviewUndoSnapshot {
+        const card: Card | null = this.currentCard;
+        if (card === null) throw new Error("createUndoSnapshot: There is no current card");
+
+        return {
+            card,
+            scheduleInfo: card.scheduleInfo,
+            isSuspended: card.isSuspended,
+            sessionTopicPath: this.currentTopicPath,
+            deckTopicPath: this.currentDeck === null ? null : this.currentDeck.getTopicPath(),
+            queueBefore: this.captureQueue(),
+            postponedTextHashesBefore: this.questionPostponementList.getTextHashes(),
+            postponedTextHashesAdded: null,
+            after: null,
+        };
+    }
+
+    completeUndoSnapshot(snapshot: ReviewUndoSnapshot): void {
+        if (snapshot.postponedTextHashesAdded !== null) {
+            throw new Error("completeUndoSnapshot: The undo snapshot was already completed");
+        }
+        snapshot.postponedTextHashesAdded = this.questionPostponementList
+            .getTextHashes()
+            .filter((textHash) => !snapshot.postponedTextHashesBefore.includes(textHash));
+        snapshot.after = {
+            scheduleInfo: snapshot.card.scheduleInfo,
+            isSuspended: snapshot.card.isSuspended,
+            queue: this.captureQueue(),
+        };
+    }
+
+    private captureQueue(): QueueState {
+        const decks: Map<Deck, DeckCards> = new Map();
+        for (const tree of [this.remainingDeckTree, this._originalDeckTree]) {
+            for (const deck of tree.toDeckArray()) {
+                // An action changes one or two decks, all others share their lists with the previous capture
+                const last: DeckCards | undefined = this.lastCapturedDecks.get(deck);
+                const isUnchanged: boolean =
+                    last !== undefined &&
+                    sameCards(last.newItems, deck.newRepItems) &&
+                    sameCards(last.dueItems, deck.dueRepItems);
+                decks.set(
+                    deck,
+                    isUnchanged
+                        ? last
+                        : { newItems: [...deck.newRepItems], dueItems: [...deck.dueRepItems] },
+                );
+            }
+        }
+        this.lastCapturedDecks = decks;
+        return {
+            decks,
+            position: this.cardSequencer.getPosition(),
+            pendingCards: [...this.pendingCards],
+            topicPath: this.currentTopicPath,
+            histogram: new Map(this.dueDateFlashcardHistogram.dueDatesMap),
+        };
+    }
+
+    private restoreQueue(state: QueueState): void {
+        for (const [deck, cards] of state.decks) {
+            const isLeft = (card: Card): boolean => !this.deletedQuestions.has(card.question);
+            deck.newRepItems = cards.newItems.filter(isLeft);
+            deck.dueRepItems = cards.dueItems.filter(isLeft);
+        }
+        this.pendingCards = [...state.pendingCards];
+        this.currentTopicPath = state.topicPath;
+        this.dueDateFlashcardHistogram.dueDatesMap = new Map(state.histogram);
+        this.cardSequencer.setPosition(state.position);
+    }
+
+    /**
+     * Undoes the action of the snapshot, which must have been taken by this sequencer: restores the card's stored
+     * state and puts it (and any siblings the action buried) back into the queue. The card becomes the current card.
+     */
+    async undo(snapshot: ReviewUndoSnapshot): Promise<void> {
+        await restoreUndoSnapshotPersistentState(snapshot, this.questionPostponementList);
+        this.restoreQueue(snapshot.queueBefore);
+    }
+
+    /**
+     * Re-applies an undone action: the same schedule as back then, followed by the same card as back then.
+     */
+    async redo(snapshot: ReviewUndoSnapshot): Promise<void> {
+        const { card, after } = snapshot;
+        if (after === null) throw new Error("redo: the undo snapshot was never completed");
+
+        await saveCardState(card, after.scheduleInfo, after.isSuspended);
+        if (snapshot.postponedTextHashesAdded.length > 0) {
+            this.questionPostponementList.add(card.question);
+            try {
+                await this.questionPostponementList.write();
+            } catch (error) {
+                this.questionPostponementList.removeTextHash(card.question.questionText.textHash);
+                throw error;
+            }
+        }
+        this.restoreQueue(after.queue);
+    }
+
+    /**
+     * Makes the given card the current card.
+     *
+     * @param {Card} card - The card.
+     * @param {TopicPath} topicPath - The deck to review. If the card isn't within it, the whole deck tree is used.
+     * @returns {boolean} - False if the card isn't waiting for review in this review queue.
+     */
+    focusCard(card: Card, topicPath: TopicPath): boolean {
+        const isIn = (deck: Deck | null): boolean =>
+            deck !== null &&
+            deck.getFlattenedRepItemArray(RepItemState.AnyItem, true).includes(card);
+
+        let iteratorTopicPath: TopicPath = topicPath;
+        if (!isIn(this.remainingDeckTree.getDeck(topicPath))) {
+            iteratorTopicPath = TopicPath.emptyPath;
+            if (!isIn(this.remainingDeckTree)) return false;
+        }
+
+        this.currentTopicPath = iteratorTopicPath;
+        this.cardSequencer.setCurrentRepItem(card, iteratorTopicPath, null);
+        return true;
+    }
+
+    /**
+     * Takes over the card ids that a later review queue wrote to the notes, before this queue is used again.
+     *
+     * Every review queue has its own Card and Question objects. Without this, writing a question of this queue would
+     * drop the ids its cards got since then, or even add a second scheduling comment.
+     */
+    adoptCardIds(later: IFlashcardReviewSequencer): void {
+        const laterQuestions: Map<string, Question[]> = groupQuestionsByText(
+            later.originalDeckTree,
+        );
+        for (const [key, questions] of groupQuestionsByText(this._originalDeckTree)) {
+            const matches: Question[] = laterQuestions.get(key) ?? [];
+            // Questions that were edited, added or deleted since then don't match. Writing them fails with an error.
+            if (matches.length !== questions.length) continue;
+            questions.forEach((question, i) => {
+                const match = matches[i];
+                // A reload can also pick up edits made outside this review. Keep the old
+                // original in that case, so the note writer rejects the stale snapshot.
+                if (
+                    question.questionText.obsidianBlockId !== match.questionText.obsidianBlockId ||
+                    question.questionText.formatTopicAndQuestion() !==
+                        match.questionText.formatTopicAndQuestion() ||
+                    question.cards.length !== match.cards.length ||
+                    !question.cards.every((card, j) => {
+                        const other = match.cards[j];
+                        return (
+                            (card.id === null || card.id === other.id) &&
+                            card.isSuspended === other.isSuspended &&
+                            card.scheduleInfo?.formatScheduleAsSRHtmlComment() ===
+                                other.scheduleInfo?.formatScheduleAsSRHtmlComment()
+                        );
+                    })
+                )
+                    return;
+                if (!question.cards.some((card, j) => card.id !== match.cards[j].id)) return;
+                question.questionText.original = match.questionText.original;
+                question.cards.forEach((card, j) => (card.id = match.cards[j].id));
+            });
+        }
+    }
+
     async deleteCurrentCardFromNote(): Promise<void> {
         const question = this.currentQuestion;
         await DataStore.getInstance().delete(question);
+        this.deletedQuestions.add(question);
         this._originalDeckTree.deleteQuestionFromAllDecks(question, false);
         this.cardSequencer.deleteCurrentQuestionFromAllDecks();
     }

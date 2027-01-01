@@ -16,6 +16,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
+    withoutCardIds,
     writeNote,
 } from "../helpers";
 
@@ -60,7 +61,7 @@ async function rateFourCards(file: string, deck: string): Promise<Record<Rating,
         let comment = "";
         await browser.waitUntil(
             async () => {
-                const lines = (await obsidianPage.read(file)).split("\n");
+                const lines = withoutCardIds(await obsidianPage.read(file)).split("\n");
                 comment = lines[lines.findIndex((line) => line.startsWith(question)) + 1] ?? "";
                 return comment.startsWith("<!--SR:");
             },
@@ -114,9 +115,10 @@ async function rateNew(deck: string, file: string): Promise<void> {
     await startFlashcardReview();
     await openDeck(deck);
     await showAnswerAndRate("good");
-    await browser.waitUntil(async () => (await obsidianPage.read(file)).includes("<!--SR:"), {
-        timeoutMsg: "the card was not scheduled",
-    });
+    await browser.waitUntil(
+        async () => withoutCardIds(await obsidianPage.read(file)).includes("<!--SR:"),
+        { timeoutMsg: "the card was not scheduled" },
+    );
 }
 
 async function dueDate(file: string, question: string): Promise<string | undefined> {

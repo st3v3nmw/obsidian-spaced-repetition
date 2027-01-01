@@ -14,7 +14,7 @@ import {
 import { SRSettings } from "src/data/settings";
 import { Note } from "src/note/note";
 import { ParsedQuestionInfo } from "src/parser";
-import { cyrb53, MultiLineTextFinder, stringTrimStart, TextDirection } from "src/utils/strings";
+import { cyrb53, stringTrimStart, TextDirection } from "src/utils/strings";
 
 export enum CardType {
     SingleLineBasic,
@@ -123,20 +123,13 @@ export class QuestionText {
         return this.actualQuestion.endsWith("```");
     }
 
-    static create(
-        original: string,
-        textDirection: TextDirection,
-        settings: SRSettings,
-    ): QuestionText {
-        const [topicPathWithWs, actualQuestion, blockId] = this.splitText(original, settings);
+    static create(original: string, textDirection: TextDirection): QuestionText {
+        const [topicPathWithWs, actualQuestion, blockId] = this.splitText(original);
 
         return new QuestionText(original, topicPathWithWs, actualQuestion, textDirection, blockId);
     }
 
-    static splitText(
-        original: string,
-        settings: SRSettings,
-    ): [TopicPathWithWs | null, string, string] {
+    static splitText(original: string): [TopicPathWithWs | null, string, string] {
         const originalWithoutSR = DataStore.getInstance().removeScheduleInfo(original);
         let actualQuestion: string = originalWithoutSR.trimEnd();
 
@@ -154,9 +147,10 @@ export class QuestionText {
             // actualQuestion - Question [whitespace blockId]
             let postTopicPathWs: string;
             [postTopicPathWs, actualQuestion] = stringTrimStart(cardText3);
-            if (!settings.convertFoldersToDecks) {
-                topicPathWithWs = new TopicPathWithWs(topicPath, preTopicPathWs, postTopicPathWs);
-            }
+            // Trailing whitespace is always removed (see the class comment). Without this, a question followed by
+            // its scheduling comment on the next line would keep that line break.
+            actualQuestion = actualQuestion.trimEnd();
+            topicPathWithWs = new TopicPathWithWs(topicPath, preTopicPathWs, postTopicPathWs);
         }
 
         // actualQuestion - Question [whitespace blockId]
@@ -231,9 +225,9 @@ export class Question {
     formatForNote(settings: SRSettings): string {
         let result: string = this.questionText.formatTopicAndQuestion();
         const blockId: string = this.questionText.obsidianBlockId;
-        // A suspended card needs the SR comment to store its suspended flag, even if it was never reviewed
+        // A suspended card or a card with an id needs the SR comment to store that, even if it was never reviewed
         const hasSchedule: boolean = this.cards.some(
-            (card) => card.hasSchedule || card.isSuspended,
+            (card) => card.hasSchedule || card.isSuspended || card.id !== null,
         );
         if (hasSchedule) {
             result = result.trimEnd();
@@ -278,67 +272,8 @@ export class Question {
         return result;
     }
 
-    /**
-     * Obsidian's editor treats text directly below a quote as part of that quote, so text directly below
-     * the metadata callout would be hidden together with the schedule.
-     *
-     * Cards that are themselves inside a quote are left alone, as a blank line would split the user's quote.
-     */
-    private needsBlankLineAfterCallout(noteText: string, replacementText: string): boolean {
-        const originalText: string = this.questionText.original;
-        if (
-            !replacementText.includes(SR_METADATA_CALLOUT) ||
-            originalText.trimStart().startsWith(">")
-        ) {
-            return false;
-        }
-
-        const lineBelow = MultiLineTextFinder.findLineBelow(noteText, originalText);
-        return lineBelow !== null && lineBelow.trim().length > 0;
-    }
-
-    updateQuestionWithinNoteText(noteText: string, settings: SRSettings): string {
-        const originalText: string = this.questionText.original;
-
-        // Get the entire text for the question including:
-        //      1. the topic path (if present),
-        //      2. the question text
-        //      3. the schedule HTML comment (if present)
-        const replacementText = this.formatForNote(settings);
-
-        // The blank line isn't part of the question, so it must not end up in this.questionText
-        const blankLine = this.needsBlankLineAfterCallout(noteText, replacementText) ? "\n" : "";
-
-        let newText = MultiLineTextFinder.findAndReplace(
-            noteText,
-            originalText,
-            replacementText + blankLine,
-        );
-        if (newText) {
-            // Don't support changing the textDirection setting
-            this.questionText = QuestionText.create(
-                replacementText,
-                this.questionText.textDirection,
-                settings,
-            );
-        } else {
-            console.warn(
-                `updateQuestionText: Text not found: ${originalText.substring(
-                    0,
-                    100,
-                )} in note: ${noteText.substring(0, 100)}`,
-            );
-            newText = noteText;
-        }
-        return newText;
-    }
-
     async writeQuestion(settings: SRSettings): Promise<void> {
-        const fileText: string = await this.note.file.read();
-
-        const newText: string = this.updateQuestionWithinNoteText(fileText, settings);
-        await this.note.file.write(newText);
-        this.hasChanged = false;
+        await this.note.writeQuestions(settings, [this]);
     }
 
     formatTopicPathList(): string {
@@ -355,11 +290,11 @@ export class Question {
         const questionText: QuestionText = QuestionText.create(
             parsedQuestionInfo.text,
             textDirection,
-            settings,
         );
 
         let topicPathList: TopicPathList = noteTopicPathList;
-        if (questionText.topicPathWithWs) {
+        // Preserve the leading tag when writing a folder-based card, but don't use it as its deck.
+        if (questionText.topicPathWithWs && !settings.convertFoldersToDecks) {
             topicPathList = new TopicPathList([questionText.topicPathWithWs.topicPath]);
         }
 

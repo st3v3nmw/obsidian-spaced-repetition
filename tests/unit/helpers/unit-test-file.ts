@@ -20,6 +20,10 @@ export class UnitTestSRFile implements ISRNoteTFile {
         this._path = path;
     }
 
+    async process(update: (content: string) => string): Promise<void> {
+        await this.write(update(await this.read()));
+    }
+
     async setNoteSchedule(repItemScheduleInfo: RepItemScheduleInfo): Promise<void> {
         let fileText: string = await this.read();
         const schedInfo: RepItemScheduleInfoOsr = repItemScheduleInfo;

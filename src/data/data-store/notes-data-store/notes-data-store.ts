@@ -5,8 +5,7 @@ import { RepItemStorageInfo } from "src/data/data-store/base/rep-item-storage-in
 import { Question } from "src/data/data-structures/card/questions/question";
 import { SRSettings } from "src/data/settings";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
-import { CommentParser } from "src/utils/comment-parser";
-import { MultiLineTextFinder } from "src/utils/strings";
+import { CardStorageMetadata, CommentParser } from "src/utils/comment-parser";
 
 export class NotesDataStore implements IDataStore {
     public readonly storageType = StorageType.NOTES;
@@ -62,17 +61,17 @@ export class NotesDataStore implements IDataStore {
     }
 
     /**
-     * Reads which cards of a question are suspended.
+     * Reads the stored per card metadata (suspended flag, card id) of a question.
      *
      * @param originalQuestionText
      * @returns
      */
-    createSuspendedList(originalQuestionText: string): boolean[] {
+    createCardMetadataList(originalQuestionText: string): CardStorageMetadata[] {
         const schedulingComment = originalQuestionText.match(/<!--SR:(.+?)-->/m)?.[1];
         if (schedulingComment === undefined) {
             return [];
         }
-        return CommentParser.parseMultiSuspendedComment(schedulingComment);
+        return CommentParser.parseMultiCardMetadataComment(schedulingComment);
     }
 
     /**
@@ -102,26 +101,10 @@ export class NotesDataStore implements IDataStore {
      * @returns
      */
     async write(question: Question): Promise<void> {
-        const fileText: string = await question.note.file.read();
-        const newText: string = question.updateQuestionWithinNoteText(fileText, this.settings);
-        await question.note.file.write(newText);
-        question.hasChanged = false;
+        await question.writeQuestion(this.settings);
     }
 
-    /**
-     * Deletes a question from the data store.
-     *
-     * @param question
-     * @returns
-     */
     async delete(question: Question): Promise<void> {
-        const fileText: string = await question.note.file.read();
-        const originalText: string = question.questionText.original;
-        const newText = MultiLineTextFinder.findAndReplace(fileText, originalText, "");
-
-        // Only write if note hasn't changed
-        if (newText) {
-            await question.note.file.write(newText);
-        }
+        await question.note.writeQuestions(this.settings, [question], true);
     }
 }
