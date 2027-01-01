@@ -226,8 +226,9 @@ export function parse(text: string, options: ParserOptions): ParsedQuestionInfo[
                 // Pick up multiline basic cards
                 cardType = CardType.MultiLineReversed;
             }
-        } else if (currentLine.startsWith("```") || currentLine.startsWith("~~~")) {
-            // Pick up codeblocks
+        } else if (/^(`{3,}[^`]*$|~~~)/.test(currentLine)) {
+            // Pick up codeblocks. A line with more backticks after the opening ones, such as
+            //  ```code```, is inline code and not the start of a block
             const codeBlockClose = currentLine.match(/`+|~+/)[0];
             while (i + 1 < lines.length && !lines[i + 1].startsWith(codeBlockClose)) {
                 i++;
