@@ -10,6 +10,7 @@ import EditButtonComponent from "src/ui/obsidian-ui-components/content-container
 import ResetButtonComponent from "src/ui/obsidian-ui-components/content-container/card-container/toolbar/toolbar-buttons/reset-button";
 import SkipButtonComponent from "src/ui/obsidian-ui-components/content-container/card-container/toolbar/toolbar-buttons/skip-button";
 import SuspendButtonComponent from "src/ui/obsidian-ui-components/content-container/card-container/toolbar/toolbar-buttons/suspend-button";
+import UndoButtonComponent from "src/ui/obsidian-ui-components/content-container/card-container/toolbar/toolbar-buttons/undo-button";
 import ModalCloseButtonComponent from "src/ui/obsidian-ui-components/content-container/modal-close-button";
 import EmulatedPlatform from "src/utils/platform-detector";
 
@@ -17,6 +18,7 @@ export default class CardToolbarComponent {
     private toolbar: HTMLDivElement;
     private infoSection: DeckInfoComponent;
     private resetButton: ResetButtonComponent;
+    private undoButton: UndoButtonComponent;
     private extendedMenuButton: CardMenuButtonComponent;
     private shortMenuButton: CardMenuButtonComponent;
 
@@ -31,6 +33,8 @@ export default class CardToolbarComponent {
         skipCurrentCard: () => void,
         suspendCurrentCard: () => Promise<void>,
         onOpenResetModalClick: () => void,
+        undoLastAction: () => Promise<void>,
+        redoLastUndoneAction: () => Promise<void>,
         closeModal?: () => void,
     ) {
         // Build ui
@@ -51,6 +55,13 @@ export default class CardToolbarComponent {
         this.infoSection = new DeckInfoComponent(this.toolbar);
 
         this.toolbar.createDiv().addClass("sr-flex-spacer");
+
+        this.undoButton = new UndoButtonComponent(
+            this.toolbar,
+            undoLastAction,
+            EmulatedPlatform().isPhone || Platform.isPhone ? ["mod-raised"] : ["clickable-icon"],
+        );
+        this.undoButton.setAvailable(false);
 
         new EditButtonComponent(
             this.toolbar,
@@ -92,6 +103,8 @@ export default class CardToolbarComponent {
             skipCurrentCard,
             suspendCurrentCard,
             onOpenResetModalClick,
+            undoLastAction,
+            redoLastUndoneAction,
             closeModal,
             EmulatedPlatform().isPhone || Platform.isPhone
                 ? ["mod-raised", "sr-short-menu-button"]
@@ -111,6 +124,8 @@ export default class CardToolbarComponent {
             skipCurrentCard,
             suspendCurrentCard,
             onOpenResetModalClick,
+            undoLastAction,
+            redoLastUndoneAction,
             closeModal,
             EmulatedPlatform().isPhone || Platform.isPhone
                 ? ["mod-raised", "sr-extended-menu-button"]
@@ -160,6 +175,17 @@ export default class CardToolbarComponent {
             flashcardCardOrder === "EveryCardRandomDeckAndCard" ||
                 flashcardCardOrder === "DueFirstRandomDeckAndCard",
         );
+    }
+
+    /**
+     * Sets whether there is an action to undo / redo
+     * @param canUndo - True if there is an action to undo
+     * @param canRedo - True if there is an undone action to redo
+     */
+    public setUndoAvailable(canUndo: boolean, canRedo: boolean) {
+        this.undoButton.setAvailable(canUndo);
+        this.extendedMenuButton.setUndoAvailable(canUndo, canRedo);
+        this.shortMenuButton.setUndoAvailable(canUndo, canRedo);
     }
 
     /**

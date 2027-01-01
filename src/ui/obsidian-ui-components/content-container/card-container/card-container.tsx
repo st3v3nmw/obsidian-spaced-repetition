@@ -3,7 +3,6 @@ import { App, Platform } from "obsidian";
 
 import { CardType } from "src/data/data-structures/card/questions/question";
 import { SRSettings } from "src/data/settings";
-import { t } from "src/lang/helpers";
 import type SRPlugin from "src/main";
 import { RepItemScheduleInfo } from "src/scheduling/algorithms/base/rep-item-schedule-info";
 import { ReviewResponse } from "src/scheduling/algorithms/base/repetition-item";
@@ -15,7 +14,6 @@ import {
     CardState,
     SessionData,
 } from "src/ui/obsidian-ui-components/content-container/content-manager";
-import { ConfirmationModal } from "src/ui/obsidian-ui-components/modals/confirmation-modal";
 import { escapeHtml } from "src/utils/escape-html";
 import { moment } from "src/utils/moment";
 import EmulatedPlatform from "src/utils/platform-detector";
@@ -57,12 +55,15 @@ export class CardContainer {
         deleteCurrentCard: () => void,
         backToDeckHandler: () => Promise<void>,
         editCardHandler: () => void,
+        resetCardHandler: () => void,
         processReviewHandler: (response: ReviewResponse) => Promise<void>,
         skipCardHandler: () => void,
         suspendCardHandler: () => Promise<void>,
         showAnswerHandler: () => void,
         jumpToCurrentCardHandler: () => Promise<void>,
         displayCurrentCardInfoNoticeHandler: () => void,
+        undoLastActionHandler: () => Promise<void>,
+        redoLastUndoneActionHandler: () => Promise<void>,
         closeModal?: () => void,
     ) {
         // Init properties
@@ -91,17 +92,9 @@ export class CardContainer {
             displayCurrentCardInfoNoticeHandler,
             this.skipCardHandler,
             this.suspendCardHandler,
-            () => {
-                new ConfirmationModal(
-                    app,
-                    t("DELETE_SCHEDULING_DATA_OF_CURRENT_CARD"),
-                    t("CONFIRM_SCHEDULING_DATA_DELETION_OF_CURRENT_CARD"),
-                    t("SCHEDULING_DATA_DELETION_IN_PROGRESS_OF_CURRENT_CARD"),
-                    async () => {
-                        await this.processReviewHandler(ReviewResponse.Reset);
-                    },
-                ).open();
-            },
+            resetCardHandler,
+            undoLastActionHandler,
+            redoLastUndoneActionHandler,
             closeModal,
         );
 
@@ -167,6 +160,16 @@ export class CardContainer {
         }
     }
 
+    /**
+     * Sets whether there is an action to undo / redo (enables the undo button and menu items)
+     *
+     * @param canUndo
+     * @param canRedo
+     */
+    public setUndoAvailable(canUndo: boolean, canRedo: boolean) {
+        this.toolbar.setUndoAvailable(canUndo, canRedo);
+    }
+
     public async drawCardFront(sessionData: SessionData, settings: SRSettings) {
         this.selectedMultipleChoiceIndex = null;
         this.toolbar.setResetButtonDisabled(true);
@@ -176,7 +179,9 @@ export class CardContainer {
         this._updateInfoBar(sessionData, settings.flashcardCardOrder);
 
         // Update card content
-        await this.drawCardFrontContent(sessionData, settings);
+        const content = this.startDrawing();
+        await this.drawCardFrontContent(content, sessionData, settings);
+        if (content !== this.content) return;
 
         // Update response buttons
         this.response.resetResponseButtons();
@@ -194,9 +199,25 @@ export class CardContainer {
         }
     }
 
-    private drawCardContext(sessionData: SessionData, settings: SRSettings, showAnswers = false) {
+    /**
+     * Drawing a card can take a while, e.g. with math or embedded notes, and another card can be shown before that is
+     * done. So each drawing gets its own element: an outdated drawing ends in one that isn't shown anymore. It must stop
+     * once it isn't `this.content` anymore.
+     */
+    private startDrawing(): HTMLDivElement {
+        this.content.remove();
+        this.content = this.scrollWrapper.createDiv("sr-content");
+        return this.content;
+    }
+
+    private drawCardContext(
+        content: HTMLDivElement,
+        sessionData: SessionData,
+        settings: SRSettings,
+        showAnswers = false,
+    ) {
         if (settings.showContextInCards) {
-            this.contextSection = new ContextSectionComponent(this.content);
+            this.contextSection = new ContextSectionComponent(content);
             this.contextSection.updateCardContext(
                 settings.showContextInCards,
                 sessionData.currentQuestion,
@@ -207,12 +228,13 @@ export class CardContainer {
         }
     }
 
-    private async drawCardFrontContent(sessionData: SessionData, settings: SRSettings) {
-        // Update card content
-        this.content.empty();
-
+    private async drawCardFrontContent(
+        content: HTMLDivElement,
+        sessionData: SessionData,
+        settings: SRSettings,
+    ) {
         // Create context section
-        this.drawCardContext(sessionData, settings);
+        this.drawCardContext(content, sessionData, settings);
 
         // Build card content
         const wrapper: RenderMarkdownWrapper = new RenderMarkdownWrapper(
@@ -223,15 +245,13 @@ export class CardContainer {
 
         await wrapper.renderMarkdownWrapper(
             sessionData.cardData.currentCard.front.trimStart(),
-            this.content,
+            content,
             sessionData.currentQuestion.questionText.textDirection,
             // sessionData.cardData.currentCardState
         );
-        // Set scroll position back to top
-        this.content.scrollTop = 0;
 
         // Process multiple choice checkboxes
-        const listItems = this.content.findAll("li.task-list-item");
+        const listItems = content.findAll("li.task-list-item");
         listItems.forEach((li, index) => {
             li.addClass("sr-multiple-choice-option");
 
@@ -379,13 +399,14 @@ export class CardContainer {
         this.toolbar.setResetButtonDisabled(false);
 
         // Show answer text
+        const content = this.startDrawing();
         if (sessionData.currentQuestion.questionType !== CardType.Cloze) {
-            await this.drawCardFrontContent(sessionData, settings);
+            await this.drawCardFrontContent(content, sessionData, settings);
+            if (content !== this.content) return;
             const hr: HTMLElement = createEl("hr");
-            this.content.appendChild(hr);
+            content.appendChild(hr);
         } else {
-            this.content.empty();
-            this.drawCardContext(sessionData, settings, true);
+            this.drawCardContext(content, sessionData, settings, true);
         }
 
         const wrapper: RenderMarkdownWrapper = new RenderMarkdownWrapper(
@@ -395,10 +416,11 @@ export class CardContainer {
         );
         await wrapper.renderMarkdownWrapper(
             sessionData.cardData.currentCard.back,
-            this.content,
+            content,
             sessionData.currentQuestion.questionText.textDirection,
             // sessionData.cardData.currentCardState,
         );
+        if (content !== this.content) return;
 
         // Evaluate cloze answers
         this._evaluateClozeAnswers();
@@ -443,7 +465,7 @@ export class CardContainer {
 
         // "@" suspends the card, like in Anki. It is matched on the typed character rather than the physical key,
         // because its position differs between keyboard layouts (e.g. Shift+2 on US layouts, which must not be
-        // treated as "Digit2" = Good)
+        // treated as "Digit2" = Hard)
         if (e.key === "@") {
             void this.suspendCardHandler();
             consumeKeyEvent();
@@ -470,12 +492,13 @@ export class CardContainer {
                     consumeKeyEvent();
                 }
                 break;
+            // The ratings have the same keys as in Anki
             case "Numpad1":
             case "Digit1":
                 if (this.cardState !== CardState.Back) {
                     break;
                 }
-                void this.processReviewHandler(ReviewResponse.Hard);
+                void this.processReviewHandler(ReviewResponse.Again);
                 consumeKeyEvent();
                 break;
             case "Numpad2":
@@ -483,11 +506,19 @@ export class CardContainer {
                 if (this.cardState !== CardState.Back) {
                     break;
                 }
-                void this.processReviewHandler(ReviewResponse.Good);
+                void this.processReviewHandler(ReviewResponse.Hard);
                 consumeKeyEvent();
                 break;
             case "Numpad3":
             case "Digit3":
+                if (this.cardState !== CardState.Back) {
+                    break;
+                }
+                void this.processReviewHandler(ReviewResponse.Good);
+                consumeKeyEvent();
+                break;
+            case "Numpad4":
+            case "Digit4":
                 if (this.cardState !== CardState.Back) {
                     break;
                 }

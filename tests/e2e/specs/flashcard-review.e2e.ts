@@ -21,6 +21,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
+    withoutCardIds,
     writeNote,
 } from "../helpers";
 
@@ -176,12 +177,12 @@ describe("Flashcard review", function () {
         // The marker sits right after the card that was showing, and only there.
         const lines = (await obsidianPage.read(FILES.genetics)).split("\n");
         const at = lines.findIndex((line) => line.startsWith(question));
-        expect(lines[at + 1]).toMatch(/^<!--SR:!\S+,\d+,\d+,suspended-->$/);
+        expect(lines[at + 1]).toMatch(/^<!--SR:!\S+,\d+,\d+,id=[0-9a-z]+,suspended-->$/);
         expect(lines.filter((line) => line.includes("suspended"))).toHaveLength(1);
     });
 
     it("leaves the schedule alone in cram mode", async function () {
-        const before = await obsidianPage.read(FILES.verbs);
+        const before = withoutCardIds(await obsidianPage.read(FILES.verbs));
         await closeReview();
         await startFlashcardReview("cram");
         await openDeck("verbs");
@@ -191,7 +192,7 @@ describe("Flashcard review", function () {
         await closeReview();
         await startFlashcardReview();
         await browser.waitUntil(async () => "verbs" in (await readDeckTree()));
-        expect(await obsidianPage.read(FILES.verbs)).toBe(before);
+        expect(withoutCardIds(await obsidianPage.read(FILES.verbs))).toBe(before);
         expect((await readDeckTree())["verbs"]).toEqual(DECKS.verbs);
     });
 
@@ -247,7 +248,10 @@ describe("Flashcard review", function () {
                 "#flashcards/siblings-on\n\nReversed A:::Reversed B\n\nOther::x\n",
             );
             await writeNote("Options/Delay.md", "#flashcards/delay\n\nOne::1\n\nTwo::2\n");
-            await writeNote("Options/Keys.md", "#flashcards/keys\n\nOne::1\n\nTwo::2\n");
+            await writeNote(
+                "Options/Keys.md",
+                "#flashcards/keys\n\nOne::1\n\nTwo::2\n\nThree::3\n\nFour::4\n\nFive::5\n",
+            );
             await writeNote("Options/Commands.md", "#flashcards/commands\n\nOne::1\n\nTwo::2\n");
         });
 
@@ -319,22 +323,46 @@ describe("Flashcard review", function () {
             await useSettings();
             await startFlashcardReview();
             await openDeck("keys");
-            const first = await currentCardText();
+            const pressSpaceForAnswer = async () => {
+                await browser.keys("Space");
+                await browser.waitUntil(answerShowing, {
+                    timeoutMsg: "Space did not show the answer",
+                });
+            };
+            const saved = async (card: string) => {
+                const { interval, ease } = comment(
+                    withoutCardIds(await obsidianPage.read("Options/Keys.md")),
+                    card,
+                );
+                return [interval, ease];
+            };
 
-            await browser.keys("Space");
-            await browser.waitUntil(answerShowing, { timeoutMsg: "Space did not show the answer" });
-            await browser.keys("Space");
-            await waitForNextCard(first);
-
-            await browser.keys("Space");
-            await browser.waitUntil(answerShowing);
-            await browser.keys("3");
+            // Reset moves the new card to the end. The other number keys are the ones of Anki.
+            for (const key of ["0", "Space", "2", "3", "4"]) {
+                const card = await currentCardText();
+                await pressSpaceForAnswer();
+                await browser.keys(key);
+                await waitForNextCard(card);
+            }
+            expect(await currentCardText()).toContain("One");
+            await pressSpaceForAnswer();
+            // The buttons show their keys.
+            const shownKeys = await browser.execute(() =>
+                ["again", "hard", "good", "easy"].map((rating) => {
+                    const button = document.querySelector(`.sr-${rating}-button`);
+                    if (!button) throw new Error(`no ${rating} button`);
+                    return getComputedStyle(button, "::after").content;
+                }),
+            );
+            expect(shownKeys).toEqual(['"1"', '"2"', '"3"', '"4"']);
+            await browser.keys("1");
             await browser.waitUntil(treeShowing, { timeoutMsg: "the last card was not rated" });
 
-            // Good on a new card writes interval 3, Easy interval 4.
-            const note = await obsidianPage.read("Options/Keys.md");
-            expect(note).toMatch(/One::1\n<!--SR:!\S+,3,250-->/);
-            expect(note).toMatch(/Two::2\n<!--SR:!\S+,4,270-->/);
+            expect(await saved("One::1")).toEqual([0, 230]);
+            expect(await saved("Two::2")).toEqual([3, 250]);
+            expect(await saved("Three::3")).toEqual([1, 230]);
+            expect(await saved("Four::4")).toEqual([3, 250]);
+            expect(await saved("Five::5")).toEqual([4, 270]);
         });
 
         it("leaves the keys alone and adds commands when custom hotkeys are on", async function () {

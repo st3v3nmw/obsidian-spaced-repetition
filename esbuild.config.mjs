@@ -5,6 +5,7 @@ import { builtinModules } from "node:module";
 import path from "path";
 import prettier from "prettier";
 import process from "process";
+import { gzipSync } from "zlib";
 
 const prod = process.argv[2] === "production";
 
@@ -32,6 +33,55 @@ const moveToRootPlugin = {
     },
 };
 
+// "gzip:<module>" imports a file as gzip compressed bytes. Obsidian only installs main.js, so the WebAssembly module of
+// the FSRS optimizer has to be a part of it.
+const gzipPlugin = {
+    name: "gzip",
+    setup(build) {
+        build.onResolve({ filter: /^gzip:/ }, async (args) => {
+            const { path, errors } = await build.resolve(args.path.slice("gzip:".length), {
+                kind: args.kind,
+                resolveDir: args.resolveDir,
+            });
+            return { path, errors, namespace: "gzip" };
+        });
+        build.onLoad({ filter: /.*/, namespace: "gzip" }, (args) => ({
+            contents: gzipSync(fs.readFileSync(args.path), { level: 9 }),
+            loader: "binary",
+        }));
+    },
+};
+
+// "inline-worker:<file>" imports the bundled code of a web worker as text
+const inlineWorkerPlugin = {
+    name: "inline-worker",
+    setup(build) {
+        build.onResolve({ filter: /^inline-worker:/ }, (args) => ({
+            path: path.join(args.resolveDir, args.path.slice("inline-worker:".length)),
+            namespace: "inline-worker",
+        }));
+        build.onLoad({ filter: /.*/, namespace: "inline-worker" }, async (args) => {
+            const result = await esbuild.build({
+                entryPoints: [args.path],
+                bundle: true,
+                format: "iife",
+                target: "es2022",
+                minify: true,
+                write: false,
+                metafile: true,
+                plugins: [gzipPlugin],
+            });
+            return {
+                contents: result.outputFiles[0].text,
+                loader: "text",
+                watchFiles: Object.keys(result.metafile.inputs)
+                    .filter((input) => fs.existsSync(input))
+                    .map((input) => path.resolve(input)),
+            };
+        });
+    },
+};
+
 const context = await esbuild.context({
     entryPoints: ["src/main.ts"],
     bundle: true,
@@ -46,7 +96,7 @@ const context = await esbuild.context({
     loader: {
         ".css": "css",
     },
-    plugins: [moveToRootPlugin],
+    plugins: [moveToRootPlugin, inlineWorkerPlugin],
 });
 
 if (prod) {

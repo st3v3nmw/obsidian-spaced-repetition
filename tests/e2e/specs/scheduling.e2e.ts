@@ -16,6 +16,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
+    withoutCardIds,
     writeNote,
 } from "../helpers";
 
@@ -60,7 +61,7 @@ async function rateFourCards(file: string, deck: string): Promise<Record<Rating,
         let comment = "";
         await browser.waitUntil(
             async () => {
-                const lines = (await obsidianPage.read(file)).split("\n");
+                const lines = withoutCardIds(await obsidianPage.read(file)).split("\n");
                 comment = lines[lines.findIndex((line) => line.startsWith(question)) + 1] ?? "";
                 return comment.startsWith("<!--SR:");
             },
@@ -114,9 +115,10 @@ async function rateNew(deck: string, file: string): Promise<void> {
     await startFlashcardReview();
     await openDeck(deck);
     await showAnswerAndRate("good");
-    await browser.waitUntil(async () => (await obsidianPage.read(file)).includes("<!--SR:"), {
-        timeoutMsg: "the card was not scheduled",
-    });
+    await browser.waitUntil(
+        async () => withoutCardIds(await obsidianPage.read(file)).includes("<!--SR:"),
+        { timeoutMsg: "the card was not scheduled" },
+    );
 }
 
 async function dueDate(file: string, question: string): Promise<string | undefined> {
@@ -162,23 +164,24 @@ describe("Scheduling", function () {
                     again: "1 min",
                     hard: "6 min",
                     good: "10 min",
-                    easy: "8 day(s)",
+                    easy: "1.8 month(s)",
                 });
             }
 
-            // How far the due time lies after the review, which is the last field.
+            // How far the due time lies after the review, which is the last field. New cards use FSRS-7, with
+            // intervals in fractional days.
             const wait = (comment: string) => {
-                const [, due, , reviewed] =
-                    comment.match(/^<!--SR:!fsrs,(\S+?),(\d+),.*,(\S+?)-->$/) ?? [];
-                return {
-                    interval: Number(comment.split(",")[2]),
-                    ms: new Date(due).getTime() - new Date(reviewed).getTime(),
-                };
+                const [, due, interval, reviewed] =
+                    comment.match(/^<!--SR:!fsrs7,(\S+?),([\d.]+),.*,(\S+?)-->$/) ?? [];
+                const ms = new Date(due).getTime() - new Date(reviewed).getTime();
+                expect(ms / DAY).toBeCloseTo(Number(interval), 6);
+                return ms;
             };
-            expect(wait(rated.again.comment)).toEqual({ interval: 0, ms: MINUTE });
-            expect(wait(rated.hard.comment)).toEqual({ interval: 0, ms: 6 * MINUTE });
-            expect(wait(rated.good.comment)).toEqual({ interval: 0, ms: 10 * MINUTE });
-            expect(wait(rated.easy.comment)).toEqual({ interval: 8, ms: 8 * DAY });
+            expect(wait(rated.again.comment)).toBe(MINUTE);
+            // Shown as 6 min on the button
+            expect(wait(rated.hard.comment)).toBe(5.5 * MINUTE);
+            expect(wait(rated.good.comment)).toBe(10 * MINUTE);
+            expect(Math.round(wait(rated.easy.comment) / DAY)).toBe(54);
         });
 
         it("counts the same cards under either algorithm", async function () {

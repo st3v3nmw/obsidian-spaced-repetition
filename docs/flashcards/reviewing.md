@@ -48,6 +48,7 @@ While viewing a card, the toolbar across the top provides quick actions:
 | **Reset** | Reset the card's scheduling data (disabled until the answer is shown, asks for confirmation). |
 | **Skip** | Skip this card (and its siblings) for the rest of the current session without changing its schedule. |
 | **Suspend** | [Suspend](#suspending-cards) the current card so it stops appearing in reviews and cram sessions. |
+| **Undo** | [Undo](#undo-redo) your last action. |
 | **`⋮` menu** | Opens additional card actions (see below). |
 
 Inside the **`⋮` menu**:
@@ -55,7 +56,7 @@ Inside the **`⋮` menu**:
 - **In modal view:** `Open card in background` (opens the source note behind the modal), `Close and jump to card` (closes the modal and jumps to the card's line), and `View Card Info` (shows current ease, interval, and source file).
 - **In tab view:** `Jump to card` and `View Card Info`.
 - **Optional Delete Card:** if you enable **Show Delete button** under **Settings > User Interface > Integration into Obsidian**, `Delete Card` also appears in `⋮` (with a confirmation prompt).
-- **Narrow and mobile screens:** `Edit Card`, `Reset card's progress`, `Skip`, and `Suspend card` collapse into the `⋮` menu automatically to save space.
+- **Narrow and mobile screens:** `Edit Card`, `Reset card's progress`, `Skip`, `Suspend card`, and `Undo` collapse into the `⋮` menu automatically to save space.
 
 ---
 
@@ -96,19 +97,22 @@ Default keyboard shortcuts work on **desktop** (ignored while typing inside a te
 | Key | Card Front | Card Back |
 | --- | --- | --- |
 | `Space` or `Enter` | Show Answer | Rate **Good** |
-| `1` (or Numpad `1`) | | Rate **Hard** |
-| `2` (or Numpad `2`) | | Rate **Good** |
-| `3` (or Numpad `3`) | | Rate **Easy** |
+| `1` (or Numpad `1`) | | Rate **Again** |
+| `2` (or Numpad `2`) | | Rate **Hard** |
+| `3` (or Numpad `3`) | | Rate **Good** |
+| `4` (or Numpad `4`) | | Rate **Easy** |
 | `0` (or Numpad `0`) | | Reset card's progress (immediate) |
 | `S` | Skip card | Skip card |
 | `J` | Jump to card / open in background | Jump to card / open in background |
 | `@` | Suspend card | Suspend card |
+| `Ctrl+Z` (`Cmd+Z` on macOS) | Undo last action | Undo last action |
+| `Ctrl+Shift+Z` or `Ctrl+Y` (`Cmd+Shift+Z` on macOS) | Redo last undone action | Redo last undone action |
 
-**Again** has no built-in shortcut key by default. Click the **Again** button, or enable custom hotkeys below to assign a key to `Spaced Repetition: Review card as Again`.
+The rating keys `1` to `4` are the same as in Anki.
 
 ### Custom Hotkeys
 
-To rebind card review shortcuts (including **Again**):
+To rebind card review shortcuts:
 
 1. Enable **Open in new tab** under **Settings > User Interface > Integration into Obsidian**.
 2. Enable **Use custom hotkeys** right below it (desktop only, requires **Open in new tab**).
@@ -136,6 +140,19 @@ To unsuspend cards:
 - Or remove `,suspended` manually from the card's scheduling comment.
 
 Suspended cards are excluded from deck counts, review sessions, cram sessions, and statistics.
+
+---
+
+## Undo & Redo { #undo-redo }
+
+Press `Ctrl+Z` (`Cmd+Z` on macOS) or click **Undo** in the toolbar to undo your last action in the review session. You can undo a review, a reset, a skip, and a suspension, up to the last 100 actions.
+
+- **Undo** restores the card's schedule and shows the card again. The cards after it keep their order, even if you answer differently this time. If the review [buried the sibling cards](../user-options.md#flashcard-review), they are unburied.
+- **Redo** (`Ctrl+Shift+Z` or `Ctrl+Y`, `Cmd+Shift+Z` on macOS, or **Redo** in the `⋮` menu) restores the exact schedule of the undone review and continues with the same next card as before.
+
+After the last card of a deck, you can also undo from the deck list. Redo is available until you answer, skip, or suspend a card, or return to the deck list. Both end when you close the review.
+
+Deleting and editing a card can't be undone this way. If you changed a card's text in the note after the action, undo shows an error and changes nothing.
 
 ---
 

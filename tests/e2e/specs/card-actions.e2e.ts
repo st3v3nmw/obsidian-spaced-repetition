@@ -18,6 +18,7 @@ import {
     startFlashcardReview,
     waitForNextCard,
     waitForPluginReady,
+    withoutCardIds,
 } from "../helpers";
 
 async function openCard(deck: string): Promise<string> {
@@ -30,7 +31,7 @@ async function openCard(deck: string): Promise<string> {
 
 // The lines of the note from the card's question on.
 async function linesFrom(file: string, question: string): Promise<string[]> {
-    const lines = (await obsidianPage.read(file)).split("\n");
+    const lines = withoutCardIds(await obsidianPage.read(file)).split("\n");
     return lines.slice(lines.findIndex((line) => line.startsWith(question)));
 }
 
@@ -42,11 +43,11 @@ describe("Card actions", function () {
     });
 
     it("skips a card without scheduling it", async function () {
-        const before = await obsidianPage.read(FILES.verbs);
+        const before = withoutCardIds(await obsidianPage.read(FILES.verbs));
         const first = await openCard("verbs");
         await clickCardMenuItem("Skip");
         await waitForNextCard(first);
-        expect(await obsidianPage.read(FILES.verbs)).toBe(before);
+        expect(withoutCardIds(await obsidianPage.read(FILES.verbs))).toBe(before);
         expect((await reviewTree())["verbs"]).toEqual(DECKS.verbs);
     });
 
@@ -92,6 +93,60 @@ describe("Card actions", function () {
             { timeoutMsg: "no notice about the unsuspended card" },
         );
         expect((await reviewTree())["cells"]).toEqual({ due: 1, new: 2, later: 2, total: 5 });
+
+        await browser.executeObsidianCommand(`${PLUGIN_ID}:srs-unsuspend-flashcards-in-note`);
+        await browser.waitUntil(
+            async () =>
+                browser.execute(() =>
+                    [...document.querySelectorAll(".notice")].some(
+                        (n) => n.textContent === "No suspended cards in this note.",
+                    ),
+                ),
+            { timeoutMsg: "no notice that there is nothing to unsuspend" },
+        );
+    });
+
+    it("goes on with the review after an edit was cancelled", async function () {
+        await openCard("verbs");
+        await showAnswer();
+        const card = await currentCardText();
+        await clickCardMenuItem("Edit Card");
+        await clickVisible(".sr-edit-modal .sr-cancel-button");
+        await browser.waitUntil(
+            async () => browser.execute(() => document.querySelector(".sr-edit-modal") === null),
+            { timeoutMsg: "the edit window never closed" },
+        );
+        expect(await currentCardText()).toBe(card);
+        await clickVisible(".sr-good-button");
+        await waitForNextCard(card);
+    });
+
+    it("tells when an answer can't be saved, and keeps the card", async function () {
+        const question = await openCard("verbs");
+        const note = await obsidianPage.read(FILES.verbs);
+        await obsidianPage.write(FILES.verbs, note.replace(question, `${question} (fixed)`));
+        await showAnswer();
+        const card = await currentCardText();
+        await clickVisible(".sr-good-button");
+        await browser.waitUntil(
+            async () =>
+                browser.execute(() =>
+                    [...document.querySelectorAll(".notice")].some((n) =>
+                        n.textContent?.startsWith("Could not save: The text of a card in"),
+                    ),
+                ),
+            { timeoutMsg: "no notice that the answer was not saved" },
+        );
+        expect(await currentCardText()).toBe(card);
+
+        // Reopening the review loads the changed card
+        await openCard("verbs");
+        const changed = await obsidianPage.read(FILES.verbs);
+        await showAnswer();
+        await clickVisible(".sr-good-button");
+        await browser.waitUntil(async () => (await obsidianPage.read(FILES.verbs)) !== changed, {
+            timeoutMsg: "the answer was not saved after reopening the review",
+        });
     });
 
     it("edits the text of a card", async function () {
@@ -111,7 +166,11 @@ describe("Card actions", function () {
                 (await obsidianPage.read(FILES.genetics)).includes(`${question} (edited)::`),
             { timeoutMsg: "the edited text never reached the note" },
         );
-        expect(await currentCardText()).toContain(`${question} (edited)`);
+        // The card is drawn again after the note was written
+        await browser.waitUntil(
+            async () => (await currentCardText()).includes(`${question} (edited)`),
+            { timeoutMsg: "the edited text was not shown" },
+        );
     });
 
     it("opens the note of the card", async function () {

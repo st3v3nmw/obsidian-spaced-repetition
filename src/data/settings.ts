@@ -1,6 +1,7 @@
 import { StorageType } from "src/data/data-store/base/data-store";
 import { t } from "src/lang/helpers";
 import { SRAlgorithmType } from "src/scheduling/algorithms/base/isr-algorithm";
+import type { Fsrs7FitRecord } from "src/scheduling/algorithms/fsrs/fitting/fsrs7-fitter";
 import { pathMatchesPattern } from "src/utils/fs";
 
 export interface SRSettings {
@@ -80,12 +81,22 @@ export interface SRSettings {
     maximumInterval: number;
     maxLinkFactor: number;
     fsrsDesiredRetention: number;
+    // null: the default weights
+    fsrs7Weights: number[] | null;
+    // Whether the FSRS-7 weights are fitted to the usage history
+    fsrs7AutoFit: boolean;
+    fsrs7LastFit: Fsrs7FitRecord | null;
     startOfDay: string;
 
     // storage
     dataStore: StorageType;
     cardCommentOnSameLine: boolean;
     scheduleDataVaultLocation: string;
+
+    // usage history
+    recordUsageHistory: boolean;
+    // Empty: the "history" folder within the plugin's folder. Otherwise a folder path relative to the vault root.
+    usageHistoryFolder: string;
 
     // logging
     showSchedulingDebugMessages: boolean;
@@ -170,6 +181,9 @@ export const DEFAULT_SETTINGS: SRSettings = {
     maximumInterval: 36525,
     maxLinkFactor: 1.0,
     fsrsDesiredRetention: 0.9,
+    fsrs7Weights: null,
+    fsrs7AutoFit: true,
+    fsrs7LastFit: null,
     startOfDay: "00:00:00",
 
     // storage
@@ -177,12 +191,20 @@ export const DEFAULT_SETTINGS: SRSettings = {
     cardCommentOnSameLine: false,
     scheduleDataVaultLocation: "Spaced Repetition",
 
+    // usage history
+    recordUsageHistory: true,
+    usageHistoryFolder: "",
+
     // logging
     showSchedulingDebugMessages: false,
     showParserDebugMessages: false,
     preferredDateFormatForNoteReviewQueue: "MMM DD YYYY",
     preferredLocale: "-",
 };
+
+export function isValidFsrsDesiredRetention(value: number): boolean {
+    return Number.isFinite(value) && value > 0 && value < 1;
+}
 
 export function upgradeSettings(settings: SRSettings) {
     if (settings.showRibbonIcon) {
@@ -242,7 +264,8 @@ export function upgradeSettings(settings: SRSettings) {
         settings.scheduleDataVaultLocation = DEFAULT_SETTINGS.scheduleDataVaultLocation;
     }
 
-    if (settings.fsrsDesiredRetention === null || settings.fsrsDesiredRetention === undefined) {
+    // Older versions accepted 100%, which ts-fsrs rejects during scheduler creation.
+    if (!isValidFsrsDesiredRetention(settings.fsrsDesiredRetention)) {
         settings.fsrsDesiredRetention = DEFAULT_SETTINGS.fsrsDesiredRetention;
     }
 

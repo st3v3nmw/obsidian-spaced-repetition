@@ -7,12 +7,14 @@ import { t } from "src/lang/helpers";
 import SRPlugin from "src/main";
 import { DataPage } from "src/ui/obsidian-ui-components/content-container/settings-page/data-page";
 import { FlashcardsPage } from "src/ui/obsidian-ui-components/content-container/settings-page/flashcards-page";
+import { FsrsPage } from "src/ui/obsidian-ui-components/content-container/settings-page/fsrs-page";
 import { MainPage } from "src/ui/obsidian-ui-components/content-container/settings-page/main-page";
 import { NotesPage } from "src/ui/obsidian-ui-components/content-container/settings-page/notes-page";
 import { SchedulingPage } from "src/ui/obsidian-ui-components/content-container/settings-page/scheduling-page";
 import { SettingsPage } from "src/ui/obsidian-ui-components/content-container/settings-page/settings-page";
 import { StatisticsPage } from "src/ui/obsidian-ui-components/content-container/settings-page/statistics-page/statistics-page";
 import { UIPreferencesPage } from "src/ui/obsidian-ui-components/content-container/settings-page/ui-preferences-page";
+import { UsageHistoryPage } from "src/ui/obsidian-ui-components/content-container/settings-page/usage-history-page/usage-history-page";
 import { UIManager } from "src/ui/ui-manager";
 
 /**
@@ -25,9 +27,11 @@ export type SettingsPageType =
     | "flashcards-page"
     | "notes-page"
     | "scheduling-page"
+    | "fsrs-page"
     | "ui-preferences-page"
     | "data-page"
-    | "statistics-page";
+    | "statistics-page"
+    | "usage-history-page";
 
 /**
  * Represents an array of all available settings page types.
@@ -39,9 +43,11 @@ export const SettingsPageTypesArray: ReadonlyArray<SettingsPageType> = [
     "flashcards-page",
     "notes-page",
     "scheduling-page",
+    "fsrs-page",
     "ui-preferences-page",
     "data-page",
     "statistics-page",
+    "usage-history-page",
 ];
 
 /**
@@ -60,12 +66,16 @@ export function getPageName(pageType: SettingsPageType): string {
             return t("NOTES");
         case "scheduling-page":
             return t("SCHEDULING");
+        case "fsrs-page":
+            return t("FSRS_ADVANCED_SETTINGS");
         case "ui-preferences-page":
             return t("UI");
         case "data-page":
             return t("DATA_PAGE_NAME");
         case "statistics-page":
             return t("STATS_TITLE");
+        case "usage-history-page":
+            return t("USAGE_HISTORY");
     }
 }
 
@@ -85,12 +95,16 @@ export function getPageIcon(pageType: SettingsPageType): string {
             return "book-text";
         case "scheduling-page":
             return "calendar";
+        case "fsrs-page":
+            return "sliders-horizontal";
         case "ui-preferences-page":
             return "presentation";
         case "data-page":
             return "hard-drive";
         case "statistics-page":
             return "bar-chart-3";
+        case "usage-history-page":
+            return "history";
     }
 }
 
@@ -233,6 +247,27 @@ export class SettingsPageManager {
                         ),
                     );
                     break;
+                case "fsrs-page":
+                    this.pages.push(
+                        new FsrsPage(
+                            newPageContainerEl,
+                            this.plugin,
+                            this.settingsManager,
+                            this.dataManager,
+                            pageType,
+                            (callback: () => unknown) => {
+                                this.applySettingsUpdate(callback);
+                            },
+                            this.display,
+                            (pageType: SettingsPageType) => {
+                                this.openPage(pageType);
+                            },
+                            (scrollPosition: number) => {
+                                this.scrollListener(scrollPosition);
+                            },
+                        ),
+                    );
+                    break;
                 case "ui-preferences-page":
                     this.pages.push(
                         new UIPreferencesPage(
@@ -274,6 +309,19 @@ export class SettingsPageManager {
                             pageType,
                             this.openPage.bind(this),
                             this.scrollListener.bind(this),
+                        ),
+                    );
+                    break;
+                case "usage-history-page":
+                    this.pages.push(
+                        new UsageHistoryPage(
+                            newPageContainerEl,
+                            this.plugin,
+                            this.settingsManager,
+                            this.dataManager,
+                            pageType,
+                            (pageType: SettingsPageType) => this.openPage(pageType),
+                            (scrollPosition: number) => this.scrollListener(scrollPosition),
                         ),
                     );
                     break;
