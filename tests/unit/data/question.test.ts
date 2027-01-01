@@ -20,7 +20,7 @@ describe("Question", () => {
                 "```\nprint('Hello World!')\nprint('Howdy?')\nlambda x: x[0]\n```";
 
             const question: Question = new Question({
-                questionText: new QuestionText(text, null, text, TextDirection.Ltr, null),
+                questionText: new QuestionText(text, [], text, TextDirection.Ltr, null),
             });
 
             expect(question.getHtmlCommentSeparator(DEFAULT_SETTINGS, false)).toEqual("\n");
@@ -33,7 +33,7 @@ describe("Question", () => {
             const text: string = "Q1::A1";
 
             const question: Question = new Question({
-                questionText: new QuestionText(text, null, text, TextDirection.Ltr, null),
+                questionText: new QuestionText(text, [], text, TextDirection.Ltr, null),
             });
 
             expect(question.getHtmlCommentSeparator(DEFAULT_SETTINGS, false)).toEqual("\n");
@@ -45,7 +45,7 @@ describe("Question", () => {
 
     describe("formatForNote", () => {
         test("puts schedule in a metadata callout when enabled", () => {
-            const questionText = new QuestionText("Q1::A1", null, "Q1::A1", TextDirection.Ltr, "");
+            const questionText = new QuestionText("Q1::A1", [], "Q1::A1", TextDirection.Ltr, "");
             const question = new Question({
                 questionText,
                 cards: [
@@ -70,7 +70,7 @@ describe("Question", () => {
         test("puts schedule and block id on the same line when enabled", () => {
             const questionText = new QuestionText(
                 "Q1::A1 ^abc123",
-                null,
+                [],
                 "Q1::A1",
                 TextDirection.Ltr,
                 "^abc123",
@@ -96,7 +96,7 @@ describe("Question", () => {
         test("puts block id before schedule when comments are on next line", () => {
             const questionText = new QuestionText(
                 "Q1::A1 ^abc123",
-                null,
+                [],
                 "Q1::A1",
                 TextDirection.Ltr,
                 "^abc123",
@@ -122,7 +122,7 @@ describe("Question", () => {
         test("keeps only the block id when there is no schedule html", () => {
             const questionText = new QuestionText(
                 "Q1::A1 ^abc123",
-                null,
+                [],
                 "Q1::A1",
                 TextDirection.Ltr,
                 "^abc123",

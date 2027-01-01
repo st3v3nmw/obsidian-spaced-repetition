@@ -756,6 +756,63 @@ Stop trying ==to milk the crowd== for sympathy. // доить толпу
             expect(questionList[0].cards[0].front).toEqual("Q5");
         });
 
+        // https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/1339
+        test.each([
+            [
+                "Multi-line card, tags on the line above the question",
+                "#flashcards/science  #flashcards/physics\nQ1\n?\nA1",
+                "#flashcards/science|#flashcards/physics",
+                "Q1",
+            ],
+            [
+                "Single line card with three tags",
+                "#flashcards/science #flashcards/physics #flashcards/exam Q1::A1",
+                "#flashcards/science|#flashcards/physics|#flashcards/exam",
+                "Q1",
+            ],
+            [
+                "Tag that isn't a flashcard tag is part of the question",
+                "#flashcards/science #boring Q1::A1",
+                "#flashcards/science",
+                "#boring Q1",
+            ],
+            [
+                "Tag on the next line is part of the question",
+                "#flashcards/science\n#flashcards/physics\nQ1\n?\nA1",
+                "#flashcards/science",
+                "#flashcards/physics\nQ1",
+            ],
+            [
+                "Tag directly followed by the separator is part of the question",
+                "#flashcards/science #flashcards/physics::A1",
+                "#flashcards/science",
+                "#flashcards/physics",
+            ],
+        ])("Multiple tags: %s", async (_, noteText, expectedTopics, expectedFront) => {
+            const questionList: Question[] = await parserWithDefaultSettings.createQuestionList(
+                new UnitTestSRFile(noteText),
+                TextDirection.Ltr,
+                TopicPath.emptyPath,
+                true,
+            );
+            expect(questionList.length).toEqual(1);
+            const [question] = questionList;
+            expect(question.topicPathList.formatPsv()).toEqual(expectedTopics);
+            expect(question.cards.map((card) => [card.front, card.back])).toEqual([
+                [expectedFront, "A1"],
+            ]);
+
+            // All tags stay in the note when the schedule is saved
+            question.cards[0].scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr(
+                "2023-10-16",
+                34,
+                290,
+            );
+            expect(question.updateQuestionWithinNoteText(noteText, DEFAULT_SETTINGS)).toEqual(
+                `${noteText}\n<!--SR:!2023-10-16,34,290-->`,
+            );
+        });
+
         // https://github.com/st3v3nmw/obsidian-spaced-repetition/issues/915#issuecomment-2016580471
         test("Topic tag at end of line question line (no other tags present)", async () => {
             const noteText: string = `---

@@ -66,7 +66,7 @@ A group of cats is called a::clowder
 
 ### Question-Specific Tags
 
-Put a single flashcard tag at the very start of a card's first line to assign **only that card** to a different deck. The tag is stripped from the card front during review:
+Put one or more flashcard tags at the very start of a card's first line to assign **only that card** to different decks. The tags are stripped from the card front during review:
 
 ```markdown
 #flashcards/deckA

@@ -354,9 +354,9 @@ export class NoteQuestionParser {
         } else {
             // If present, the question specific TopicPath takes precedence over everything else
             const questionText: QuestionText = question.questionText;
-            if (questionText.topicPathWithWs)
+            if (questionText.topicPathsWithWs.length > 0)
                 result = new TopicPathList(
-                    [questionText.topicPathWithWs.topicPath],
+                    questionText.topicPathsWithWs.map((item) => item.topicPath),
                     question.parsedQuestionInfo.firstLineNum,
                 );
             else {
