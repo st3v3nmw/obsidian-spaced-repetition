@@ -1,4 +1,3 @@
-import { TICKS_PER_DAY } from "src/data/constants";
 import { Card } from "src/data/data-structures/card/card";
 import { CardType, Question } from "src/data/data-structures/card/questions/question";
 import { TopicPath, TopicPathList } from "src/data/data-structures/deck/topic-path";
@@ -104,9 +103,7 @@ A::B
         const noteFile: ISRNoteTFile = new UnitTestSRFile(noteText);
 
         const folderTopicPath: TopicPath = TopicPath.emptyPath;
-        const delayDays = 3 - 6;
         const scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-03", 1, 230);
-        scheduleInfo.delayedBeforeReviewTicks = delayDays * TICKS_PER_DAY;
         const card1 = {
             cardIdx: 0,
             scheduleInfo,
@@ -302,9 +299,7 @@ A::B ^d7cee0
         const noteFile: ISRNoteTFile = new UnitTestSRFile(noteText);
 
         const folderTopicPath: TopicPath = TopicPath.emptyPath;
-        const delayDays = 3 - 6;
         const scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-03", 1, 230);
-        scheduleInfo.delayedBeforeReviewTicks = delayDays * TICKS_PER_DAY;
 
         const card1 = {
             cardIdx: 0,
@@ -348,9 +343,7 @@ A::B <!--SR:!2023-09-03,1,230--> ^d7cee0
         const noteFile: ISRNoteTFile = new UnitTestSRFile(noteText);
 
         const folderTopicPath: TopicPath = TopicPath.emptyPath;
-        const delayDays = 3 - 6;
         const scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-03", 1, 230);
-        scheduleInfo.delayedBeforeReviewTicks = delayDays * TICKS_PER_DAY;
         const card1 = {
             cardIdx: 0,
             scheduleInfo,
@@ -392,9 +385,7 @@ A::B <!--SR:!2023-09-03,1,230--> ^d7cee0
         const noteFile: ISRNoteTFile = new UnitTestSRFile(noteText);
 
         const folderTopicPath: TopicPath = TopicPath.emptyPath;
-        const delayDays = 3 - 6;
         const scheduleInfo = RepItemScheduleInfoOsr.fromDueDateStr("2023-09-03", 1, 230);
-        scheduleInfo.delayedBeforeReviewTicks = delayDays * TICKS_PER_DAY;
         const card1 = {
             cardIdx: 0,
             scheduleInfo,

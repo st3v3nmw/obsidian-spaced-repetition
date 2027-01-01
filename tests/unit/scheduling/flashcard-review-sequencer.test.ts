@@ -646,10 +646,10 @@ describe("processReview", () => {
                 const expected: Info1 = {
                     cardQ2PreReviewText: "Q2::A2 <!--SR:!2023-09-02,4,270-->",
                     cardQ2PostReviewEase: 290,
-                    cardQ2PostReviewInterval: 15,
-                    cardQ2PostReviewDueDate: "2023-09-21", // 15 days after the unit testing fixed date of 2023-09-06
+                    cardQ2PostReviewInterval: 30,
+                    cardQ2PostReviewDueDate: "2023-10-06", // 30 days after the unit testing fixed date of 2023-09-06
                     cardQ2PostReviewText: `Q2::A2
-<!--SR:!2023-09-21,15,290-->`,
+<!--SR:!2023-10-06,30,290-->`,
                 };
                 await checkReviewResponseReviewMode(ReviewResponse.Easy, expected);
             });

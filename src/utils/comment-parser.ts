@@ -6,7 +6,7 @@ import {
 } from "src/scheduling/algorithms/fsrs/fsrs-helpers";
 import { RepItemScheduleInfoFsrs } from "src/scheduling/algorithms/fsrs/rep-item-schedule-info-fsrs";
 import { RepItemScheduleInfoOsr } from "src/scheduling/algorithms/osr/rep-item-schedule-info-osr";
-import { DateUtil, globalDateProvider } from "src/utils/dates";
+import { DateUtil } from "src/utils/dates";
 
 export class CommentParser {
     static parseMultiScheduleComment(comment: string): RepItemScheduleInfo[] {
@@ -94,8 +94,6 @@ export class CommentParser {
             return null;
         }
 
-        const delayBeforeReviewTicks: number =
-            dueDate.valueOf() - globalDateProvider.today.valueOf();
-        return new RepItemScheduleInfoOsr(dueDate, interval, ease, delayBeforeReviewTicks);
+        return new RepItemScheduleInfoOsr(dueDate, interval, ease);
     }
 }
