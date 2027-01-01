@@ -39,10 +39,8 @@ export class ReviewQueueListView extends ItemView {
         this.settings = settings;
         this.plugin = plugin;
 
-        if (this.settings.enableNoteReviewPaneOnStartup) {
-            this.registerEvent(this.app.workspace.on("file-open", () => this.redraw()));
-            this.registerEvent(this.app.vault.on("rename", () => this.redraw()));
-        }
+        this.registerEvent(this.app.workspace.on("file-open", () => this.redraw()));
+        this.registerEvent(this.app.vault.on("rename", () => this.redraw()));
     }
 
     public getViewType(): string {
