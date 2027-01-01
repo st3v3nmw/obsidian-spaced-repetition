@@ -18,6 +18,34 @@ type Hex = number;
 export const escapeRegexString = (text: string): string =>
     text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+function isInsideInlineCode(text: string, start: number, end: number): boolean {
+    const countBackticks = (part: string): number => part.split("`").length - 1;
+
+    // If there's an odd number of backticks before and after,
+    //  the text in between is inside an inline code block
+    return (
+        countBackticks(text.substring(0, start)) % 2 === 1 &&
+        countBackticks(text.substring(end)) % 2 === 1
+    );
+}
+
+/**
+ * Finds the first occurrence of a marker that isn't inside an inline code block
+ *
+ * @param text - The text to search in
+ * @param marker - The marker to look for
+ * @returns The index of the marker, or -1 if there is none
+ */
+export function indexOfOutsideInlineCode(text: string, marker: string): number {
+    if (marker.length === 0) return -1;
+
+    let idx: number = text.indexOf(marker);
+    while (idx !== -1 && isInsideInlineCode(text, idx, idx + marker.length)) {
+        idx = text.indexOf(marker, idx + 1);
+    }
+    return idx;
+}
+
 export function literalStringReplace(
     text: string,
     searchStr: string,
