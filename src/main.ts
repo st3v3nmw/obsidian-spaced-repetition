@@ -161,8 +161,6 @@ export default class SRPlugin extends Plugin {
      */
     private async onOsrVaultDataChanged() {
         await this.uiManager.updateStatusBar();
-        if (this.dataManager.data.settings.enableNoteReviewPaneOnStartup) {
-            this.uiManager.sidebarManager.redraw();
-        }
+        this.uiManager.sidebarManager.redraw();
     }
 }

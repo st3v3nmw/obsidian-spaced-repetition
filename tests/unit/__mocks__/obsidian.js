@@ -28,6 +28,21 @@ Object.assign(HTMLElement.prototype, {
     },
 });
 
+class Plugin {
+    constructor(app) {
+        this.app = app;
+    }
+}
+
+class ItemView {
+    constructor(leaf) {
+        this.leaf = leaf;
+        this.app = leaf.app;
+        this.contentEl = document.createElement("div");
+    }
+    registerEvent() {}
+}
+
 class Modal {
     constructor(app) {
         this.app = app;
@@ -79,6 +94,9 @@ module.exports = {
     },
 
     Notice: jest.fn().mockImplementation(),
+    Plugin,
+    ItemView,
+    setIcon: jest.fn(),
     Modal,
     ButtonComponent,
 };

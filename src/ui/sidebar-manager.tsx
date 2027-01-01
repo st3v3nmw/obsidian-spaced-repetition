@@ -63,6 +63,15 @@ export class SidebarManager {
     async openReviewQueueView(): Promise<void> {
         const reviewQueueLeaf = this.getActiveLeaf(REVIEW_QUEUE_VIEW_TYPE);
         if (!reviewQueueLeaf) return;
+
+        // Without an open queue this is a new, empty leaf
+        if (reviewQueueLeaf.getViewState().type !== REVIEW_QUEUE_VIEW_TYPE) {
+            await reviewQueueLeaf.setViewState({
+                type: REVIEW_QUEUE_VIEW_TYPE,
+                active: true,
+            });
+        }
+
         await this.app.workspace.revealLeaf(reviewQueueLeaf);
     }
 }
