@@ -94,6 +94,40 @@ test("Test reviewing with default settings & delay", () => {
     });
 });
 
+test.each([
+    [130, [2, 3, 4, 5]],
+    [140, [2, 3, 4, 6]],
+    [149, [2, 3, 4, 6]],
+])("Good lengthens a 1 day interval with an ease of %i", (ease, expectedIntervals) => {
+    const intervals: number[] = [];
+    let interval = 1;
+    for (let i = 0; i < 4; i++) {
+        interval = osrSchedule(
+            ReviewResponse.Good,
+            interval,
+            ease,
+            0,
+            DEFAULT_SETTINGS,
+            emptyHistogram,
+        ).interval;
+        intervals.push(interval);
+    }
+    expect(intervals).toEqual(expectedIntervals);
+});
+
+test("Good respects the maximum interval with a low ease", () => {
+    expect(
+        osrSchedule(
+            ReviewResponse.Good,
+            1,
+            130,
+            0,
+            { ...DEFAULT_SETTINGS, maximumInterval: 1 },
+            emptyHistogram,
+        ),
+    ).toEqual({ ease: 130, interval: 1 });
+});
+
 test("Test load balancing, small interval (load balancing disabled)", () => {
     const originalInterval: number = 1;
     const newInterval: number = 3;
