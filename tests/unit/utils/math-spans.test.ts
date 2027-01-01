@@ -36,6 +36,12 @@ describe("findMathSpans", () => {
         expect(mathOf("~~~\n$x$\n~~~\n$z$")).toEqual(["$z$"]);
     });
 
+    test("a line of ```inline code``` does not start a fenced code block", () => {
+        expect(mathOf("```$x$```\n$y$")).toEqual(["$y$"]);
+        expect(mathOf("  ````$x$````\n$y$")).toEqual(["$y$"]);
+        expect(mathOf("~~~ `a`\n$x$\n~~~\n$y$")).toEqual(["$y$"]);
+    });
+
     test("an unclosed $$ is not math", () => {
         expect(mathOf("$$ never closed\n{{x}}")).toEqual([]);
     });

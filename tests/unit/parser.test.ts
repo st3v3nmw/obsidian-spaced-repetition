@@ -814,6 +814,63 @@ test("Test not parsing 'cards' in codeblocks", () => {
     ).toEqual([[CardType.SingleLineBasic, "Question::Answer", 0, 0]]);
 });
 
+describe("Lines starting with three or more backticks", () => {
+    const before: [CardType, string, number, number] = [CardType.SingleLineBasic, "a::b", 0, 0];
+
+    test.each(["```$code```", "```$code``` and more text", "````co```de````"])(
+        "%s is inline code and doesn't swallow the cards below it",
+        (line) => {
+            expect(parseT(`a::b\n\n${line}\n\nc::d\n\nQuestion\n?\nAnswer`, parserOptions)).toEqual(
+                [
+                    before,
+                    [CardType.SingleLineBasic, "c::d", 4, 4],
+                    [CardType.MultiLineBasic, "Question\n?\nAnswer", 6, 8],
+                ],
+            );
+        },
+    );
+
+    test("Inline code at the start of a line in a multiline card", () => {
+        expect(
+            parseT(
+                "a::b\n\n```front```\n?\n```$code```\nAnswer\n\nc::d\n\n```\ne::f\n```\n\ng::h",
+                parserOptions,
+            ),
+        ).toEqual([
+            before,
+            [CardType.MultiLineBasic, "```front```\n?\n```$code```\nAnswer", 2, 5],
+            [CardType.SingleLineBasic, "c::d", 7, 7],
+            [CardType.SingleLineBasic, "g::h", 13, 13],
+        ]);
+    });
+
+    test("Separators in the inline code are ignored", () => {
+        expect(parseT("```x::y```\n\nc::d", parserOptions)).toEqual([
+            [CardType.SingleLineBasic, "c::d", 2, 2],
+        ]);
+    });
+
+    test("Braces in math below the inline code are not clozes", () => {
+        expect(parseT("```$code```\n\n$\\frac{{a}}{b}$\n\nc::d", parserOptions)).toEqual([
+            [CardType.SingleLineBasic, "c::d", 4, 4],
+        ]);
+    });
+
+    test.each([
+        ["a language", "```js\nx::y\n\n==z==\n```"],
+        ["three backticks inside four", "````md\n```js\nx::y\n```\n\nx::y\n````"],
+        ["inline code inside four backticks", "````\n```$code```\n\nx::y\n````"],
+        ["tildes", "~~~\nx::y\n\n```\nx::y\n~~~"],
+        ["backticks after the tildes", "~~~js `title`\nx::y\n\nx::y\n~~~"],
+    ])("Code blocks are still skipped: %s", (_, block) => {
+        const end = 2 + block.split("\n").length;
+        expect(parseT(`a::b\n\n${block}\n\nc::d`, parserOptions)).toEqual([
+            before,
+            [CardType.SingleLineBasic, "c::d", end + 1, end + 1],
+        ]);
+    });
+});
+
 describe("HTML comment skipping", () => {
     test("Single-line comment between cards doesn't swallow the following line", () => {
         expect(

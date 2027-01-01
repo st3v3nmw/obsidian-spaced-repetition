@@ -35,7 +35,8 @@ export function findMathSpans(text: string): MathSpan[] {
         if (displayStart < 0 && fence !== null) {
             if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length)
                 fence = null;
-        } else if (displayStart < 0 && fenceMatch) {
+        } else if (displayStart < 0 && fenceMatch && !/^\s*`{3,}[^`]+`/.test(line)) {
+            // A line such as ```code``` is inline code and not the start of a block
             fence = fenceMatch[1];
         } else {
             displayStart = scanLine(line, offset, displayStart, spans);
