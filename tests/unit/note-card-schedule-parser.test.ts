@@ -30,7 +30,7 @@ test("Single schedule info for question (on separate line)", () => {
     );
 
     expect(actual).toEqual([
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
     ]);
 });
 
@@ -41,7 +41,7 @@ test("Single schedule info for question (on same line)", () => {
     );
 
     expect(actual).toEqual([
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
     ]);
 });
 
@@ -52,7 +52,7 @@ test("Legacy schedule comments without the bang prefix are still parsed", () => 
     );
 
     expect(actual).toEqual([
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
     ]);
 });
 
@@ -81,7 +81,7 @@ test("Legacy fallback extractor loop still parses schedules", () => {
     );
 
     expect(actual).toEqual([
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
     ]);
 });
 
@@ -93,8 +93,8 @@ test("Multiple schedule info for question (on separate line)", () => {
     );
 
     expect(actual).toEqual([
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-03", 1, 230, -3 * TICKS_PER_DAY),
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-05", 3, 250, -1 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-03", 1, 230, 3 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-05", 3, 250, 1 * TICKS_PER_DAY),
         RepItemScheduleInfoOsr.fromDueDateStr("2023-09-06", 4, 270, 0),
     ]);
 });
@@ -127,7 +127,7 @@ test("Mixed OSR and FSRS schedule info for question", () => {
 
     expect(actual).toHaveLength(2);
     expect(actual[0]).toEqual(
-        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+        RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
     );
     expect(actual[1]).toBeInstanceOf(RepItemScheduleInfoFsrs);
     expect(actual[1]).toMatchObject({
@@ -199,7 +199,7 @@ describe("Suspended cards", () => {
         const text: string = "A::B <!--SR:!2023-09-02,4,270,suspended-->";
 
         expect(DataStore.getInstance().createSchedule(text, null)).toEqual([
-            RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+            RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
         ]);
         expect(DataStore.getInstance().createSuspendedList(text)).toEqual([true]);
     });
@@ -212,7 +212,7 @@ describe("Suspended cards", () => {
         expect(actual).toHaveLength(3);
         expect(actual[0]).toBeNull();
         expect(actual[1]).toEqual(
-            RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, -4 * TICKS_PER_DAY),
+            RepItemScheduleInfoOsr.fromDueDateStr("2023-09-02", 4, 270, 4 * TICKS_PER_DAY),
         );
         expect(actual[2]).toBeInstanceOf(RepItemScheduleInfoFsrs);
         expect(actual[2]).toMatchObject({
@@ -271,4 +271,39 @@ test("fractional intervals progress across save and reload without load balancin
         results.push(interval);
     }
     expect(results).toEqual([1.3, 1.7, 2.2, 2.9]);
+});
+
+test("uses positive overdue delay for past-due cards and zero delay for future cards", () => {
+    const [overdue] = DataStore.getInstance().createSchedule(
+        "Question::Answer<!--SR:!2023-09-02,10,250-->",
+        null,
+    );
+    const [future] = DataStore.getInstance().createSchedule(
+        "Question::Answer<!--SR:!2023-09-16,10,250-->",
+        null,
+    );
+
+    expect(overdue.delayedBeforeReviewTicks).toBe(4 * TICKS_PER_DAY);
+    expect(overdue.delayedBeforeReviewDaysInt()).toBe(4);
+    expect(
+        osrSchedule(
+            ReviewResponse.Good,
+            overdue.interval,
+            overdue.latestEase,
+            overdue.delayedBeforeReviewTicks,
+            { ...DEFAULT_SETTINGS, loadBalance: false },
+        ).interval,
+    ).toBe(30);
+
+    expect(future.delayedBeforeReviewTicks).toBe(-10 * TICKS_PER_DAY);
+    expect(future.delayedBeforeReviewDaysInt()).toBe(0);
+    expect(
+        osrSchedule(
+            ReviewResponse.Good,
+            future.interval,
+            future.latestEase,
+            future.delayedBeforeReviewTicks,
+            { ...DEFAULT_SETTINGS, loadBalance: false },
+        ).interval,
+    ).toBe(25);
 });
